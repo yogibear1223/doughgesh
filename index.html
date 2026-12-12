@@ -211,6 +211,65 @@ html{scroll-padding-top:calc(100px + env(safe-area-inset-top))}
 #mini .brief{flex-wrap:wrap}
 @media(max-width:370px){.stylePicker #preset{padding:0 23px 0 9px;font-size:15px}.stylePicker:after{right:10px}header .brand{font-size:23px}body header{gap:4px}}
 @media print{.stylePicker,#batchReset{display:none}}
+@media screen{
+main{gap:14px}
+header{height:68px;margin-bottom:6px}
+#calc .hero{width:min(100%,316px);margin:0 auto}
+#batch{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,24px)}
+#batch:has(#dBox[hidden]){grid-template-columns:1fr}
+#batch .row{gap:2px}
+#batch label{font-size:1rem}
+#batch .readout{font-size:1.55rem;min-width:0;line-height:1.1}
+#batch .readout input{width:3.7ch;min-width:0;max-width:100%;height:44px}
+#batch #n{width:2.3ch}
+#batch .track{gap:4px;height:44px;margin:-3px -5px 0}
+#batch .track button{font-size:22px;background:radial-gradient(circle,#282828 16px,transparent 17px)}
+#batch .track input{background-size:100% 5px}
+#batch .track input::-webkit-slider-thumb{width:20px;height:20px}
+#batch .track input::-moz-range-thumb{width:20px;height:20px}
+#batchTitle,article h2{font-size:1.5rem}
+.metrics{margin:8px 0 0;padding:10px 0;border-radius:14px 14px 0 0}
+.metrics .big{font-size:1.45rem;margin-bottom:1px}
+#settings{border-top:1px solid var(--line);border-radius:0 0 14px 14px;padding:0 14px}
+#settings summary{min-height:46px;font-size:1rem;gap:9px}
+#settings summary svg{width:19px}
+#panInfo{font-size:var(--caption);margin-bottom:4px}
+#panFields{margin:0}
+#panFields:not([hidden])~#batch #nBox{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px;margin-top:6px}
+#panFields:not([hidden])~#batch .track{margin-top:0}
+article{padding:16px;border-radius:14px}
+nav{padding:2px;border-radius:13px}
+.item,.switch,.step{min-height:44px}
+.step{height:44px;margin-top:3px}
+#settings .controls,#plan .controls{gap:10px 12px;margin:10px 0}
+#ratios .field{padding:1px 0}
+#blend h3,#method h3,#events h4,#list h4{margin-top:14px}
+#list h4,#events h4{padding-bottom:5px}
+#list .note,#plan .note,#method .note,#settings .note{margin:7px 0}
+.event{padding:10px 0}
+.event p,#method article p:not(.note){margin-top:3px;line-height:1.45}
+@media(min-width:760px){
+#ingredients{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:26px;align-items:start}
+.mixGroup+.mixGroup{grid-column:2;grid-row:1/span 2}
+.mixGroup+.mixGroup+.topGroup{grid-column:1;grid-row:2}
+#ingredients:has(.mixGroup+.mixGroup){grid-template-rows:auto 1fr}
+#plan{gap:16px}
+#method article{padding:18px 22px}
+}
+@media(max-width:759px){
+header{height:60px;margin:0}
+#calc .hero{min-width:0;width:min(100%,31svh,265px);min-width:min(100%,214px)}
+.hero~div{padding-top:2px}
+main{gap:10px}
+article{padding:12px}
+}
+@media(max-width:390px),(min-width:760px) and (max-width:835px){
+#batch label{font-size:.875rem}
+#batch .readout{font-size:1.25rem}
+#batch .track{gap:0;margin-inline:-7px}
+#batch{gap:14px}
+}
+}
 </style></head><body>
 <header><div class="brand">doughgesh<i>.</i></div><div class="stylePicker"><select id="preset" aria-label="Dough style">
 <option value="artisan">Artisan</option><option value="basic">Basic</option><option value="tavern">Tavern</option><option value="detroit">Detroit</option><option value="grandma">Grandma</option>
@@ -278,7 +337,7 @@ function controls(id,list){
  $(id).innerHTML=list.map(k=>{
  const [name,value,min,max,step]=fields[k];
  if(k==='d'||k==='n')return `<div class="size" id="${k}Box">
- <div class="row"><label for="${k}">${k==='d'?'Pizza diameter':'Number of pizzas'}</label>
+ <div class="row"><label for="${k}">${k==='d'?'Diameter':'Pizzas'}</label>
  <div class="readout"><input id="${k}" type="number" min="${min}" max="${max}" value="${value}" step="any" inputmode="${k==='d'?'decimal':'numeric'}" aria-label="${name}">${k==='d'?'<span>″</span>':''}</div></div>
  <div class="track"><button aria-label="Decrease ${name}" data-key="${k}" data-delta="-1">−</button>
  <input id="${k}Range" data-slider="${k}" type="range" aria-label="${name}" min="${min}" max="${k==='n'?12:max}" step="${step}" value="${value}">
@@ -432,8 +491,8 @@ function render(){
  return v>0?row(i,names[i],v.toFixed(i===2||i===5||v<1?2:1),pct?Number((ratios[i]*100).toFixed(3))+'%':''):''
  }).join('')
  }
- const firstMix=recipe.pool?'<h4>'+(recipe.starter?'Poolish':'Flour &amp; Water')+'</h4>'+r.pool.map((v,i)=>v>0?row('pool'+i,flourNames[i],(r.flour*v).toFixed(1),pct?Number((v*100).toFixed(2))+'%':''):'').join('')+items(1,3)+'<h4>Final Dough</h4>'+row('pool',recipe.starter?'Poolish':'Flour &amp; Water Mix',(g[0]+g[1]+g[2]).toFixed(1)):'<h4>Dough</h4>';
- $('ingredients').innerHTML=firstMix+items(3,14)+(recipe.starter?'<p class="note">Use a 100% hydration starter made with '+flourNames[r.starter].toLowerCase()+'. ':'<p class="note">')+'Weights are rounded after scaling.</p><h4>Toppings per Batch</h4>'+row('sauce','Sauce',sauce*x.n,sauce+' g each')+row('cheese','Cheese',cheese*x.n,cheese+' g each');
+ const firstMix=recipe.pool?'<h4>'+(recipe.starter?'Poolish':'Flour &amp; Water')+'</h4>'+r.pool.map((v,i)=>v>0?row('pool'+i,flourNames[i],(r.flour*v).toFixed(1),pct?Number((v*100).toFixed(2))+'%':''):'').join('')+items(1,3)+'</div><div class="mixGroup"><h4>Final Dough</h4>'+row('pool',recipe.starter?'Poolish':'Flour &amp; Water Mix',(g[0]+g[1]+g[2]).toFixed(1)):'<h4>Dough</h4>';
+ $('ingredients').innerHTML='<div class="mixGroup">'+firstMix+items(3,14)+(recipe.starter?'<p class="note">Use a 100% hydration starter made with '+flourNames[r.starter].toLowerCase()+'. ':'<p class="note">')+'Weights are rounded after scaling.</p></div><div class="topGroup"><h4>Toppings per Batch</h4>'+row('sauce','Sauce',sauce*x.n,sauce+' g each')+row('cheese','Cheese',cheese*x.n,cheese+' g each')+'</div>';
  schedule(x,r);method(x,r);save()
 }
 function method(x,r){
