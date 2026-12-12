@@ -481,12 +481,13 @@ function updateHero(){
  const t=reduced?Number(p>=1):ease(p);
  const fade=reduced?t:ease(clamp((p-.73)/.27));
  const size=mix(rect.width,dock.width/.75,t);
- const x=mix(rect.left+rect.width/2,dock.left+dock.width/2,t);
- const centerY=reduced&&t===0?rect.top+rect.height/2:mix(start+rect.height/2,dock.top+dock.height/2,t);
+ const x=mix(rect.left+rect.width/2,dock.left+dock.width/2,reduced?t:ease(clamp(p/.84)));
+ const clearance=reduced?0:Math.min(44,rect.width*.115)*ease(clamp(p/.46))*(1-ease(clamp((p-.69)/.31)));
+ const centerY=reduced&&t===0?rect.top+rect.height/2:mix(start+rect.height/2,dock.top+dock.height/2,t)+clearance;
  art.style.transform='translate3d('+(x-size/2)+'px,'+(centerY-size/2)+'px,0) scale('+(size/400)+')';
  art.classList.add('travelling');
  // Gradually unbend an arc of constant length around its midpoint.
- const flatten=reduced?t:ease(clamp(p/.77));
+ const flatten=reduced?t:ease(clamp(p/.66));
  const bend=1-flatten;
  let path='M-48.19 42H448.19';
  if(bend>.001){
@@ -496,7 +497,7 @@ function updateHero(){
  }
  if(crown.getAttribute('d')!==path)crown.setAttribute('d',path);
  const tx=mix(rect.left+rect.width/2,target.left+target.width/2,t);
- const fontScale=mix(rect.width/400,target.height/(1.15*32),t);
+ const fontScale=mix(rect.width/400,target.height/(1.15*32),reduced?t:ease(clamp(p/.82)));
  const base=target.top+target.height*.79;
  const ty=reduced&&t===0?rect.top+.105*rect.width:mix(start+.105*rect.width,base,t);
  title.classList.add('flying');
