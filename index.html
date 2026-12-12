@@ -276,10 +276,17 @@ article{padding:12px}
 }
 }
 .methodHead{display:flex;align-items:center;gap:14px}
-#mixPicker{display:flex;gap:2px;align-items:center;background:#131313;border:1px solid var(--line);border-radius:14px;padding:2px}
-#mixPicker button{display:grid;place-items:center;width:44px;height:44px;border-radius:11px;color:var(--muted)}
-#mixPicker svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
-#mixPicker #mixer svg{width:28px;height:28px}
+#mixPicker{display:flex;align-items:center;gap:2px;border-radius:8px;background:#131313;box-shadow:0 0 0 1px var(--line)}
+#mixPicker button{display:grid;place-items:center;position:relative;width:38px;height:1.5rem;min-height:0;border-radius:7px;color:var(--muted)}
+#mixPicker svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#mixPicker #mixer svg{width:1.375rem;height:1.375rem}
+@media screen{
+#mixPicker button::before{content:"";position:absolute;inset:50% 0 auto;height:max(100%,44px);transform:translateY(-50%)}
+#mixPicker button::after{content:attr(data-tip);position:absolute;z-index:5;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--flour);color:#241b15;border-radius:7px;padding:6px 10px;font:600 .8125rem/1.3 system-ui;white-space:nowrap;box-shadow:0 3px 12px #0006;pointer-events:none;visibility:hidden}
+#mixPicker button:focus-visible::after{visibility:visible}
+}
+@media screen and (hover:hover){#mixPicker button:hover::after{visibility:visible}}
+@media (any-pointer:coarse){#mixPicker button{width:44px}}
 #mixPicker button:hover{color:var(--flour)}
 #mixPicker button[aria-pressed=true]{color:var(--accent);background:#37281f;box-shadow:inset 0 0 0 1px #785235}
 @media print{#mixPicker button[aria-pressed=false],#mixPicker svg{display:none}#mixPicker button[aria-pressed=true]{width:auto;box-shadow:none}#mixPicker button:after{content:attr(aria-label)}}
@@ -328,11 +335,11 @@ article{padding:12px}
 
 <section id="method" role="tabpanel" aria-labelledby="methodTab" tabindex="0" hidden><article><div class="methodHead"><h2>method<i aria-hidden="true">.</i></h2><div id="mixSection">
 <div id="mixPicker" role="group" aria-label="Mixing method">
-<button type="button" id="hand" aria-label="By hand" title="By hand" aria-pressed="true">
+<button type="button" id="hand" aria-label="By hand" data-tip="Mix by hand" aria-pressed="true">
 <svg viewBox="0 0 32 32" aria-hidden="true">
 <path d="M9.2 17.1V7.8a2 2 0 0 1 4 0V14 5a2 2 0 0 1 4 0v9-7.7a2 2 0 0 1 4 0v9-5.1a2 2 0 0 1 4 0V20c0 5.4-3.3 9-8.6 9-4.2 0-6.1-2-8.6-5.4l-4.7-6.7c-1.5-2.4 1.6-4.5 3.5-2.4l2.4 2.6Z"/>
 <path d="M9.2 17.1q4 .2 5 4.2"/></svg></button>
-<button type="button" id="mixer" aria-label="Stand mixer" title="Stand mixer" aria-pressed="false">
+<button type="button" id="mixer" aria-label="Stand mixer" data-tip="Use a stand mixer" aria-pressed="false">
 <svg viewBox="0 0 32 32" aria-hidden="true">
 <path d="M4 11V8a4 4 0 0 1 4-4h14a5 5 0 0 1 5 5v2H4Zm1 0v15m6-15-1 15m-5 0h21q2 0 2 3H3q0-3 2-3Z"/>
 <path d="M13 16h16l-1.4 6a5 5 0 0 1-4.9 4H19a5 5 0 0 1-4.8-4L13 16Zm6-5v2q0 1 2 1t2 2m-6 3 .6 2M8 7.5h2"/>
