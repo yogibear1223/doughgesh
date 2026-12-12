@@ -484,7 +484,7 @@ function render(){
  }
  const {ball,total,grams:g,ratios,sauce,cheese}=r;
  $('metrics').innerHTML='<div class="metrics"><div><span class="big">'+Math.round(ball)+' g</span>'+(recipe.depth?'Per pan':'Per ball')+'</div><div><span class="big">'+Math.round(total).toLocaleString('en-US')+' g</span>Total dough</div></div>'+(x.boost&&r.protein>x.p+.05?'<small>Blend already exceeds target at '+r.protein.toFixed(2)+'% protein.</small>':'');
- const names=['Bread Flour','Water','Active Dry Yeast','Active Starter','Cold Filtered Water','Active Dry Yeast','Bread Flour','All-Purpose Flour','00 Flour','Semolina','Vital Wheat Gluten','Oil','Salt','Sugar'];
+ const names=['Bread Flour','Water','Active Dry Yeast','Active Sourdough Starter','Cold Filtered Water','Active Dry Yeast','Bread Flour','All-Purpose Flour','00 Flour','Semolina','Vital Wheat Gluten','Oil','Salt','Sugar'];
  if(!recipe.pool){names[4]='Cold Water';names[5]='Instant Dry Yeast'}
  const pct=$('percent').checked;
  function row(i,name,weight,extra=''){
