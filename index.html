@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Doughgesh · Artisan NY Pizza</title>
+<meta name="theme-color" content="#faf7ed"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<style>
+*{box-sizing:border-box}body{--red:#b92d17;--ink:#252c22;--light:#e5dfd1;--green:#38583e;margin:auto;background:#faf7ed;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;padding:env(safe-area-inset-top) 0 calc(45px + env(safe-area-inset-bottom));font-variant-numeric:tabular-nums}
+main,header,nav,footer{width:min(1040px,92%);margin:auto}button,input,select{font:inherit;color:inherit;min-width:0;touch-action:manipulation}button,summary,select{cursor:pointer}button{border:none;background:none;padding:0;min-height:44px;font-weight:600}button:active{opacity:.65}header,.row,nav,.step,.item{display:flex;align-items:center;justify-content:space-between;gap:8px}header{height:80px;border-bottom:1px solid var(--light)}.brand,h1,h2,h3,.big{font-family:Georgia,'Times New Roman',serif;margin:0;letter-spacing:-.045em;line-height:1.04}.brand{font-size:38px;font-weight:900;color:var(--red);letter-spacing:-.075em}.brand i{color:var(--green)}.action{display:flex;align-items:center;gap:7px;color:var(--red);font-size:15px}
+.hero{display:flex;align-items:center;justify-content:space-between;position:relative;padding:26px 4% 28px 1%;overflow:hidden}.hero>div{z-index:1}.eyebrow,h4,time{font-size:12px;font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:var(--green);margin:0 0 12px}h1{font-size:clamp(54px,7.5vw,92px);line-height:.96;letter-spacing:-.065em}em{color:var(--red)}.hero p:last-child{margin:16px 0 0;color:#635e51}.hero canvas{width:32%;max-width:302px;transform:rotate(12deg);filter:drop-shadow(4px 8px 0 #e7ddc6)}
+nav{background:#eae6da;border-radius:16px;padding:5px;position:sticky;top:env(safe-area-inset-top);z-index:3;margin-bottom:22px}nav button{flex:1;border-radius:12px;display:flex;justify-content:center;align-items:center;gap:8px;font-size:15px}nav [aria-pressed=true],.primary{background:var(--green);color:white}.grid{display:grid;grid-template-columns: .94fr 1.06fr;gap:22px;align-items:start}[hidden]{display:none!important}article{min-width:0;padding:26px;background:#fffef9;border:1px solid var(--light);border-radius:22px;box-shadow:0 3px 0 #39271607}h2{font-size:32px}h3{font-size:23px}small,.note,footer{color:#706b5e;font-size:14px}.note{margin:9px 0 15px}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;margin:20px 0}.field{display:block;min-width:0;font-size:14px;font-weight:600}.step,select,input[type=datetime-local]{background:#f6f3e9;border:1px solid var(--light);margin-top:6px;border-radius:12px;width:100%;height:50px;gap:0;font-size:16px}.step button{width:27%;color:var(--red);font-size:23px;font-weight:400;height:100%}.step input{width:46%;text-align:center;background:none;border:none;font-size:18px;font-weight:650;padding:0;height:44px;appearance:textfield}input::-webkit-inner-spin-button{appearance:none}select,input[type=datetime-local]{padding:0 10px;display:block;appearance:none;text-align:center}select{appearance:auto}.metrics{display:flex;padding:19px 0;border-radius:14px;background:#f9e9dc;color:#942911;margin:17px 0 6px}.metrics div{flex:1;text-align:center;font-size:13px}.metrics div+div{border-left:1px solid #e9c5ad}.big{display:block;font-size:32px;font-weight:bold;margin-bottom:5px}details{margin-top:14px;border-top:1px solid var(--light)}summary{padding-top:16px;font-weight:600;min-height:44px}h4{margin:25px 0 4px;border-bottom:2px solid var(--green);padding-bottom:8px}.item{min-height:48px;border-bottom:1px solid var(--light);font-size:15px;cursor:pointer}.item span:first-of-type{flex:1}.item b{white-space:nowrap}.item:has(:checked){opacity:.52;text-decoration:line-through}input[type=checkbox]{height:20px;width:20px;accent-color:var(--green);margin:0 3px 0 0}.switch{font-size:14px;display:flex;align-items:center;gap:4px;min-height:44px}.error{color:var(--red);font-weight:600}.primary{padding:10px 18px;border-radius:12px;width:100%;margin:16px 0 0}.event{border-left:2px solid #dedace;position:relative;margin-left:7px;padding:0 0 20px 23px}.event:before{position:absolute;content:"";width:12px;height:12px;border-radius:50%;background:var(--red);left:-7px;top:5px}.event:last-child{border-color:transparent;padding-bottom:0}.event p{margin:4px 0 0}.event strong{display:block;font-size:18px}time{color:var(--red);letter-spacing:.06em}footer{margin-top:32px;border-top:1px solid var(--light);padding-top:20px}#toast{position:fixed;bottom:10%;left:50%;transform:translateX(-50%);z-index:5;background:#222;color:white;padding:12px 20px;border-radius:16px}li{margin-bottom:12px}
+@media(max-width:740px){.grid{grid-template-columns:100%;gap:16px}article{padding:18px}header{height:64px}.brand{font-size:32px}.hero{padding:25px 0}.hero canvas{position:absolute;right:0;width:39%}.hero p:last-child{font-size:13px;margin-top:12px}.eyebrow{font-size:10px;margin-bottom:9px}h1{font-size:clamp(37px,10.5vw,62px)}h2{font-size:28px}nav{margin-bottom:16px}.controls{gap:13px 10px;margin:14px 0}.step input{font-size:16px}.item{font-size:14px}.item small{font-size:12px}.big{font-size:28px}.hero p:last-child{max-width:54vw;font-size:12px}}
+@media print{nav,header button,footer,.action,.primary,.hero canvas,.step button{display:none}section[hidden]{display:block!important}.grid{display:block}article{border:none;box-shadow:none;padding:8px}.item{min-height:28px}.event,.item{break-inside:avoid}.controls{display:flex;flex-wrap:wrap}.field{width:22%}.step{height:30px;justify-content:center}.step input{width:90%}#plan{break-before:page}}
+</style></head>
+<body>
+<header><div class="brand">doughgesh<i>.</i></div><button class="action" id="share"><svg width="19" height="22" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 15V2m-5 5 5-5 5 5M5 10H2v12h16V10h-3"/></svg>Share recipe</button></header>
+<main><div class="hero"><div><p class="eyebrow">Yogesh Patel &nbsp; / &nbsp; Recipe 01</p><h1>Artisan<br><em>NY Round</em></h1><p>Levain + poolish · 42–48 h cold proof</p></div><canvas id="pie" width="800" height="800" aria-label="Illustrated basil and cheese pizza"></canvas></div></main>
+<nav><button aria-pressed="true" id="calcTab"><svg width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.6"><rect x="3" y="1" width="12" height="16" rx="2"/><path d="M6 5h6M6 9h2m2 0h2m-6 4h2m2 0h2"/></svg>Calculator</button><button id="planTab" aria-pressed="false"><svg width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.6"><circle cx="9" cy="9" r="7.5"/><path d="M9 4v5l4 2"/></svg>Bake timeline</button></nav>
+<main>
+<section id="calc" class="grid">
+<article><div class="row"><h2>Your batch</h2><button class="action" id="reset">Reset</button></div>
+<div id="batch" class="controls"></div><div id="metrics" aria-live="polite"></div>
+<details id="blend"><summary>Flour blend</summary><div id="ratios" class="controls"></div><p class="note" id="ratioNote"></p><p class="note">Protein assumptions by flour are 12.7% bread, 11.7% all-purpose, 11.5% 00, 12.9% semolina and 75% vital wheat gluten.</p></details>
+<button class="primary" id="go">Plan my bake →</button></article>
+<article><div class="row"><h2>Ingredients</h2><label class="switch"><input id="percent" type="checkbox">Baker’s %</label></div>
+<div id="ingredients"></div><button class="action" id="clear">Clear checkmarks</button></article></section>
+<section id="plan" hidden class="grid"><article><h2>Plan your bake</h2><p class="note">Choose when the first pizza goes into the oven. All times are local.</p>
+<label class="field">First pizza in the oven<input type="datetime-local" id="bake"></label>
+<div class="controls" id="timings"></div>
+<p class="note">Allow enough time after feeding for your starter to peak. Mixing time includes rests and balling. Adjust both to your routine.</p>
+<div id="warning" role="status"></div>
+<button id="copy" class="primary">Copy timeline</button></article>
+<article><h2>Kitchen schedule</h2><p class="note" id="summary"></p><div id="events"></div></article></section>
+<details><summary>Mixing &amp; baking notes</summary><p>Use all the poolish and a ripe, 100% hydration starter. Include the vital wheat gluten in the flour mix.</p>
+<h3>By hand</h3><p>Dissolve the starter in cold water, then stir it into the poolish. Add the flours, salt, sugar and oil. Mix until shaggy. Rest 20 minutes. Mix for 3–5 minutes and rest 15–20 minutes. Repeat until smooth and stretchy.</p>
+<h3>Stand mixer</h3><p>Use a dough hook on low to combine poolish, water and starter. Slowly add flours. Rest 20 minutes. Mix on low for 3–5 minutes, then rest 15 minutes. Add salt and sugar and mix on low-medium for 3–5 minutes. Rest 15 minutes. Add oil, mix on medium for 3–5 minutes and rest 15 minutes. Keep dough at or below 75°F.</p>
+<h3>Proof &amp; bake</h3><p>Divide and ball, then refrigerate for 42–48 hours. Take out two hours before baking. Preheat the steel on the middle rack at 550°F for an hour. Lower to 500°F, stretch, top and bake for 7–8 minutes. Rest on a rack for 2 minutes.</p></details>
+</main>
+<footer><div class="row"><span>Recipe by Yogesh Patel</span><button class="action" onclick="window.print()">Print recipe</button></div>On iPhone, open in Safari and choose Share → Add to Home Screen → Open as Web App.</footer><div id="toast" role="status" hidden></div>
+<script>
+const $=id=>document.getElementById(id);
+const fields={
+ d:['Diameter (in)',14,6,30,.5],n:['Pizzas',3,1,100,1],h:['Hydration (%)',63.5,45,95,.5],p:['Protein (%)',13,10,18,.1],
+ b:['Bread (%)',83,0,100,1],a:['All-purpose (%)',3,0,100,1],z:['00 flour (%)',9,0,100,1],s:['Semolina (%)',5,0,100,1],
+ cold:['Cold proof (h)',48,42,48,1],feed:['Feed to peak (h)',6,1,24,.5],mix:['Mix & ball (min)',90,15,300,5],warm:['Warm up (h)',2,1,5,.5]
+};
+const keys=Object.keys(fields);
+function controls(id,list){
+ $(id).innerHTML=list.map(k=>{
+ const [name,value,min,max,step]=fields[k];
+ return '<div class="field"><label for="'+k+'">'+name+'</label><div class="step"><button aria-label="Decrease '+name+'" data-key="'+k+'" data-delta="-1">−</button><input type="number" inputmode="'+(k==='n'||k==='mix'?'numeric':'decimal')+'" id="'+k+'" value="'+value+'" min="'+min+'" max="'+max+'" step="any"><button aria-label="Increase '+name+'" data-key="'+k+'" data-delta="1">+</button></div></div>'
+ }).join('')
+}
+controls('batch',keys.slice(0,4));controls('ratios',keys.slice(4,8));controls('timings',keys.slice(8));
+function calculate({d,n,h,p,b,a,z,s}){
+ const ball=1.94*d*d,total=ball*n,sum=b+a+z+s;
+ if(!sum)return null;
+ const base=(b*.127+a*.117+z*.115+s*.129)/sum;
+ const gluten=Math.max(0,(p/100-base)/(.75-p/100));
+ const flour=total/(1+h/100+.00025+.03+.025+.02);
+ const ratios=[.3,.3,.00025,.05,h/100-.325,0,b/sum*(1-gluten)-.325,a/sum*(1-gluten),z/sum*(1-gluten),s/sum*(1-gluten),gluten,.03,.025,.02];
+ if(ratios[6]<-1e-10)return null;
+ return {ball,total,ratios,grams:ratios.map(x=>Math.max(0,x)*flour),protein:100*(base*(1-gluten)+.75*gluten),sauce:Math.round(.59*d*d),cheese:Math.round(.66*d*d)}
+}
+function defaultDate(){
+ const date=new Date();date.setDate(date.getDate()+4);date.setHours(18,0,0,0);
+ return new Date(+date-date.getTimezoneOffset()*60000).toISOString().slice(0,16)
+}
+let saved={};try{saved=JSON.parse(localStorage.getItem('doughgesh')||'{}')}catch{}
+const query=new URLSearchParams(location.search), shared=query.has('d');
+for(const k of keys)$(k).value=(shared?query.get(k):saved[k])??fields[k][1];
+$('bake').value=(shared?query.get('bake'):saved.bake)||defaultDate();
+$('percent').checked=!!saved.percent;
+let checks=new Set(shared?[]:saved.checks||[]),timeline='',valid=false;
+function state(){return Object.fromEntries(keys.map(k=>[k,$(k).valueAsNumber]))}
+function save(){
+ if(!valid)return;
+ try{localStorage.setItem('doughgesh',JSON.stringify({...state(),bake:$('bake').value,percent:$('percent').checked,checks:[...checks]}))}catch{}
+}
+function render(){
+ const x=state(),r=calculate(x),sum=x.b+x.a+x.z+x.s;
+ const bad=keys.find(k=>!Number.isFinite(x[k])||x[k]<fields[k][2]||x[k]>fields[k][3]||(['n','mix'].includes(k)&&!Number.isInteger(x[k])));
+ valid=!bad&&!!r;
+ $('ratioNote').textContent='Total '+Number(sum.toFixed(2))+'% · '+(sum===100?'Balanced blend.':'Ratios are normalized to 100%.')+(r?' Estimated protein '+r.protein.toFixed(2)+'%.':'');
+ $('ingredients').innerHTML=$('events').innerHTML=$('summary').textContent=$('warning').textContent='';
+ $('go').disabled=$('share').disabled=$('copy').disabled=!valid;
+ if(!valid){
+ const error=bad?fields[bad][0]+' must be '+(['n','mix'].includes(bad)?'a whole number ':'')+'between '+fields[bad][2]+' and '+fields[bad][3]+'.':'Increase bread flour to cover the poolish and starter.';
+ $('metrics').innerHTML=$('warning').innerHTML='<p class="error">'+error+'</p>';
+ if(!bad||keys.slice(4,8).includes(bad))$('blend').open=true;
+ return
+ }
+ const {ball,total,grams:g,ratios,sauce,cheese}=r;
+ $('metrics').innerHTML='<div class="metrics"><div><span class="big">'+Math.round(ball)+' g</span>Per ball</div><div><span class="big">'+Math.round(total)+' g</span>Total dough</div></div>'+(r.protein>x.p+.05?'<small>Blend already exceeds target at '+r.protein.toFixed(2)+'% protein.</small>':'');
+ const names=['Bread flour','Water','Active dry yeast','Active starter','Cold filtered water','Active dry yeast','Bread flour','All-purpose flour','00 flour','Semolina','Vital wheat gluten','Oil','Salt','Sugar'];
+ const pct=$('percent').checked;
+ function row(i,name,weight,extra=''){
+ return '<label class="item"><input data-check="'+i+'" type="checkbox" '+(checks.has(String(i))?'checked':'')+'><span>'+name+'</span><small>'+extra+'</small><b>'+weight+' g</b></label>'
+ }
+ function items(start,end){
+ return g.slice(start,end).map((v,j)=>{
+ const i=start+j;
+ return v>0?row(i,names[i],v.toFixed(i===2||v<1?2:1),pct?(ratios[i]*100).toFixed(i===2?3:1)+'%':''):''
+ }).join('')
+ }
+ $('ingredients').innerHTML='<h4>01 &nbsp; Poolish</h4>'+items(0,3)+'<h4>02 &nbsp; Final dough</h4>'+row('pool','All the poolish',(g[0]+g[1]+g[2]).toFixed(1))+items(3,14)+'<p class="note">Use a 100% hydration starter. Weights are rounded after scaling.</p><h4>03 &nbsp; Toppings · batch total</h4>'+row('sauce','Sauce',sauce*x.n,sauce+' g each')+row('cheese','Cheese',cheese*x.n,cheese+' g each');
+ schedule(x,r);save()
+}
+function schedule(x,r){
+ const bake=+new Date($('bake').value);
+ if(!Number.isFinite(bake)){$('warning').textContent='Choose a bake time.';$('copy').disabled=true;return}
+ const hr=3600000,ball=bake-hr*(x.warm+x.cold),mix=ball-x.mix*60000;
+ const events=[
+ [mix-24*hr,'Make the poolish','Mix '+r.grams[0].toFixed(1)+' g bread flour, '+r.grams[1].toFixed(1)+' g water and '+r.grams[2].toFixed(2)+' g active dry yeast. Refrigerate for 24 hours.'],
+ [mix-x.feed*hr,'Feed your starter','Aim for at least '+r.grams[3].toFixed(1)+' g of ripe starter at 100% hydration, plus some to keep.'],
+ [mix,'Mix the dough','Combine the poolish and ripe starter with the final dough ingredients. Allow '+x.mix+' minutes including rests and balling.'],
+ [ball,'Start the cold proof','Refrigerate '+x.n+' × '+Math.round(r.ball)+' g for '+x.cold+' hours.'],
+ [bake-x.warm*hr,'Take dough out','Let the dough relax for '+x.warm+' hours.'],
+ [bake-hr,'Preheat the steel','Middle rack at 550°F for one hour.'],
+ [bake-10*60000,'Stretch & top','For the first pie, use '+r.sauce+' g sauce and '+r.cheese+' g cheese.'],
+ [bake,'Bake the first pizza','Lower to 500°F. Bake 7–8 minutes and rest on a rack for 2 minutes.']
+ ].sort((a,b)=>a[0]-b[0]);
+ $('summary').textContent=x.n+' × '+x.d+'″ · '+x.cold+' h cold proof · '+x.h+'% hydration';
+ $('warning').textContent=bake<Date.now()?'This bake time has passed.':events[0][0]<Date.now()?'Some prep times have passed. Choose a later bake if you haven’t started.':'';
+ timeline='Doughgesh · '+$('summary').textContent+'\n';
+ $('events').innerHTML=events.map(([ms,title,desc])=>{
+ const date=new Date(ms),label=date.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+ timeline+='\n'+label+' — '+title+'\n'+desc+'\n';
+ return '<div class="event"><time datetime="'+date.toISOString()+'">'+label+'</time><strong>'+title+'</strong><p class="note">'+desc+'</p></div>'
+ }).join('')
+}
+function change(k){if(keys.slice(0,8).includes(k))checks.clear();render()}
+document.addEventListener('click',e=>{
+ const {key:k,delta}=e.target.dataset;
+ if(!k)return;
+ const [,v,min,max,step]=fields[k];
+ $(k).value=Number(Math.max(min,Math.min(max,($(k).valueAsNumber||v)+step*delta)).toFixed(3));change(k)
+});
+document.addEventListener('input',e=>{
+ const el=e.target,i=el.dataset.check;
+ if(i!=null){if(el.checked)checks.add(i);else checks.delete(i);save();return}
+ if(el.tagName==='INPUT')change(el.id)
+});
+$('reset').onclick=()=>{keys.slice(0,8).forEach(k=>$(k).value=fields[k][1]);checks.clear();render()};
+$('clear').onclick=()=>{checks.clear();render()};
+function show(plan,scroll=true){
+ $('calc').hidden=plan;$('plan').hidden=!plan;
+ $('calcTab').setAttribute('aria-pressed',!plan);$('planTab').setAttribute('aria-pressed',plan);
+ if(scroll){const top=document.querySelector("nav").offsetTop;if(window.scrollY>top||document.querySelector("nav").getBoundingClientRect().top<2)window.scrollTo(0,document.querySelector(".hero").getBoundingClientRect().bottom+window.scrollY-2)}
+}
+$('calcTab').onclick=()=>show(false);$('go').onclick=$('planTab').onclick=()=>show(true);
+async function copyText(t){
+ try{await navigator.clipboard.writeText(t);$('toast').textContent='Copied';$('toast').hidden=false;setTimeout(()=>$('toast').hidden=true,2000)}
+ catch{prompt('Copy this text',t)}
+}
+$('copy').onclick=()=>copyText(timeline);
+$('share').onclick=async()=>{
+ const url=new URL(location.href);url.search=new URLSearchParams(state());
+ if(!$('plan').hidden){url.searchParams.set('bake',$('bake').value);url.searchParams.set('view','plan')}
+ if(navigator.share)try{await navigator.share({title:'Doughgesh · Artisan NY Round',url:url.href});return}catch(e){if(e.name==='AbortError')return}
+ copyText(url.href)
+};
+render();show(query.get('view')==='plan',false);
+if(shared)try{history.replaceState(null,'',location.pathname)}catch{}
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+// Seeded, hand-drawn pizza illustration.
+function drawPie(){
+ const c=$('pie').getContext('2d');c.translate(400,400);
+ let seed=523;
+ function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+ const tau=2*Math.PI,ink='#562c1b',red='#cc3920',gold='#efa342';
+ function blob(x,y,r,color,outline=0,rough=.05,stretch=1){
+ c.save();c.translate(x,y);c.rotate(rand()*tau);c.scale(1,stretch);c.beginPath();
+ const points=Array.from({length:24},(_,i)=>{const t=i*tau/24,k=r*(1+rough*(rand()*2-1));return [Math.cos(t)*k,Math.sin(t)*k]});
+ points.forEach(([a,b],i)=>{const [u,v]=points[(i+1)%24];if(!i)c.moveTo((a+u)/2,(b+v)/2);else c.quadraticCurveTo(a,b,(a+u)/2,(b+v)/2)});
+ c.closePath();c.fillStyle=color;c.fill();if(outline){c.strokeStyle=ink;c.lineWidth=outline;c.stroke()}c.restore()
+ }
+ function scatter(n,lo,hi,fn){for(let i=0;i<n;i++){const t=rand()*tau,r=lo+(hi-lo)*rand();fn(r*Math.cos(t),r*Math.sin(t))}}
+ blob(0,0,380,'#d47832',8,.027);blob(-4,-7,372,'#ffbf5a',0,.025);
+ scatter(160,330,359,(x,y)=>blob(x,y,4+rand()*16,'#e78e35',0,.35,.65));
+ scatter(95,324,363,(x,y)=>blob(x,y,2+rand()**3*14,rand()>.25?ink:'#fff0a8',0,.3,.65));
+ blob(0,0,326,red,5,.035);blob(0,0,299,'#ffce60',0,.085);
+ scatter(62,70,283,(x,y)=>blob(x,y,10+rand()*34,red,0,.45));
+ for(let i=0;i<13;i++){
+ const a=i*2.4,r=70*Math.sqrt(i);
+ const x=r*Math.cos(a),y=r*Math.sin(a);
+ blob(x,y,64+rand()*25,'#fff1b8',0,.33,.86);
+ }
+ scatter(340,10,294,(x,y)=>blob(x,y,1+rand()**4*9,rand()>.45?'#d67924':'#99381c',0,.4,.73));
+ for(let i=0;i<8;i++){
+ c.rotate(tau/8);c.save();c.translate(0,-(i%2?230:150));c.rotate(i*1.3);
+ c.fillStyle=i%2?'#30603a':'#4e833e';c.strokeStyle='#203e26';c.lineWidth=4;
+ c.beginPath();c.moveTo(0,-69);c.bezierCurveTo(74,-12,39,48,0,58);c.bezierCurveTo(-57,44,-53,-13,0,-69);c.fill();c.stroke();
+ c.beginPath();c.moveTo(0,68);c.quadraticCurveTo(-10,0,0,-54);c.moveTo(-3,12);c.lineTo(24,-13);c.moveTo(-4,23);c.lineTo(-29,-7);c.stroke();c.restore()
+ }
+}
+drawPie();
+</script></body></html>

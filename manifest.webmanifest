@@ -1,0 +1,5 @@
+{
+ "name":"Doughgesh Pizza Calculator","short_name":"Doughgesh","id":"./","start_url":"./","scope":"./",
+ "display":"standalone","background_color":"#faf7ed","theme_color":"#faf7ed",
+ "icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"}]
+}
