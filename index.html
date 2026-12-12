@@ -93,7 +93,7 @@ footer{margin-top:14px}
 <section id="calc">
 <div id="sizeView">
 <div id="diagram"><img id="scaledPie" src="pizza.webp" alt="Cheese pizza with fresh basil"><div id="reference"></div></div>
-<div><span id="compare"></span> <span id="relative"></span> a 12″ Domino’s Medium</div></div>
+<div><span id="compare"></span> <span id="relative"></span> a 14″ pizza</div></div>
 <div><div id="batch"></div><div id="metrics" aria-live="polite"></div>
 <details id="settings"><summary><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 5h4m5 0h11M2 12h11m5 0h4M2 19h5m5 0h10"/><circle cx="8.5" cy="5" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><circle cx="9.5" cy="19" r="2.5"/></svg>Dough settings</summary>
 <div class="row note"><span id="metricDiameter"></span><span id="area"></span></div>
@@ -179,12 +179,12 @@ function sizePreview(d){
  if(!validSize)return;
  const scale=96/Math.max(15,d);
  $('diagram').style.setProperty('--pie',d*scale/0.96+'%');
- $('diagram').style.setProperty('--ring',12*scale+'%');
- $('relative').textContent=d===12?'as':'than';
+ $('diagram').style.setProperty('--ring',14*scale+'%');
+ $('relative').textContent=d===14?'as':'than';
  $('metricDiameter').textContent=(d*2.54).toFixed(1)+' cm across';
  $('area').textContent=Math.round(Math.PI*d*d/4)+' in²';
- const delta=100*((d/12)**2-1);
- $('compare').textContent=d===12?'Same size':(Math.abs(delta)<.5?'<1':Math.round(Math.abs(delta)))+'% '+(delta>0?'more':'less')+' area';
+ const delta=100*((d/14)**2-1);
+ $('compare').textContent=d===14?'Same size':(Math.abs(delta)<.5?'<1':Math.round(Math.abs(delta)))+'% '+(delta>0?'more':'less')+' area';
 }
 function render(){
  syncSliders();
