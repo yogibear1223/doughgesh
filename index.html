@@ -198,19 +198,35 @@ html{scroll-padding-top:calc(100px + env(safe-area-inset-top))}
 }
 .credit{font-size:.8125rem;line-height:1.55;color:var(--muted);text-align:center;text-wrap:balance;margin:24px auto 6px;padding-top:16px;border-top:1px solid var(--line)}
 @media print{.hero h1.flying{visibility:visible!important;transform:none!important}}
+.stylePicker{position:relative;margin-left:auto;flex:none}
+.stylePicker:after{content:"";position:absolute;right:16px;top:17px;width:7px;height:7px;transform:rotate(45deg);border:solid var(--accent);border-width:0 2px 2px 0;pointer-events:none}
+.stylePicker #preset{appearance:none;-webkit-appearance:none;padding:0 34px 0 16px;height:44px;color:var(--accent);cursor:pointer;font:600 16px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.stylePicker option{color:var(--flour);background:#202020}
+.batchHeading{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#batchReset{font-size:var(--caption);padding:0 3px}
+.batchHeading #batchTitle{margin:0}
+#panInfo{margin:0 0 8px;color:var(--accent);font-weight:600}
+#panFields{margin:0 0 8px}
+#batch .field{min-width:0}
+#mini .brief{flex-wrap:wrap}
+@media(max-width:370px){.stylePicker #preset{padding:0 23px 0 9px;font-size:15px}.stylePicker:after{right:10px}header .brand{font-size:23px}body header{gap:4px}}
+@media print{.stylePicker,#batchReset{display:none}}
 </style></head><body>
-<header><div class="brand">doughgesh<i>.</i></div><button class="action" id="preset" aria-label="Use my default: two 14-inch pizzas">Default<span> · 2 × 14″</span></button><button class="action" id="share" aria-label="Share recipe"><svg width="19" height="22" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 15V2m-5 5 5-5 5 5M5 10H2v12h16V10h-3"/></svg></button></header>
+<header><div class="brand">doughgesh<i>.</i></div><div class="stylePicker"><select id="preset" aria-label="Dough style">
+<option value="artisan">Artisan</option><option value="basic">Basic</option><option value="tavern">Tavern</option><option value="detroit">Detroit</option><option value="grandma">Grandma</option>
+</select></div><button class="action" id="share" aria-label="Share recipe"><svg width="19" height="22" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 15V2m-5 5 5-5 5 5M5 10H2v12h16V10h-3"/></svg></button></header>
 <div id="mini"><button type="button" id="backToBatch" title="Back to pizza settings"><span id="dock" aria-hidden="true"></span><span class="brief"><span class="recipeName"><span id="titleDock">Artisan NY-Style Pizza</span><i aria-hidden="true">.</i></span><strong id="shortBatch"></strong><span id="shortWeights"></span></span><svg aria-label="Back to top" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l7-7 7 7M12 6v14"/></svg></button></div>
 <main>
 <section id="calc">
 <div class="hero" id="hero"><div id="art">
 <img src="pizza.webp" width="800" height="800" fetchpriority="high" alt="Cheese pizza with fresh basil">
-</div><h1 aria-label="Artisan NY-Style Pizza">
+</div><h1 id="recipeTitle" aria-label="Artisan NY-Style Pizza">
 <svg viewBox="0 0 400 400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs><path id="crown" d="M42 200 A158 158 0 0 1 358 200"/></defs>
-<text class="arcTitle" text-anchor="middle"><textPath href="#crown" startOffset="50%">Artisan NY-Style Pizza</textPath></text>
+<text class="arcTitle" text-anchor="middle"><textPath id="titleArc" href="#crown" startOffset="50%">Artisan NY-Style Pizza</textPath></text>
 </svg></h1></div>
-<div><h2 id="batchTitle">your batch<i aria-hidden="true">.</i></h2><div id="batch"></div><div id="metrics" aria-live="polite"></div>
+<div><div class="batchHeading"><h2 id="batchTitle">your batch<i aria-hidden="true">.</i></h2><button id="batchReset" class="action">Reset size</button></div>
+<p id="panInfo" hidden></p><div id="panFields" class="controls" hidden></div><div id="batch"></div><div id="metrics" aria-live="polite"></div>
 <details id="settings"><summary><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 5h4m5 0h11M2 12h11m5 0h4M2 19h5m5 0h10"/><circle cx="8.5" cy="5" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><circle cx="9.5" cy="19" r="2.5"/></svg>Dough settings</summary>
 <div class="row note"><span id="metricDiameter"></span><span id="area"></span></div>
 <div id="advanced" class="controls"></div><div id="blend"><h3>Flour blend</h3><p class="note">Select your flours and adjust their relative parts. The percentages show the final blend.</p><div id="ratios"></div>
@@ -226,64 +242,105 @@ html{scroll-padding-top:calc(100px + env(safe-area-inset-top))}
 <div id="ingredients"></div><button class="action" id="clear">Clear checkmarks</button></article></section><section id="plan" role="tabpanel" aria-labelledby="planTab" tabindex="0" hidden class="grid"><article><h2>timeline<i aria-hidden="true">.</i></h2><p class="note">Choose when the first pizza goes into the oven. All times are local.</p>
 <label class="field">First pizza in the oven<input type="datetime-local" id="bake"></label>
 <div class="controls" id="timings"></div>
-<p class="note">Allow enough time after feeding for your starter to peak. Mixing time includes rests and balling. Adjust both to your routine.</p>
+<p id="timeNote" class="note">Allow enough time after feeding for your starter to peak. Mixing time includes rests and balling. Adjust both to your routine.</p>
 <div id="warning" role="status"></div>
 <label class="switch"><input type="checkbox" id="shareTime">Include bake time in shared links</label><button id="copy" class="primary">Copy timeline</button></article>
 <article><h2>kitchen schedule<i aria-hidden="true">.</i></h2><p class="note" id="summary"></p><div id="events"></div></article></section>
 
-<section id="method" role="tabpanel" aria-labelledby="methodTab" tabindex="0" hidden><article><h2>method<i aria-hidden="true">.</i></h2><p class="note">Levain + poolish</p>
+<section id="method" role="tabpanel" aria-labelledby="methodTab" tabindex="0" hidden><article><h2>method<i aria-hidden="true">.</i></h2><div id="artisanMethod"><p class="note">Levain + poolish</p>
 <h3>Make the poolish</h3><p>Stir together the poolish flour, water and yeast. Cover and refrigerate for <b>24 hours</b>.</p>
 <h3>Mix the dough</h3><p>Use all the poolish and a ripe, 100% hydration starter. <span id="glutenNote"></span></p>
 <h3>By hand</h3><p>Dissolve the starter in cold water, then stir it into the poolish. Add the flours, salt, sugar and oil. Mix until shaggy. Rest <b>20 minutes</b>. Mix for <b>3–5 minutes</b> and rest <b>15–20 minutes</b>. Repeat until smooth and stretchy.</p>
 <h3>Stand mixer</h3><p>Use a dough hook on low to combine poolish, water and starter. Slowly add flours. Rest <b>20 minutes</b>. Mix on low for <b>3–5 minutes</b>, then rest <b>15 minutes</b>. Add salt and sugar and mix on low-medium for <b>3–5 minutes</b>. Rest <b>15 minutes</b>. Add oil, mix on medium for <b>3–5 minutes</b> and rest <b>15 minutes</b>. Keep dough at or below <b>75°F</b>.</p>
-<h3>Proof &amp; bake</h3><p>Divide and ball, then refrigerate for <b>42–48 hours</b>. Take out two hours before baking. Preheat the steel on the middle rack at <b>550°F</b> for an hour. Lower to <b>500°F</b>, stretch, top and bake for <b>7–8 minutes</b>. Rest on a rack for <b>2 minutes</b>.</p></article>
+<h3>Proof &amp; bake</h3><p>Divide and ball, then refrigerate for <b>42–48 hours</b>. Take out two hours before baking. Preheat the steel on the middle rack at <b>550°F</b> for an hour. Lower to <b>500°F</b>, stretch, top and bake for <b>7–8 minutes</b>. Rest on a rack for <b>2 minutes</b>.</p></div><div id="otherMethod" hidden></div></article>
 <footer><div class="row"><button class="action" onclick="window.print()">Print recipe</button></div>On iPhone, open in Safari and choose Share → Add to Home Screen → Open as Web App.</footer></section></main>
 <p class="credit">recipes developed by Yogesh Patel for home use. results may vary.</p><div id="toast" role="status" hidden></div>
 
 <script>
 const $=id=>document.getElementById(id);
+// Values taken from the five source tabs. Pan depth identifies the pan, not the dough multiplier.
+const recipes={
+ artisan:{title:'Artisan NY-Style Pizza',d:14,n:2,h:63.5,factor:1.94,sauce:.59,cheese:.66,salt:.025,yeast:0,starter:.05,pool:.3,poolYeast:.00025},
+ basic:{title:'Basic Round Pizza',d:14,n:2,h:63.5,factor:1.94,sauce:.59,cheese:.66,salt:.025,yeast:.002},
+ tavern:{title:'Tavern-Style Pizza',d:14,n:2,h:63.5,depth:1,factor:1.4,sauce:.41,cheese:.86,salt:.025,yeast:.002,pool:.3},
+ detroit:{title:'Detroit-Style Pizza',d:8,w:10,depth:2.25,n:1,h:75,factor:2.935725,sauce:1.43,cheese:1.84,salt:.02,yeast:.005},
+ grandma:{title:'Grandma Pizza',d:12,w:12,depth:1,n:2,h:73,factor:2.9,sauce:1.4,cheese:1.7,salt:.02,yeast:.0025}
+};
+let style='artisan',recipe=recipes.artisan;
 const fields={
  d:['Diameter (in)',14,6,30,.5],n:['Pizzas',2,1,100,1],h:['Hydration (%)',63.5,45,95,.5],p:['Protein (%)',13,10,18,.1],
  b:['Bread (%)',83,0,100,1],a:['All-purpose (%)',3,0,100,1],z:['00 flour (%)',9,0,100,1],s:['Semolina (%)',5,0,100,1],
- cold:['Cold proof (h)',48,42,48,1],feed:['Feed to peak (h)',6,1,24,.5],mix:['Mix & ball (min)',90,15,300,5],warm:['Warm up (h)',2,1,5,.5]
+ cold:['Cold proof (h)',48,42,48,1],feed:['Feed to peak (h)',6,1,24,.5],mix:['Mix & ball (min)',90,15,300,5],warm:['Warm up (h)',2,1,5,.5],length:['Length (in)',8,4,36,.5],width:['Width (in)',10,4,36,.5]
 };
 const keys=Object.keys(fields);
 const flours=['b','a','z','s'], flourNames=['Bread Flour','All-Purpose Flour','00 Flour','Semolina'];
 function controls(id,list){
  $(id).innerHTML=list.map(k=>{
  const [name,value,min,max,step]=fields[k];
- if(k==='d'||k==='n')return `<div class="size">
+ if(k==='d'||k==='n')return `<div class="size" id="${k}Box">
  <div class="row"><label for="${k}">${k==='d'?'Pizza diameter':'Number of pizzas'}</label>
  <div class="readout"><input id="${k}" type="number" min="${min}" max="${max}" value="${value}" step="any" inputmode="${k==='d'?'decimal':'numeric'}" aria-label="${name}">${k==='d'?'<span>″</span>':''}</div></div>
  <div class="track"><button aria-label="Decrease ${name}" data-key="${k}" data-delta="-1">−</button>
  <input id="${k}Range" data-slider="${k}" type="range" aria-label="${name}" min="${min}" max="${k==='n'?12:max}" step="${step}" value="${value}">
  <button aria-label="Increase ${name}" data-key="${k}" data-delta="1">+</button></div></div>`
  if(id==='ratios')return `<div class="field"><label class="switch"><input type="checkbox" id="use${k}" data-flour="${k}">${flourNames[flours.indexOf(k)]}</label><div class="step"><button data-key="${k}" data-delta="-1" aria-label="Decrease ${name.split(' (')[0]} parts">−</button><input type="number" id="${k}" min="0" max="100" step="any" inputmode="decimal" aria-label="${flourNames[flours.indexOf(k)]} parts"><button data-key="${k}" data-delta="1" aria-label="Increase ${name.split(' (')[0]} parts">+</button></div><output id="pct${k}"></output></div>`;
- return '<div class="field"><label for="'+k+'">'+name+'</label><div class="step"><button aria-label="Decrease '+name+'" data-key="'+k+'" data-delta="-1">−</button><input type="number" inputmode="'+(k==='n'||k==='mix'?'numeric':'decimal')+'" id="'+k+'" value="'+value+'" min="'+min+'" max="'+max+'" step="any"><button aria-label="Increase '+name+'" data-key="'+k+'" data-delta="1">+</button></div></div>'
+ return '<div class="field" id="'+k+'Box"><label for="'+k+'">'+name+'</label><div class="step"><button aria-label="Decrease '+name+'" data-key="'+k+'" data-delta="-1">−</button><input type="number" inputmode="'+(k==='n'||k==='mix'?'numeric':'decimal')+'" id="'+k+'" value="'+value+'" min="'+min+'" max="'+max+'" step="any"><button aria-label="Increase '+name+'" data-key="'+k+'" data-delta="1">+</button></div></div>'
  }).join('')
 }
-controls('batch',keys.slice(0,2));controls('advanced',keys.slice(2,4));controls('ratios',keys.slice(4,8));controls('timings',keys.slice(8));
-function calculate({d,n,h,p,b,a,z,s,boost=1}){
- const ball=1.94*d*d,total=ball*n,sum=b+a+z+s;
+controls('batch',keys.slice(0,2));controls('advanced',keys.slice(2,4));controls('ratios',keys.slice(4,8));controls('timings',keys.slice(8,12));controls('panFields',keys.slice(12));
+function calculate({d,n,h,p,b,a,z,s,boost=1,style='artisan',length,width}){
+ const cfg=recipes[style];
+ const area=cfg.w?(length??cfg.d)*(width??cfg.w):d*d;
+ const ball=cfg.factor*area,total=ball*n,sum=b+a+z+s;
  if(!sum)return null;
  const base=(b*.127+a*.117+z*.115+s*.129)/sum;
  const gluten=Number(boost)*Math.max(0,(p/100-base)/(.75-p/100));
- const flour=total/(1+h/100+.00025+.03+.025+.02);
- // The original formula reserves 2.5% starter flour and 30% poolish flour.
- // Keep bread flour when possible, otherwise use the selected flours in list order.
+ const poolRate=cfg.pool||0,starterRate=cfg.starter||0,py=cfg.poolYeast||0;
+ const nominal=total/(1+h/100+py+cfg.yeast+.03+cfg.salt+.02);
+ // Basic, Detroit and Grandma use a separate denominator in G8. Preserve the sheet's exact result.
+ const glutenMass=gluten*(poolRate?nominal:total/(1+h/100+cfg.yeast+.06));
+ const flour=nominal*(1-gluten)+glutenMass;
  const mix=[b,a,z,s].map(v=>v/sum*(1-gluten));
- const preferred=mix.findIndex(v=>v>=.325);
+ const preferred=mix.findIndex(v=>v>=poolRate+starterRate/2);
  const order=preferred<0?[0,1,2,3]:[preferred];
  const starter=preferred<0?mix.indexOf(Math.max(...mix)):preferred;
- mix[starter]-=.025;
+ mix[starter]-=starterRate/2;
  const pool=[0,0,0,0];
- let remaining=.3;
+ let remaining=poolRate;
  for(const i of order){
    pool[i]=Math.min(mix[i],remaining);
    mix[i]-=pool[i];remaining-=pool[i];
  }
- const ratios=[.3,.3,.00025,.05,h/100-.325,0,...mix,gluten,.03,.025,.02];
- return {pool,starter,flour,ball,total,ratios,grams:ratios.map(x=>Math.max(0,x)*flour),protein:100*(base*(1-gluten)+.75*gluten),sauce:Math.round(.59*d*d),cheese:Math.round(.66*d*d)}
+ const ratios=[poolRate,poolRate,py,starterRate,h/100-poolRate-starterRate/2,cfg.yeast,...mix,gluten,.03,cfg.salt,.02];
+ const grams=ratios.map(v=>Math.max(0,v)*flour);
+ for(let i=6;i<10;i++)grams[i]=Math.max(0,ratios[i])*nominal;
+ grams[10]=glutenMass;
+ const step=cfg.w?5:1,round=f=>step*Math.round((area*f+1e-9)/step);
+ return {pool,starter,flour,ball,total,ratios,grams,protein:100*(base*(1-gluten)+.75*gluten),sauce:round(cfg.sauce),cheese:round(cfg.cheese)}
+}
+function pan(x){
+ if(recipe.w)return x.length+'″ × '+x.width+'″ × '+recipe.depth+'″ pan';
+ if(recipe.depth)return x.d+'″ × '+recipe.depth+'″ round pan';
+ return x.d+'″ pizza'
+}
+function batch(x){
+ return recipe.depth?x.n+' '+(x.n===1?'pan':'pans')+' · '+(recipe.w?x.length+'″ × '+x.width+'″':x.d+'″ round'):x.n+' × '+x.d+'″ '+(x.n===1?'pizza':'pizzas')
+}
+function configure(name){
+ style=Object.prototype.hasOwnProperty.call(recipes,name)?name:'artisan';
+ recipe=recipes[style];
+ $('preset').value=style;
+ document.title='Doughgesh · '+recipe.title;
+ $('titleArc').textContent=$('titleDock').textContent=recipe.title;
+ $('recipeTitle').setAttribute('aria-label',recipe.title);
+ $('dBox').hidden=!!recipe.w;
+ $('panFields').hidden=!recipe.w;
+ $('panInfo').hidden=!recipe.depth;
+ $('feedBox').hidden=!recipe.starter;
+ $('timeNote').textContent=recipe.starter?'Allow enough time for your starter to peak after feeding. Mixing time includes rests and balling.':'Mixing time includes the initial rest, folds, bulk rest and dividing the dough.';
+ $('artisanMethod').hidden=style!=='artisan';
+ $('otherMethod').hidden=style==='artisan';
+ return {d:recipe.w?14:recipe.d,length:recipe.w?recipe.d:8,width:recipe.w||10,n:recipe.n,h:recipe.h,p:13,b:recipe.pool?83:100,a:recipe.pool?3:0,z:recipe.pool?9:0,s:recipe.pool?5:0,mix:recipe.starter?90:120}
 }
 function defaultDate(){
  const date=new Date();date.setDate(date.getDate()+4);date.setHours(18,0,0,0);
@@ -291,7 +348,8 @@ function defaultDate(){
 }
 let saved={};try{saved=JSON.parse(localStorage.getItem('doughgesh')||'{}')}catch{}
 const query=new URLSearchParams(location.search), shared=query.has('d');
-for(const k of keys)$(k).value=(shared?query.get(k):saved[k])??fields[k][1];
+const initialDefaults=configure(shared?query.get('style'):saved.style);
+for(const k of keys)$(k).value=(shared?query.get(k):saved[k])??initialDefaults[k]??fields[k][1];
 $('bake').value=(shared?query.get('bake'):saved.bake)||defaultDate();
 $('percent').checked=!!saved.percent;
 $('shareTime').checked=query.has('bake');
@@ -302,7 +360,7 @@ for(const k of flours){
 }
 $('boost').checked=Number((shared?query.get('boost'):saved.boost)??1)===1;
 function state(){
- return {...Object.fromEntries(keys.map(k=>[k,flours.includes(k)&&!$('use'+k).checked?0:$(k).valueAsNumber])),boost:Number($('boost').checked)}
+ return {style,...Object.fromEntries(keys.map(k=>[k,flours.includes(k)&&!$('use'+k).checked?0:$(k).valueAsNumber])),boost:Number($('boost').checked)}
 }
 function save(){
  if(!valid)return;
@@ -327,9 +385,14 @@ function render(){
  syncSliders();
  const x=state(),r=calculate(x),sum=x.b+x.a+x.z+x.s;
  updateMeasurements(x.d);
+ if(recipe.w){
+  $('metricDiameter').textContent=(x.length*2.54).toFixed(1)+' × '+(x.width*2.54).toFixed(1)+' cm';
+  $('area').textContent=Number((x.length*x.width).toFixed(2))+' in²'
+ }
+ $('panInfo').textContent=pan(x);
  const bad=keys.find(k=>!Number.isFinite(x[k])||x[k]<fields[k][2]||x[k]>fields[k][3]||(['n','mix'].includes(k)&&!Number.isInteger(x[k])));
  valid=!bad&&!!r;
- $('shortBatch').textContent=valid?x.n+' × '+x.d+'″ '+(x.n===1?'pizza':'pizzas'):'Check dough settings';
+ $('shortBatch').textContent=valid?batch(x):'Check dough settings';
  $('shortWeights').textContent=valid?Math.round(r.ball)+' g each · '+Math.round(r.total).toLocaleString('en-US')+' g total':'Tap to edit';
  for(const k of flours){
    const off=!$('use'+k).checked;
@@ -340,10 +403,11 @@ function render(){
  $('p').disabled=!x.boost;
  for(const btn of document.querySelectorAll('[data-key="p"]'))btn.disabled=!x.boost;
  $('glutenNote').textContent=r?.grams[10]>0?'Include the vital wheat gluten in the flour mix.':'';
- $('ratioNote').textContent=r?'Estimated protein '+r.protein.toFixed(2)+'%. Use '+flourNames[r.starter].toLowerCase()+' in the starter.':'Select at least one flour with a positive amount.';
+ $('ratioNote').textContent=r?'Estimated protein '+r.protein.toFixed(2)+'%.'+(recipe.starter?' Use '+flourNames[r.starter].toLowerCase()+' in the starter.':''):'Select at least one flour with a positive amount.';
  $('ingredients').innerHTML=$('events').innerHTML=$('summary').textContent=$('warning').textContent='';
  $('share').disabled=$('copy').disabled=!valid;
  if(!valid){
+ $('otherMethod').textContent='Check your batch settings.';
  const error=bad?fields[bad][0]+' must be '+(['n','mix'].includes(bad)?'a whole number ':'')+'between '+fields[bad][2]+' and '+fields[bad][3]+'.':'Select at least one flour with a positive amount.';
  $('ingredients').innerHTML=$('metrics').innerHTML=$('warning').innerHTML='<p class="error">'+error+'</p>';
  if(!bad||keys.slice(2,8).includes(bad))$('settings').open=true;
@@ -351,8 +415,9 @@ function render(){
  return
  }
  const {ball,total,grams:g,ratios,sauce,cheese}=r;
- $('metrics').innerHTML='<div class="metrics"><div><span class="big">'+Math.round(ball)+' g</span>Per ball</div><div><span class="big">'+Math.round(total).toLocaleString('en-US')+' g</span>Total dough</div></div>'+(x.boost&&r.protein>x.p+.05?'<small>Blend already exceeds target at '+r.protein.toFixed(2)+'% protein.</small>':'');
+ $('metrics').innerHTML='<div class="metrics"><div><span class="big">'+Math.round(ball)+' g</span>'+(recipe.depth?'Per pan':'Per ball')+'</div><div><span class="big">'+Math.round(total).toLocaleString('en-US')+' g</span>Total dough</div></div>'+(x.boost&&r.protein>x.p+.05?'<small>Blend already exceeds target at '+r.protein.toFixed(2)+'% protein.</small>':'');
  const names=['Bread Flour','Water','Active Dry Yeast','Active Starter','Cold Filtered Water','Active Dry Yeast','Bread Flour','All-Purpose Flour','00 Flour','Semolina','Vital Wheat Gluten','Oil','Salt','Sugar'];
+ if(!recipe.pool){names[4]='Cold Water';names[5]='Instant Dry Yeast'}
  const pct=$('percent').checked;
  function row(i,name,weight,extra=''){
  return '<label class="item"><input data-check="'+i+'" type="checkbox" '+(checks.has(String(i))?'checked':'')+'><span>'+name+'</span><small>'+extra+'</small><b>'+weight+' g</b></label>'
@@ -360,11 +425,24 @@ function render(){
  function items(start,end){
  return g.slice(start,end).map((v,j)=>{
  const i=start+j;
- return v>0?row(i,names[i],v.toFixed(i===2||v<1?2:1),pct?(ratios[i]*100).toFixed(i===2?3:1)+'%':''):''
+ return v>0?row(i,names[i],v.toFixed(i===2||i===5||v<1?2:1),pct?Number((ratios[i]*100).toFixed(3))+'%':''):''
  }).join('')
  }
- $('ingredients').innerHTML='<h4>Poolish</h4>'+r.pool.map((v,i)=>v>0?row('pool'+i,flourNames[i],(r.flour*v).toFixed(1),pct?Number((v*100).toFixed(2))+'%':''):'').join('')+items(1,3)+'<h4>Final Dough</h4>'+row('pool','Poolish',(g[0]+g[1]+g[2]).toFixed(1))+items(3,14)+'<p class="note">Use a 100% hydration starter made with '+flourNames[r.starter].toLowerCase()+'. Weights are rounded after scaling.</p><h4>Toppings per Batch</h4>'+row('sauce','Sauce',sauce*x.n,sauce+' g each')+row('cheese','Cheese',cheese*x.n,cheese+' g each');
- schedule(x,r);save()
+ const firstMix=recipe.pool?'<h4>'+(recipe.starter?'Poolish':'Flour &amp; Water')+'</h4>'+r.pool.map((v,i)=>v>0?row('pool'+i,flourNames[i],(r.flour*v).toFixed(1),pct?Number((v*100).toFixed(2))+'%':''):'').join('')+items(1,3)+'<h4>Final Dough</h4>'+row('pool',recipe.starter?'Poolish':'Flour &amp; Water Mix',(g[0]+g[1]+g[2]).toFixed(1)):'<h4>Dough</h4>';
+ $('ingredients').innerHTML=firstMix+items(3,14)+(recipe.starter?'<p class="note">Use a 100% hydration starter made with '+flourNames[r.starter].toLowerCase()+'. ':'<p class="note">')+'Weights are rounded after scaling.</p><h4>Toppings per Batch</h4>'+row('sauce','Sauce',sauce*x.n,sauce+' g each')+row('cheese','Cheese',cheese*x.n,cheese+' g each');
+ schedule(x,r);method(x,r);save()
+}
+function method(x,r){
+ if(style==='artisan')return;
+ const tavern=style==='tavern';
+ const shape=recipe.depth?'Use a lightly oiled '+pan(x)+'. Press one portion out to the edges, allowing it to relax if it springs back.':'Stretch each ball to '+x.d+'″ and transfer to a wooden peel.';
+ const baking=recipe.depth?'Top the dough in the pan. The spreadsheet lists 500°F and 7–8 minutes for steel baking. Pan bake times are not specified. Check the center and underside for doneness.':'Lower to <b>500°F</b>, top and bake for <b>7–8 minutes</b>. Cool on a rack for <b>2 minutes</b>.';
+ $('otherMethod').innerHTML='<p class="note">'+recipe.title+' · '+batch(x)+'</p>'+
+ '<h3>Mix the dough</h3><p>'+(tavern?'Combine the first portion of flour and water. Dissolve the active dry yeast in the remaining cold water. Combine both mixtures, then add the remaining flour.':'Chill the water to about <b>60°F</b>. Dissolve the instant dry yeast in the water and mix in the flour.')+
+ (r.grams[10]>0?' Include the vital wheat gluten.':'')+' Mix until shaggy, cover and rest for <b>20 minutes</b>.</p>'+
+ '<h3>Knead and fold</h3><p>Add oil and knead for <b>2–3 minutes</b>. Add salt and sugar and knead for another <b>2–3 minutes</b>. Do 4–5 sets of stretch and folds over <b>30 minutes</b>, then rest for <b>45 minutes</b>.</p>'+
+ '<h3>Cold proof</h3><p>Shape '+x.n+' × '+Math.round(r.ball)+' g. Cover in lightly oiled containers and refrigerate for <b>'+x.cold+' hours</b>. Take out <b>'+x.warm+' hours</b> before baking.</p>'+
+ '<h3>Shape and bake</h3><p>'+shape+' '+(recipe.depth?'':'Preheat the steel on the middle rack at <b>550°F</b> for one hour. ')+baking+'</p>';
 }
 function schedule(x,r){
  const bake=+new Date($('bake').value);
@@ -379,8 +457,21 @@ function schedule(x,r){
  [bake-hr,'Preheat the steel','Middle rack at 550°F for one hour.'],
  [bake-10*60000,'Stretch & top','For the first pie, use '+r.sauce+' g sauce and '+r.cheese+' g cheese.'],
  [bake,'Bake the first pizza','Lower to 500°F. Bake 7–8 minutes and rest on a rack for 2 minutes.']
- ].sort((a,b)=>a[0]-b[0]);
- $('summary').textContent=x.n+' × '+x.d+'″ · '+x.cold+' h cold proof · '+x.h+'% hydration';
+ ];
+ if(!recipe.starter){
+  events.splice(0,2);
+  events[0][2]=(style==='tavern'?'Mix the flour and water portions, then add the active dry yeast with the remaining water.':'Mix the instant dry yeast with the cold water and flour.')+' Allow '+x.mix+' minutes including folds and rests.';
+ }
+ if(recipe.depth){
+  events[2][2]='Let the dough relax for '+x.warm+' hours. Prepare a lightly oiled '+pan(x)+'.';
+  events[3][1]='Preheat the oven';
+  events[3][2]='Prepare the oven for pan baking. Follow the temperature limits for your pan.';
+  events[4][1]='Shape & top';
+  events[4][2]='Press the dough into the '+pan(x)+'. Use '+r.sauce+' g sauce and '+r.cheese+' g cheese per pan.';
+  events[5][2]='Bake in the pan. Check the center and underside for doneness. The sheet does not specify a pan bake duration.';
+ }
+ events.sort((a,b)=>a[0]-b[0]);
+ $('summary').textContent=recipe.title+' · '+batch(x)+' · '+x.cold+' h cold proof · '+x.h+'% hydration';
  $('warning').textContent=bake<Date.now()?'This bake time has passed.':events[0][0]<Date.now()?'Some prep times have passed. Choose a later bake if you haven’t started.':'';
  timeline='Doughgesh · '+$('summary').textContent+'\n';
  let lastDay='';
@@ -395,7 +486,7 @@ function schedule(x,r){
  return heading+'<div class="event"><time datetime="'+date.toISOString()+'">'+clock+'<small>'+zone+'</small></time><strong>'+title+'</strong><p>'+desc+'</p></div>'
  }).join('')
 }
-function change(k){if(k==='boost'||keys.slice(0,8).includes(k))checks.clear();render()}
+function change(k){if(['boost','length','width'].includes(k)||keys.slice(0,8).includes(k))checks.clear();render()}
 document.addEventListener('click',e=>{
  const {key:k,delta}=e.target.dataset;
  if(!k)return;
@@ -413,13 +504,23 @@ document.addEventListener('input',e=>{
  if(i!=null){if(el.checked)checks.add(i);else checks.delete(i);save();return}
  if(el.tagName==='INPUT')change(el.id)
 });
-$('preset').onclick=()=>{
- const changed=$('d').valueAsNumber!==fields.d[1]||$('n').valueAsNumber!==fields.n[1];
- for(const k of ['d','n'])$(k).value=fields[k][1];
- if(changed)checks.clear();
- render();
-};
-$('reset').onclick=()=>{$('boost').checked=true;for(const k of flours)$('use'+k).checked=true;keys.slice(0,8).forEach(k=>$(k).value=fields[k][1]);checks.clear();render()};
+function loadRecipe(name,onlySize=false){
+ const defaults=configure(name);
+ for(const k of onlySize?['d','n','length','width']:Object.keys(defaults)){
+  $(k).value=defaults[k];
+ }
+ if(!onlySize){
+  $('boost').checked=true;
+  for(const k of flours){
+   $('use'+k).checked=defaults[k]>0;
+   if(!defaults[k])$(k).value=fields[k][1];
+  }
+ }
+ checks.clear();render()
+}
+$('preset').onchange=()=>loadRecipe($('preset').value);
+$('batchReset').onclick=()=>loadRecipe(style,true);
+$('reset').onclick=()=>loadRecipe(style);
 $('clear').onclick=()=>{checks.clear();render()};
 
 async function copyText(t){
@@ -430,7 +531,7 @@ $('copy').onclick=()=>copyText(timeline);
 $('share').onclick=async()=>{
  const url=new URL(location.href);url.search=new URLSearchParams(state());
  url.hash='';if($('bake').value&&$('shareTime').checked)url.searchParams.set('bake',$('bake').value)
- if(navigator.share)try{await navigator.share({title:'Doughgesh · Artisan NY Round',url:url.href});return}catch(e){if(e.name==='AbortError')return}
+ if(navigator.share)try{await navigator.share({title:'Doughgesh · '+recipe.title,url:url.href});return}catch(e){if(e.name==='AbortError')return}
  copyText(url.href)
 };
 render();
@@ -525,4 +626,5 @@ $('backToBatch').onclick=()=>{
 };
 updateHero();
 </script></body></html>
+
 
