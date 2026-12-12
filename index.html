@@ -509,7 +509,7 @@ function render(){
  }
  const firstMix=recipe.pool?'<h4>Poolish</h4>'+r.pool.map((v,i)=>v>0?row('pool'+i,flourNames[i],(r.flour*v).toFixed(1),pct?Number((v*100).toFixed(2))+'%':''):'').join('')+items(1,3)+'</div><div class="mixGroup"><h4>Final Dough</h4>'+row('pool','Poolish',(g[0]+g[1]+g[2]).toFixed(1)):'<h4>Dough</h4>';
  const dough=items(3,11)+items(12,14)+items(11,12);
- $('ingredients').innerHTML='<div class="mixGroup">'+firstMix+dough+'</div><div class="topGroup"><h4>Toppings per Batch</h4>'+row('sauce','Sauce',sauce*x.n,sauce+' g each')+row('cheese','Cheese',cheese*x.n,cheese+' g each')+'</div>';
+ $('ingredients').innerHTML='<div class="mixGroup">'+firstMix+dough+'</div><div class="topGroup"><h4>Suggested Topping Amounts</h4>'+row('sauce','Sauce',sauce*x.n,sauce+' g each')+row('cheese','Cheese',cheese*x.n,cheese+' g each')+'</div>';
  schedule(x,r);method(x,r);save()
 }
 $('hand').onclick=()=>{mixerMode=false;render()};
