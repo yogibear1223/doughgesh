@@ -250,16 +250,10 @@ nav{padding:2px;border-radius:13px}
 .event p,#method article p:not(.note){margin-top:3px;line-height:1.45}
 @media(min-width:760px){
 #calc{padding-inline:16px;column-gap:26px}
-#calc>.hero{grid-area:1/2;top:14px}
+#calc>.hero{grid-area:1/1;top:14px}
 #calc>.hero:has(~div #panInfo:not([hidden])){top:0}
-#calc>.hero+div{grid-area:1/1}
-#mini button{display:grid;grid-template-columns:auto 1fr auto auto auto;column-gap:16px;padding-inline:34px}
-#mini .brief{display:contents}
-#mini #shortBatch{grid-area:1/1}
-#mini #shortWeights{grid-area:1/2}
-#mini #dock{grid-area:1/3}
-#mini .recipeName{grid-area:1/4}
-#mini svg{grid-area:1/5}
+#calc>.hero+div{grid-area:1/2}
+#mini button{padding-inline:34px}
 #ingredients{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:26px;align-items:start}
 .mixGroup+.mixGroup{grid-column:2;grid-row:1/span 2}
 .mixGroup+.mixGroup+.topGroup{grid-column:1;grid-row:2}
