@@ -24,6 +24,19 @@ nav{background:#eae6da;border-radius:16px;padding:5px;position:sticky;top:env(sa
 .track input::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:#fffef9;border:6px solid var(--red);box-shadow:0 2px 4px #42251333}
 @media(max-width:390px){.size label{font-size:16px}.size .readout{font-size:31px}.track{gap:6px}}
 @media print{.track{display:none}.size{width:42%}.size .readout{font-size:22px}}
+#sizeView{display:flex;align-items:center;gap:5%;padding:6px 4% 6px 2%;margin:5px 0 2px;border-radius:16px;background:#f7f3e8;color:var(--green)}
+#diagram{width:51%;max-width:182px;aspect-ratio:1;flex:none;position:relative;display:grid;place-items:center;background:radial-gradient(#dbd4c5 .8px,transparent 1px) center/12px 12px}
+#diagram>*{position:absolute}
+#scaledPie{width:calc(var(--diameter) * 1.05263);filter:drop-shadow(1px 3px 1px #44250726)}
+#reference{width:44.8%;aspect-ratio:1;border:2px dashed #344b38;border-radius:50%;box-shadow:0 0 0 1px #fffdf4dd,inset 0 0 0 1px #fffdf4dd}
+#measure{height:10px;border-inline:2px solid white;width:var(--diameter);display:grid;align-items:center;filter:drop-shadow(0 1px 1px #291407) drop-shadow(0 -1px 1px #291407)}
+#measure:after{content:'';height:2px;background:white}
+#sizeView small{display:block;font-size:13px;line-height:1.35}
+#area{display:block;font: bold 27px/1.2 Georgia,serif;letter-spacing:-.04em}
+#compare{font-size:14px;line-height:1.25;display:block;margin:5px 0 10px}
+#sizeView .key{font-size:12px;display:flex;align-items:center;gap:5px}
+.key:before{content:'';width:18px;border-top:2px dashed var(--green)}
+@media(max-width:365px){#area{font-size:22px}#compare,#sizeView small{font-size:12px}#sizeView{gap:3%;padding-right:2%}}
 </style></head>
 <body>
 <header><div class="brand">doughgesh<i>.</i></div><button class="action" id="share"><svg width="19" height="22" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 15V2m-5 5 5-5 5 5M5 10H2v12h16V10h-3"/></svg>Share recipe</button></header>
@@ -64,6 +77,7 @@ function controls(id,list){
  if(k==='d'||k==='n')return `<div class="size">
  <div class="row"><label for="${k}">${k==='d'?'Pizza diameter':'Number of pizzas'}</label>
  <div class="readout"><input id="${k}" type="number" min="${min}" max="${max}" value="${value}" step="any" inputmode="${k==='d'?'decimal':'numeric'}" aria-label="${name}">${k==='d'?'<span>″</span>':''}</div></div>
+ ${k==='d'?'<div id="sizeView"><div id="diagram" aria-hidden="true"><canvas id="scaledPie" width="800" height="800"></canvas><div id="reference"></div><div id="measure"></div></div><div><small id="metricDiameter"></small><strong id="area"></strong><span id="compare"></span><small class="key">14″ reference</small></div></div>':''}
  <div class="track"><button aria-label="Decrease ${name}" data-key="${k}" data-delta="-1">−</button>
  <input id="${k}Range" data-slider="${k}" type="range" aria-label="${name}" min="${min}" max="${k==='n'?12:max}" step="${step}" value="${value}">
  <button aria-label="Increase ${name}" data-key="${k}" data-delta="1">+</button></div></div>`
@@ -106,9 +120,21 @@ function syncSliders(){
  slider.style.setProperty('--fill',100*(slider.value-slider.min)/(slider.max-slider.min)+'%');
  }
 }
+function sizePreview(d){
+ const validSize=d>=6&&d<=30;
+ $('sizeView').hidden=!validSize;
+ if(!validSize)return;
+ // Each inch occupies 3.2% of the diagram, leaving room for the edge of the crust.
+ $('diagram').style.setProperty('--diameter',d*3.2+'%');
+ $('metricDiameter').textContent=(d*2.54).toFixed(1)+' cm across';
+ $('area').textContent=Math.round(Math.PI*d*d/4)+' in²';
+ const delta=100*((d/14)**2-1);
+ $('compare').textContent=d===14?'Original pizza size':(Math.abs(delta)<.5?'<1':Math.round(Math.abs(delta)))+'% '+(delta>0?'more':'less')+' area';
+}
 function render(){
  syncSliders();
  const x=state(),r=calculate(x),sum=x.b+x.a+x.z+x.s;
+ sizePreview(x.d);
  const bad=keys.find(k=>!Number.isFinite(x[k])||x[k]<fields[k][2]||x[k]>fields[k][3]||(['n','mix'].includes(k)&&!Number.isInteger(x[k])));
  valid=!bad&&!!r;
  $('ratioNote').textContent='Total '+Number(sum.toFixed(2))+'% · '+(sum===100?'Balanced blend.':'Ratios are normalized to 100%.')+(r?' Estimated protein '+r.protein.toFixed(2)+'%.':'');
@@ -226,4 +252,5 @@ function drawPie(){
  }
 }
 drawPie();
+$('scaledPie').getContext('2d').drawImage($('pie'),0,0);
 </script></body></html>
