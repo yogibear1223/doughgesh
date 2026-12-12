@@ -285,7 +285,7 @@ article{padding:12px}
 #mixPicker button::after{content:attr(data-tip);position:absolute;z-index:5;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--flour);color:#241b15;border-radius:7px;padding:6px 10px;font:600 .8125rem/1.3 system-ui;white-space:nowrap;box-shadow:0 3px 12px #0006;pointer-events:none;visibility:hidden}
 #mixPicker button:focus-visible::after{visibility:visible}
 }
-@media screen and (hover:hover){#mixPicker button:hover::after{visibility:visible}}
+@media screen{#mixPicker button:hover::after{visibility:visible}}
 @media (any-pointer:coarse){#mixPicker button{width:44px}}
 #mixPicker button:hover{color:var(--flour)}
 #mixPicker button[aria-pressed=true]{color:var(--accent);background:#37281f;box-shadow:inset 0 0 0 1px #785235}
