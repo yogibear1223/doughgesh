@@ -283,9 +283,9 @@ article{padding:12px}
 @media screen{
 #mixPicker button::before{content:"";position:absolute;inset:50% 0 auto;height:max(100%,44px);transform:translateY(-50%)}
 #mixPicker button::after{content:attr(data-tip);position:absolute;z-index:5;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--flour);color:#241b15;border-radius:7px;padding:6px 10px;font:600 .8125rem/1.3 system-ui;white-space:nowrap;box-shadow:0 3px 12px #0006;pointer-events:none;visibility:hidden}
-#mixPicker button:focus-visible::after{visibility:visible}
+#mixPicker:not(:has([data-over])) button:focus-visible::after{visibility:visible}
 }
-@media screen{#mixPicker button:hover::after{visibility:visible}}
+@media screen{#mixPicker button[data-over]::after{visibility:visible}}
 @media (any-pointer:coarse){#mixPicker button{width:44px}}
 #mixPicker button:hover{color:var(--flour)}
 #mixPicker button[aria-pressed=true]{color:var(--accent);background:#37281f;box-shadow:inset 0 0 0 1px #785235}
@@ -535,6 +535,11 @@ function render(){
  const dough=items(3,11)+items(12,14)+items(11,12);
  $('ingredients').innerHTML='<div class="mixGroup">'+firstMix+dough+'</div><div class="topGroup"><h4>Suggested Topping Amounts</h4>'+row('sauce','Sauce',sauce*x.n,sauce+' g each')+row('cheese','Cheese',cheese*x.n,cheese+' g each')+'</div>';
  schedule(x,r);method(x,r,weights);save()
+}
+for(const button of [$('hand'),$('mixer')]){
+ button.onpointerenter=button.onpointermove=e=>{if(e.pointerType!=='touch')button.setAttribute('data-over','')};
+ button.onpointerleave=button.onpointercancel=()=>button.removeAttribute('data-over');
+ button.onkeydown=()=>button.removeAttribute('data-over');
 }
 $('hand').onclick=()=>{mixerMode=false;render()};
 $('mixer').onclick=()=>{mixerMode=true;render()};
