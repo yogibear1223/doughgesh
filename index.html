@@ -299,8 +299,8 @@ article{padding:12px}
 <button class="action" id="reset">Reset recipe</button></details></div></section>
 <nav role="tablist" aria-label="Recipe details">
 <button type="button" id="listTab" role="tab" aria-controls="list" aria-selected="true">Ingredients</button>
-<button type="button" id="planTab" role="tab" aria-controls="plan" aria-selected="false" tabindex="-1">Timeline</button>
 <button type="button" id="methodTab" role="tab" aria-controls="method" aria-selected="false" tabindex="-1">Method</button>
+<button type="button" id="planTab" role="tab" aria-controls="plan" aria-selected="false" tabindex="-1">Timeline</button>
 </nav>
 <section id="list" role="tabpanel" aria-labelledby="listTab" tabindex="0"><article><div class="row"><h2>ingredients<i aria-hidden="true">.</i></h2><label class="switch"><input id="percent" type="checkbox">Baker’s %</label></div>
 <div id="ingredients"></div><button class="action" id="clear">Clear checkmarks</button></article></section><section id="plan" role="tabpanel" aria-labelledby="planTab" tabindex="0" hidden class="grid"><article><h2>timeline<i aria-hidden="true">.</i></h2><p class="note">Choose when the first pizza goes into the oven. All times are local.</p>
@@ -603,7 +603,7 @@ $('share').onclick=async()=>{
  copyText(url.href)
 };
 render();
-const panels=['list','plan','method'];
+const panels=['list','method','plan'];
 function activatePanel(id){
  for(const key of panels){
   const active=key===id, tab=$(key+'Tab');
