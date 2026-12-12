@@ -6,7 +6,13 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <style>
 *{box-sizing:border-box}
-:root{color-scheme:dark;--accent:#ffb475;--card:#202020;--muted:#c3c1bf;--line:#373737;--bottom:calc(0px + env(safe-area-inset-bottom));background:#0b0b0b;color:#fafafa;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+:root{
+ --caption:.875rem;
+ --body:1rem;
+ --lead:1.125rem;
+ --heading:1.5rem;
+ --display:2rem;
+ color-scheme:dark;--accent:#ffb475;--card:#202020;--muted:#c3c1bf;--line:#373737;--bottom:calc(0px + env(safe-area-inset-bottom));background:#0b0b0b;color:#fafafa;font:100%/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
 body{margin:auto;max-width:920px;padding:env(safe-area-inset-top) max(18px,env(safe-area-inset-right)) calc(var(--bottom) + 16px) max(18px,env(safe-area-inset-left))}
 [hidden]{display:none!important}
 input,button{font:inherit;color:inherit;min-width:0;padding:0;background:none;border:none;touch-action:manipulation}
@@ -15,16 +21,16 @@ button:active{opacity:.65}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .row,header,.track,.item,.step,.metrics,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
 header{height:68px}
-#preset{flex:none;margin-left:auto;font-size:14px;background:#2b211a;border:1px solid #62452e;padding:0 13px;border-radius:24px;white-space:nowrap}
+#preset{flex:none;margin-left:auto;font-size:var(--caption);background:#2b211a;border:1px solid #62452e;padding:0 13px;border-radius:24px;white-space:nowrap}
 @media(max-width:374px){#preset span{display:none}}
-@media(max-width:420px){header .brand{font-size:clamp(26px,8vw,34px)}#preset{font-size:clamp(12px,3.5vw,14px);padding-inline:8px}body header{gap:8px}}
-.brand{font:bold 38px/1 Georgia,serif;letter-spacing:-.075em;margin:0;font-weight:900}
+@media(max-width:420px){header .brand{font-size:clamp(24px,7.4vw,32px)}#preset{font-size:var(--caption);padding-inline:8px}body header{gap:8px}}
+.brand{font:bold 2rem/1 Georgia,serif;letter-spacing:-.06em;margin:0}
 .hero{text-align:center;padding:18px 0 14px}
 .hero img{display:block;width:min(86%,32svh,310px);height:auto;margin:12px auto 0;filter:drop-shadow(0 7px 10px #000a)}
-h1{margin:0;font:700 clamp(25px,6.8vw,37px)/1.1 Georgia,serif;letter-spacing:-.045em}
-h1 span{display:block;margin-top:6px;font:500 16px/1.3 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;letter-spacing:0}
-@media(min-width:760px){.hero{padding:0}.hero img{width:min(86%,300px);margin-top:14px}h1{font-size:clamp(28px,3.7vw,35px)}#calc:has(details[open]) .hero{align-self:start;position:sticky;top:20px}}
-h1 span{color:var(--accent);font-weight:500;white-space:nowrap}
+h1{margin:0;font-size:var(--heading);font-weight:700;line-height:1.2;letter-spacing:-.03em}
+h1 span{display:block;margin-top:4px;font-size:var(--body);line-height:1.5;letter-spacing:0}
+@media(min-width:760px){.hero{padding:0}.hero img{width:min(86%,300px);margin-top:14px}#calc:has(details[open]) .hero{align-self:start;position:sticky;top:20px}}
+h1 span{color:var(--muted);font-weight:400;white-space:nowrap}
 .brand i{color:#ff9144;font-style:normal}
 #share,.track button{background:#242424;border-radius:50%;display:grid;place-items:center;flex:none;width:44px;height:44px;color:white}
 
@@ -37,46 +43,46 @@ h1 span{color:var(--accent);font-weight:500;white-space:nowrap}
 
 
 #batch{display:grid;gap:9px}
-.size label{font-size:clamp(18px,5.4vw,24px);font-weight:700;letter-spacing:-.035em}
-.readout{display:flex;align-items:center;font-size:clamp(28px,8.2vw,37px);font-weight:750;line-height:44px;letter-spacing:-.045em}
+.size label{font-size:var(--lead);font-weight:600;letter-spacing:-.015em}
+.readout{display:flex;align-items:center;font-size:var(--display);font-weight:700;line-height:44px;letter-spacing:-.045em}
 .readout input{width:3em;text-align:right;height:44px;letter-spacing:inherit}
 input[type=number]{appearance:textfield}
 input::-webkit-inner-spin-button{appearance:none}
 .track{gap:14px;height:48px}
-.track button{font-weight:400;font-size:24px}
+.track button{font-weight:400;font-size:var(--heading)}
 .track input{appearance:none;-webkit-appearance:none;height:44px;cursor:pointer;touch-action:pan-y;flex:1;margin:0;background:linear-gradient(to right,var(--accent) var(--fill),#4a4a4a var(--fill)) center/100% 7px no-repeat}
 .track input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:white;box-shadow:0 1px 4px #0005}
 .track input::-moz-range-thumb{width:26px;height:26px;border-radius:50%;border:none;background:white}
 .metrics,details,article{background:var(--card);border-radius:18px;padding:18px}
-.metrics{text-align:center;padding:14px 0;margin:16px 0 12px;font-weight:600}
+.metrics{text-align:center;padding:14px 0;margin:16px 0 12px;font-size:var(--caption);font-weight:500;color:var(--muted)}
 .metrics div{flex:1}
 .metrics div+div{border-left:1px solid #595959}
-.big{display:block;font-size:clamp(24px,7vw,32px);font-weight:750;line-height:1.18;letter-spacing:-.04em}
+.big{display:block;font-size:var(--display);font-weight:700;color:#fff;margin-bottom:3px;line-height:1.18;letter-spacing:-.04em}
 details{padding:4px 16px}
-summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:48px;font-size:18px}
+summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:48px;font-size:var(--lead)}
 summary::-webkit-details-marker{display:none}
 summary:after{content:"";margin-left:auto;transform:rotate(45deg);width:9px;height:9px;border:solid #ddd;border-width:2px 2px 0 0}
 details[open]>summary:after{transform:rotate(135deg)}
 #blend{padding:0;border-top:1px solid var(--line);border-radius:0}
 .controls,.grid{display:grid;gap:14px}
 .controls{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}
-.field{font-size:14px;font-weight:600;min-width:0;display:block}
-.step,input[type=datetime-local]{background:#323232;border-radius:12px;width:100%;height:48px;font-size:16px;margin-top:6px;gap:0}
+.field{font-size:var(--caption);font-weight:600;min-width:0;display:block}
+.step,input[type=datetime-local]{background:#323232;border-radius:12px;width:100%;height:48px;font-size:var(--body);margin-top:6px;gap:0}
 .step input{width:42%;height:44px;text-align:center}
-.step button{width:29%;color:var(--accent);font-size:21px}
+.step button{width:29%;color:var(--accent);font-size:var(--lead)}
 input[type=datetime-local]{appearance:none;padding:0 8px;display:block;text-align:center}
 .primary{border-radius:12px;background:var(--accent);color:#251000;width:100%;padding:12px;margin:12px 0 4px}
-small,.note,footer{font-size:14px;color:var(--muted)}
-h2,h3{margin:0;letter-spacing:-.04em;line-height:1.2}
-h2{font-size:28px}h3{font-size:21px;margin-top:24px}
-h4,time{font-size:13px;text-transform:uppercase;letter-spacing:.06em}
-h4{border-bottom:1px solid #986b48;margin:23px 0 0;padding-bottom:8px}
+small,.note,footer{font-size:var(--caption);color:var(--muted)}
+h2,h3{margin:0;letter-spacing:-.025em;line-height:1.2}
+h2{font-size:var(--heading)}h3{font-size:var(--lead);margin-top:24px;letter-spacing:-.015em}
+h4{font-size:var(--lead);font-weight:650;letter-spacing:-.01em}
+h4{border-bottom:1px solid #514339;margin:23px 0 0;padding-bottom:8px}
 article{min-width:0}
-.item,.switch{cursor:pointer;font-size:15px;min-height:48px}
-.switch{display:flex;align-items:center;gap:5px;font-size:14px}
+.item,.switch{cursor:pointer;font-size:var(--body);min-height:50px}
+.switch{display:flex;align-items:center;gap:5px;font-size:var(--caption)}
 .item{border-bottom:1px solid var(--line)}
-.item span{flex:1}
-.item b{white-space:nowrap;min-width:7ch;text-align:right}
+.item span{flex:1;color:#e2e2e2}.item:has(:checked) span{color:inherit}
+.item b{font-size:var(--lead);font-weight:700;letter-spacing:-.015em;white-space:nowrap;min-width:7ch;text-align:right}
 .item small{text-align:right}
 #list .row .switch{min-height:34px}
 #list h4{margin-top:20px}
@@ -95,27 +101,27 @@ article{min-width:0}
 @media print{#plan>article:first-child{position:static}}
 .item:has(:checked){text-decoration:line-through;color:#aaa}
 input[type=checkbox]{width:21px;height:21px;accent-color:var(--accent);flex:none;margin:0}
-.event{border-left:2px solid #555;position:relative;padding:0 0 20px 21px;margin-left:6px}
-.event:before{content:"";position:absolute;top:6px;left:-7px;background:var(--accent);width:12px;height:12px;border-radius:50%}
-.event:last-child{border-color:transparent;padding:0 0 0 21px}
-.event strong{display:block;font-size:18px}
-.event p{margin:4px 0}
+
+
+
+
+
 footer{margin-top:14px}
 #toast{position:fixed;bottom:calc(var(--bottom) + 10px);background:white;color:black;border-radius:14px;padding:10px 18px;left:50%;transform:translateX(-50%)}
 @media(max-width:759px){body{max-width:590px}header{height:68px;border-bottom:1px solid #292929}.metrics{margin-top:12px}}
-@media(max-width:370px){body{padding-inline:12px}article{padding:12px}.item,.item small,.switch{font-size:13px}h2{font-size:24px}.controls{gap:10px}.field{font-size:13px}}
-@media(min-width:760px){header{height:84px;margin-bottom:16px;border-bottom:1px solid #292929}.brand{font-size:46px}#calc,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:24px;margin-top:0}article{padding:24px}}
-@media print{*{background:white!important;color:black!important;filter:none!important}header button,nav,.action,.primary,.track,.hero img,footer,.step button{display:none!important}body{padding:0}section[hidden],.grid,#calc,#list,#method{display:block!important;margin:0}article{padding:4px}.item{min-height:30px}.item,.event{break-inside:avoid}#plan{break-before:page}.readout{font-size:20px}.size label{font-size:16px}}
+@media(max-width:370px){body{padding-inline:12px}article{padding:12px}.controls{gap:10px}}
+@media(min-width:760px){header{height:84px;margin-bottom:16px;border-bottom:1px solid #292929}.brand{font-size:2.25rem}#calc,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:24px;margin-top:0}article{padding:24px}}
+@media print{*{background:white!important;color:black!important;filter:none!important}header button,nav,.action,.primary,.track,.hero img,footer,.step button{display:none!important}body{padding:0}section[hidden],.grid,#calc,#list,#method{display:block!important;margin:0}article{padding:4px}.item{min-height:30px}.item,.event{break-inside:avoid}#plan{break-before:page}.readout{font-size:20px}.size label{font-size:var(--body)}}
 main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;min-width:0}
 main>*{min-width:0;scroll-margin-top:14px}
 nav{justify-content:center;gap:0;background:#161616;border-radius:15px}
-nav a{color:var(--accent);text-align:center;flex:1;font-weight:600;font-size:15px;padding:13px 2px;text-decoration:none}
+nav a{color:var(--accent);text-align:center;flex:1;font-weight:600;font-size:var(--body);padding:13px 2px;text-decoration:none}
 nav a+a{border-left:1px solid #353535}
 #ratios .field{display:grid;grid-template-columns:1fr 107px 53px;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:5px 0}
-#ratios .step{height:44px;margin:0}#ratios .step input{font-size:16px}
-#ratios .switch{font-size:15px;gap:8px}
+#ratios .step{height:44px;margin:0}#ratios .step input{font-size:var(--body)}
+#ratios .switch{font-size:var(--caption);gap:8px}
 #ratios .field:has(:disabled) .step{opacity:.4}
-#ratios output{text-align:right;color:var(--accent);font-weight:600;font-size:13px}
+#ratios output{text-align:right;color:var(--accent);font-weight:600;font-size:var(--caption)}
 #blend>.switch{margin-top:10px}
 #blend h3{margin-top:15px}
 #advanced:has(input:disabled) .field:last-child{opacity:.5}
@@ -123,9 +129,30 @@ nav a+a{border-left:1px solid #353535}
 #plan{margin-top:0}
 #list .primary{display:none}
 #list #clear{margin-top:6px}
-@media(max-width:400px){nav a{font-size:13px}#ratios .field{grid-template-columns:1fr 100px 46px;gap:4px}#ratios .switch{font-size:13px}#ratios output{font-size:12px}}
+@media(max-width:400px){#ratios .field{grid-template-columns:1fr 100px 46px;gap:4px}}
 @media(min-width:760px){main{gap:24px}#calc{margin-top:0;align-items:center}}
 @media print{main{display:block}nav{display:none}}
+
+body{font-variant-numeric:tabular-nums}
+#events h4{margin:24px 0 0}
+.event{padding:16px 0;border-bottom:1px solid var(--line)}
+.event:last-child{border:0;padding-bottom:0}
+.event time{display:block;font-weight:700;font-size:var(--lead);letter-spacing:-.015em}
+.event time small{font-weight:400;margin-left:6px;letter-spacing:0}
+.event strong{display:block;font-weight:650;font-size:var(--lead);letter-spacing:-.015em}
+#events h4{color:white}
+.event p,#method article p:not(.note){font-size:var(--body);color:#d0d0d0;line-height:1.55;margin:5px 0 0}
+#method b,.event b{color:#fff;font-weight:650}
+#method article h3{color:var(--accent)}
+#plan .step input,#bake,.step input{font-weight:600}
+#plan .field{color:#e0e0e0}
+#plan .step,#bake{color:#fff}
+#ratios .field{grid-template-columns:minmax(0,1fr) 108px 56px}
+#list #clear,footer button{font-size:var(--caption)}
+@media(max-width:420px){nav a{font-size:var(--caption)}.item b{min-width:5.9ch}#ratios .field{grid-template-columns:minmax(0,1fr) 98px 50px}}
+@media(max-width:370px){:root{--display:1.5rem}.size label{font-size:var(--body)}.item span{overflow-wrap:anywhere}.item small{max-width:6ch}.item b{min-width:5.3ch}#list .row{flex-wrap:wrap}}
+@media(min-width:760px){.hero h1{font-size:var(--display)}}
+@media print{.event,h4{break-inside:avoid}h4{break-after:avoid}}
 </style></head><body>
 <header><div class="brand">doughgesh<i>.</i></div><button class="action" id="preset" aria-label="Use my default: two 14-inch pizzas">Default<span> · 2 × 14″</span></button><button class="action" id="share" aria-label="Share recipe"><svg width="19" height="22" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 15V2m-5 5 5-5 5 5M5 10H2v12h16V10h-3"/></svg></button></header>
 <main>
@@ -150,11 +177,11 @@ nav a+a{border-left:1px solid #353535}
 <article><h2>Kitchen schedule</h2><p class="note" id="summary"></p><div id="events"></div></article></section>
 
 <section id="method"><article><h2>Method</h2><p class="note">Levain + poolish</p>
-<h3>Make the poolish</h3><p>Stir together the poolish flour, water and yeast. Cover and refrigerate for 24 hours.</p>
+<h3>Make the poolish</h3><p>Stir together the poolish flour, water and yeast. Cover and refrigerate for <b>24 hours</b>.</p>
 <h3>Mix the dough</h3><p>Use all the poolish and a ripe, 100% hydration starter. <span id="glutenNote"></span></p>
-<h3>By hand</h3><p>Dissolve the starter in cold water, then stir it into the poolish. Add the flours, salt, sugar and oil. Mix until shaggy. Rest 20 minutes. Mix for 3–5 minutes and rest 15–20 minutes. Repeat until smooth and stretchy.</p>
-<h3>Stand mixer</h3><p>Use a dough hook on low to combine poolish, water and starter. Slowly add flours. Rest 20 minutes. Mix on low for 3–5 minutes, then rest 15 minutes. Add salt and sugar and mix on low-medium for 3–5 minutes. Rest 15 minutes. Add oil, mix on medium for 3–5 minutes and rest 15 minutes. Keep dough at or below 75°F.</p>
-<h3>Proof &amp; bake</h3><p>Divide and ball, then refrigerate for 42–48 hours. Take out two hours before baking. Preheat the steel on the middle rack at 550°F for an hour. Lower to 500°F, stretch, top and bake for 7–8 minutes. Rest on a rack for 2 minutes.</p></article>
+<h3>By hand</h3><p>Dissolve the starter in cold water, then stir it into the poolish. Add the flours, salt, sugar and oil. Mix until shaggy. Rest <b>20 minutes</b>. Mix for <b>3–5 minutes</b> and rest <b>15–20 minutes</b>. Repeat until smooth and stretchy.</p>
+<h3>Stand mixer</h3><p>Use a dough hook on low to combine poolish, water and starter. Slowly add flours. Rest <b>20 minutes</b>. Mix on low for <b>3–5 minutes</b>, then rest <b>15 minutes</b>. Add salt and sugar and mix on low-medium for <b>3–5 minutes</b>. Rest <b>15 minutes</b>. Add oil, mix on medium for <b>3–5 minutes</b> and rest <b>15 minutes</b>. Keep dough at or below <b>75°F</b>.</p>
+<h3>Proof &amp; bake</h3><p>Divide and ball, then refrigerate for <b>42–48 hours</b>. Take out two hours before baking. Preheat the steel on the middle rack at <b>550°F</b> for an hour. Lower to <b>500°F</b>, stretch, top and bake for <b>7–8 minutes</b>. Rest on a rack for <b>2 minutes</b>.</p></article>
 <footer><div class="row"><span>Recipe by Yogesh Patel</span><button class="action" onclick="window.print()">Print recipe</button></div>On iPhone, open in Safari and choose Share → Add to Home Screen → Open as Web App.</footer></section></main><div id="toast" role="status" hidden></div>
 
 <script>
@@ -278,7 +305,7 @@ function render(){
  return v>0?row(i,names[i],v.toFixed(i===2||v<1?2:1),pct?(ratios[i]*100).toFixed(i===2?3:1)+'%':''):''
  }).join('')
  }
- $('ingredients').innerHTML='<h4>01 &nbsp; Poolish</h4>'+r.pool.map((v,i)=>v>0?row('pool'+i,flourNames[i],(r.flour*v).toFixed(1),pct?Number((v*100).toFixed(2))+'%':''):'').join('')+items(1,3)+'<h4>02 &nbsp; Final dough</h4>'+row('pool','All the poolish',(g[0]+g[1]+g[2]).toFixed(1))+items(3,14)+'<p class="note">Use a 100% hydration starter made with '+flourNames[r.starter].toLowerCase()+'. Weights are rounded after scaling.</p><h4>03 &nbsp; Toppings · batch total</h4>'+row('sauce','Sauce',sauce*x.n,sauce+' g each')+row('cheese','Cheese',cheese*x.n,cheese+' g each');
+ $('ingredients').innerHTML='<h4>Poolish</h4>'+r.pool.map((v,i)=>v>0?row('pool'+i,flourNames[i],(r.flour*v).toFixed(1),pct?Number((v*100).toFixed(2))+'%':''):'').join('')+items(1,3)+'<h4>Final dough</h4>'+row('pool','All the poolish',(g[0]+g[1]+g[2]).toFixed(1))+items(3,14)+'<p class="note">Use a 100% hydration starter made with '+flourNames[r.starter].toLowerCase()+'. Weights are rounded after scaling.</p><h4>Toppings per batch</h4>'+row('sauce','Sauce',sauce*x.n,sauce+' g each')+row('cheese','Cheese',cheese*x.n,cheese+' g each');
  schedule(x,r);save()
 }
 function schedule(x,r){
@@ -298,10 +325,16 @@ function schedule(x,r){
  $('summary').textContent=x.n+' × '+x.d+'″ · '+x.cold+' h cold proof · '+x.h+'% hydration';
  $('warning').textContent=bake<Date.now()?'This bake time has passed.':events[0][0]<Date.now()?'Some prep times have passed. Choose a later bake if you haven’t started.':'';
  timeline='Doughgesh · '+$('summary').textContent+'\n';
+ let lastDay='';
  $('events').innerHTML=events.map(([ms,title,desc])=>{
  const date=new Date(ms),label=date.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
  timeline+='\n'+label+' — '+title+'\n'+desc+'\n';
- return '<div class="event"><time datetime="'+date.toISOString()+'">'+label+'</time><strong>'+title+'</strong><p class="note">'+desc+'</p></div>'
+ const day=date.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+ const heading=lastDay===day?'':'<h4>'+day+'</h4>';
+ lastDay=day;
+ const clock=date.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+ const zone=new Intl.DateTimeFormat('en-US',{timeZoneName:'short'}).formatToParts(date).find(p=>p.type==='timeZoneName')?.value||'';
+ return heading+'<div class="event"><time datetime="'+date.toISOString()+'">'+clock+'<small>'+zone+'</small></time><strong>'+title+'</strong><p>'+desc+'</p></div>'
  }).join('')
 }
 function change(k){if(k==='boost'||keys.slice(0,8).includes(k))checks.clear();render()}
@@ -346,3 +379,4 @@ render();if(query.get('view')==='plan')$('plan').scrollIntoView();
 if(shared)try{history.replaceState(null,'',location.pathname)}catch{}
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
+
