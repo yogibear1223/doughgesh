@@ -6,7 +6,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <style>
 *{box-sizing:border-box}
-:root{color-scheme:dark;--accent:#ffb475;--card:#202020;--muted:#c3c1bf;--line:#373737;--bottom:calc(70px + env(safe-area-inset-bottom));background:#0b0b0b;color:#fafafa;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+:root{color-scheme:dark;--accent:#ffb475;--card:#202020;--muted:#c3c1bf;--line:#373737;--bottom:calc(0px + env(safe-area-inset-bottom));background:#0b0b0b;color:#fafafa;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
 body{margin:auto;max-width:990px;padding:env(safe-area-inset-top) max(18px,env(safe-area-inset-right)) calc(var(--bottom) + 16px) max(18px,env(safe-area-inset-left))}
 [hidden]{display:none!important}
 input,button{font:inherit;color:inherit;min-width:0;padding:0;background:none;border:none;touch-action:manipulation}
@@ -23,10 +23,10 @@ h1{margin:-3px 0 14px;font-size:clamp(15px,4.4vw,22px);line-height:1.35;letter-s
 h1 span{color:var(--accent);font-weight:500;white-space:nowrap}
 .brand i{color:#ff9144;font-style:normal}
 #share,.track button{background:#242424;border-radius:50%;display:grid;place-items:center;flex:none;width:44px;height:44px;color:white}
-nav{position:fixed;bottom:0;left:0;right:0;height:var(--bottom);padding:3px max(4px,(100vw - 700px)/2) env(safe-area-inset-bottom);z-index:10;background:#111111f5;border-top:1px solid #292929;gap:0;backdrop-filter:blur(18px)}
-nav button{flex:1;display:grid;place-items:center;gap:3px;font-size:12px;color:#ddd;min-height:56px}
-nav svg{width:26px;height:26px}
-nav [aria-pressed=true],.action,h4,time,.readout,.error{color:var(--accent)}
+
+
+
+.action,h4,time,.readout,.error{color:var(--accent)}
 #diagram{width:min(100%,clamp(210px,35svh,370px));aspect-ratio:1;position:relative;margin:auto;display:grid;place-items:center}
 #diagram>*{position:absolute}
 #scaledPie{width:var(--pie);filter:drop-shadow(0 6px 9px #000a)}
@@ -84,8 +84,28 @@ footer{margin-top:14px}
 #toast{position:fixed;bottom:calc(var(--bottom) + 10px);background:white;color:black;border-radius:14px;padding:10px 18px;left:50%;transform:translateX(-50%)}
 @media(max-width:759px){body{max-width:550px}#sizeView{line-height:1.3}header{height:60px}.metrics{margin-top:12px}}
 @media(max-width:370px){body{padding-inline:12px}article{padding:12px}.item,.item small,.switch{font-size:13px}h2{font-size:24px}.controls{gap:10px}.field{font-size:13px}}
-@media(min-width:760px){header{height:90px}.brand{font-size:46px}#calc,.grid{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:38px;margin-top:5vh}#diagram{width:min(100%,55vh)}#list,#method{max-width:650px;margin:20px auto}article{padding:26px}.grid{gap:20px}#sizeView{margin:auto 0}}
+@media(min-width:760px){header{height:82px}.brand{font-size:46px}#calc,.grid{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:38px;margin-top:5vh}#diagram{width:min(100%,55vh)}#list,#method{max-width:650px;margin:20px auto}article{padding:26px}.grid{gap:20px}#sizeView{margin:auto 0}}
 @media print{*{background:white!important;color:black!important;filter:none!important}header button,nav,.action,.primary,.track,#diagram,footer,.step button{display:none!important}body{padding:0}section[hidden],.grid,#calc,#list,#method{display:block!important;margin:0}article{padding:4px}.item{min-height:30px}.item,.event{break-inside:avoid}#plan{break-before:page}.readout{font-size:20px}.size label{font-size:16px}}
+main{display:grid;gap:18px;min-width:0}
+main>*{min-width:0;scroll-margin-top:14px}
+nav{justify-content:center;gap:0;background:#161616;border-radius:15px}
+nav a{color:var(--accent);text-align:center;flex:1;font-weight:600;font-size:15px;padding:13px 2px;text-decoration:none}
+nav a+a{border-left:1px solid #353535}
+#ratios .field{display:grid;grid-template-columns:1fr 107px 53px;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:5px 0}
+#ratios .step{height:44px;margin:0}#ratios .step input{font-size:16px}
+#ratios .switch{font-size:15px;gap:8px}
+#ratios .field:has(:disabled) .step{opacity:.4}
+#ratios output{text-align:right;color:var(--accent);font-weight:600;font-size:13px}
+#blend>.switch{margin-top:10px}
+#blend h3{margin-top:15px}
+#advanced:has(input:disabled) .field:last-child{opacity:.5}
+#list,#method,nav{width:100%;margin:0 auto;max-width:760px}
+#plan{margin-top:0}
+#list .primary{display:none}
+#list #clear{margin-top:6px}
+@media(max-width:400px){nav a{font-size:13px}#ratios .field{grid-template-columns:1fr 100px 46px;gap:4px}#ratios .switch{font-size:13px}#ratios output{font-size:12px}}
+@media(min-width:760px){main{gap:26px}#calc{margin-top:8px;align-items:start}#sizeView{margin:0;position:sticky;top:12px}}
+@media print{main{display:block}nav{display:none}#sizeView{position:static}}
 </style></head><body>
 <header><div class="brand">doughgesh<i>.</i></div><button class="action" id="preset" aria-label="Use my default: two 14-inch pizzas">Default<span> · 2 × 14″</span></button><button class="action" id="share" aria-label="Share recipe"><svg width="19" height="22" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 15V2m-5 5 5-5 5 5M5 10H2v12h16V10h-3"/></svg></button></header>
 <h1>Artisan NY-Style Pizza <span>by Yogesh Patel</span></h1>
@@ -97,26 +117,28 @@ footer{margin-top:14px}
 <div><div id="batch"></div><div id="metrics" aria-live="polite"></div>
 <details id="settings"><summary><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 5h4m5 0h11M2 12h11m5 0h4M2 19h5m5 0h10"/><circle cx="8.5" cy="5" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><circle cx="9.5" cy="19" r="2.5"/></svg>Dough settings</summary>
 <div class="row note"><span id="metricDiameter"></span><span id="area"></span></div>
-<div id="advanced" class="controls"></div><details id="blend"><summary>Flour blend</summary><div id="ratios" class="controls"></div><p class="note" id="ratioNote"></p><p class="note">Protein assumptions by flour are 12.7% bread, 11.7% all-purpose, 11.5% 00, 12.9% semolina and 75% vital wheat gluten.</p></details>
+<div id="advanced" class="controls"></div><div id="blend"><h3>Flour blend</h3><p class="note">Select your flours and adjust their relative parts. The percentages show the final blend.</p><div id="ratios"></div>
+<label class="switch"><input id="boost" type="checkbox">Add vital wheat gluten to reach target protein</label><p class="note" id="ratioNote"></p><p class="note">Protein assumptions by flour are 12.7% bread, 11.7% all-purpose, 11.5% 00, 12.9% semolina and 75% vital wheat gluten.</p></div>
 
 <button class="action" id="reset">Reset recipe</button></details></div></section>
-<section id="list" hidden><article><div class="row"><h2>Ingredients</h2><label class="switch"><input id="percent" type="checkbox">Baker’s %</label></div>
-<div id="ingredients"></div><button class="action" id="clear">Clear checkmarks</button><button class="primary" id="go">Plan my bake →</button></article></section><section id="plan" hidden class="grid"><article><h2>Plan your bake</h2><p class="note">Choose when the first pizza goes into the oven. All times are local.</p>
+<nav aria-label="Jump to section"><a href="#list">Ingredients</a><a href="#plan">Timeline</a><a href="#method">Method</a></nav>
+<section id="list"><article><div class="row"><h2>Ingredients</h2><label class="switch"><input id="percent" type="checkbox">Baker’s %</label></div>
+<div id="ingredients"></div><button class="action" id="clear">Clear checkmarks</button></article></section><section id="plan" class="grid"><article><h2>Plan your bake</h2><p class="note">Choose when the first pizza goes into the oven. All times are local.</p>
 <label class="field">First pizza in the oven<input type="datetime-local" id="bake"></label>
 <div class="controls" id="timings"></div>
 <p class="note">Allow enough time after feeding for your starter to peak. Mixing time includes rests and balling. Adjust both to your routine.</p>
 <div id="warning" role="status"></div>
-<button id="copy" class="primary">Copy timeline</button></article>
+<label class="switch"><input type="checkbox" id="shareTime">Include bake time in shared links</label><button id="copy" class="primary">Copy timeline</button></article>
 <article><h2>Kitchen schedule</h2><p class="note" id="summary"></p><div id="events"></div></article></section>
 
-<section id="method" hidden><article><h2>Method</h2><p class="note">Levain + poolish</p>
+<section id="method"><article><h2>Method</h2><p class="note">Levain + poolish</p>
 <h3>Make the poolish</h3><p>Stir together the poolish flour, water and yeast. Cover and refrigerate for 24 hours.</p>
-<h3>Mix the dough</h3><p>Use all the poolish and a ripe, 100% hydration starter. Include the vital wheat gluten in the flour mix.</p>
+<h3>Mix the dough</h3><p>Use all the poolish and a ripe, 100% hydration starter. <span id="glutenNote"></span></p>
 <h3>By hand</h3><p>Dissolve the starter in cold water, then stir it into the poolish. Add the flours, salt, sugar and oil. Mix until shaggy. Rest 20 minutes. Mix for 3–5 minutes and rest 15–20 minutes. Repeat until smooth and stretchy.</p>
 <h3>Stand mixer</h3><p>Use a dough hook on low to combine poolish, water and starter. Slowly add flours. Rest 20 minutes. Mix on low for 3–5 minutes, then rest 15 minutes. Add salt and sugar and mix on low-medium for 3–5 minutes. Rest 15 minutes. Add oil, mix on medium for 3–5 minutes and rest 15 minutes. Keep dough at or below 75°F.</p>
 <h3>Proof &amp; bake</h3><p>Divide and ball, then refrigerate for 42–48 hours. Take out two hours before baking. Preheat the steel on the middle rack at 550°F for an hour. Lower to 500°F, stretch, top and bake for 7–8 minutes. Rest on a rack for 2 minutes.</p></article>
 <footer><div class="row"><span>Recipe by Yogesh Patel</span><button class="action" onclick="window.print()">Print recipe</button></div>On iPhone, open in Safari and choose Share → Add to Home Screen → Open as Web App.</footer></section></main><div id="toast" role="status" hidden></div>
-<nav aria-label="Pizza planner"><button id="calcTab" aria-controls="calc"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6"><path d="M2 5Q12 -1 22 5L12 22Z M4 8Q12 3 20 8 M10 10a1 1 0 1 0 .1 0 M14 13a1 1 0 1 0 .1 0"/></svg>Create</button><button id="listTab" aria-controls="list"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6"><path d="M2 8a10 3 0 1 0 20 0a10 3 0 1 0 -20 0 M2 8Q3 20 12 20T22 8 M8 20h8"/></svg>Ingredients</button><button id="planTab" aria-controls="plan"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6"><path d="M12 2a10 10 0 1 0 .01 0 M12 6v7h4"/></svg>Timeline</button><button id="methodTab" aria-controls="method"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6"><path d="M12 6Q7 3 2 5v15q5 -2 10 1q5 -3 10 -1V5q-5 -2 -10 1v15"/></svg>Method</button></nav>
+
 <script>
 const $=id=>document.getElementById(id);
 const fields={
@@ -125,6 +147,7 @@ const fields={
  cold:['Cold proof (h)',48,42,48,1],feed:['Feed to peak (h)',6,1,24,.5],mix:['Mix & ball (min)',90,15,300,5],warm:['Warm up (h)',2,1,5,.5]
 };
 const keys=Object.keys(fields);
+const flours=['b','a','z','s'], flourNames=['Bread flour','All-purpose flour','00 flour','Semolina'];
 function controls(id,list){
  $(id).innerHTML=list.map(k=>{
  const [name,value,min,max,step]=fields[k];
@@ -134,19 +157,32 @@ function controls(id,list){
  <div class="track"><button aria-label="Decrease ${name}" data-key="${k}" data-delta="-1">−</button>
  <input id="${k}Range" data-slider="${k}" type="range" aria-label="${name}" min="${min}" max="${k==='n'?12:max}" step="${step}" value="${value}">
  <button aria-label="Increase ${name}" data-key="${k}" data-delta="1">+</button></div></div>`
+ if(id==='ratios')return `<div class="field"><label class="switch"><input type="checkbox" id="use${k}" data-flour="${k}">${flourNames[flours.indexOf(k)]}</label><div class="step"><button data-key="${k}" data-delta="-1" aria-label="Decrease ${name.split(' (')[0]} parts">−</button><input type="number" id="${k}" min="0" max="100" step="any" inputmode="decimal" aria-label="${flourNames[flours.indexOf(k)]} parts"><button data-key="${k}" data-delta="1" aria-label="Increase ${name.split(' (')[0]} parts">+</button></div><output id="pct${k}"></output></div>`;
  return '<div class="field"><label for="'+k+'">'+name+'</label><div class="step"><button aria-label="Decrease '+name+'" data-key="'+k+'" data-delta="-1">−</button><input type="number" inputmode="'+(k==='n'||k==='mix'?'numeric':'decimal')+'" id="'+k+'" value="'+value+'" min="'+min+'" max="'+max+'" step="any"><button aria-label="Increase '+name+'" data-key="'+k+'" data-delta="1">+</button></div></div>'
  }).join('')
 }
 controls('batch',keys.slice(0,2));controls('advanced',keys.slice(2,4));controls('ratios',keys.slice(4,8));controls('timings',keys.slice(8));
-function calculate({d,n,h,p,b,a,z,s}){
+function calculate({d,n,h,p,b,a,z,s,boost=1}){
  const ball=1.94*d*d,total=ball*n,sum=b+a+z+s;
  if(!sum)return null;
  const base=(b*.127+a*.117+z*.115+s*.129)/sum;
- const gluten=Math.max(0,(p/100-base)/(.75-p/100));
+ const gluten=Number(boost)*Math.max(0,(p/100-base)/(.75-p/100));
  const flour=total/(1+h/100+.00025+.03+.025+.02);
- const ratios=[.3,.3,.00025,.05,h/100-.325,0,b/sum*(1-gluten)-.325,a/sum*(1-gluten),z/sum*(1-gluten),s/sum*(1-gluten),gluten,.03,.025,.02];
- if(ratios[6]<-1e-10)return null;
- return {ball,total,ratios,grams:ratios.map(x=>Math.max(0,x)*flour),protein:100*(base*(1-gluten)+.75*gluten),sauce:Math.round(.59*d*d),cheese:Math.round(.66*d*d)}
+ // The original formula reserves 2.5% starter flour and 30% poolish flour.
+ // Keep bread flour when possible, otherwise use the selected flours in list order.
+ const mix=[b,a,z,s].map(v=>v/sum*(1-gluten));
+ const preferred=mix.findIndex(v=>v>=.325);
+ const order=preferred<0?[0,1,2,3]:[preferred];
+ const starter=preferred<0?mix.indexOf(Math.max(...mix)):preferred;
+ mix[starter]-=.025;
+ const pool=[0,0,0,0];
+ let remaining=.3;
+ for(const i of order){
+   pool[i]=Math.min(mix[i],remaining);
+   mix[i]-=pool[i];remaining-=pool[i];
+ }
+ const ratios=[.3,.3,.00025,.05,h/100-.325,0,...mix,gluten,.03,.025,.02];
+ return {pool,starter,flour,ball,total,ratios,grams:ratios.map(x=>Math.max(0,x)*flour),protein:100*(base*(1-gluten)+.75*gluten),sauce:Math.round(.59*d*d),cheese:Math.round(.66*d*d)}
 }
 function defaultDate(){
  const date=new Date();date.setDate(date.getDate()+4);date.setHours(18,0,0,0);
@@ -157,11 +193,19 @@ const query=new URLSearchParams(location.search), shared=query.has('d');
 for(const k of keys)$(k).value=(shared?query.get(k):saved[k])??fields[k][1];
 $('bake').value=(shared?query.get('bake'):saved.bake)||defaultDate();
 $('percent').checked=!!saved.percent;
+$('shareTime').checked=query.has('bake');
 let checks=new Set(shared?[]:saved.checks||[]),timeline='',valid=false;
-function state(){return Object.fromEntries(keys.map(k=>[k,$(k).valueAsNumber]))}
+for(const k of flours){
+ $('use'+k).checked=$(k).valueAsNumber>0;
+ if(!$('use'+k).checked)$(k).value=shared?fields[k][1]:(saved.parts?.[k]||fields[k][1]);
+}
+$('boost').checked=Number((shared?query.get('boost'):saved.boost)??1)===1;
+function state(){
+ return {...Object.fromEntries(keys.map(k=>[k,flours.includes(k)&&!$('use'+k).checked?0:$(k).valueAsNumber])),boost:Number($('boost').checked)}
+}
 function save(){
  if(!valid)return;
- try{localStorage.setItem('doughgesh',JSON.stringify({...state(),bake:$('bake').value,percent:$('percent').checked,checks:[...checks]}))}catch{}
+ try{localStorage.setItem('doughgesh',JSON.stringify({...state(),parts:Object.fromEntries(flours.map(k=>[k,$(k).valueAsNumber])),bake:$('bake').value,percent:$('percent').checked,checks:[...checks]}))}catch{}
 }
 function syncSliders(){
  for(const k of ['d','n']){
@@ -192,18 +236,27 @@ function render(){
  sizePreview(x.d);
  const bad=keys.find(k=>!Number.isFinite(x[k])||x[k]<fields[k][2]||x[k]>fields[k][3]||(['n','mix'].includes(k)&&!Number.isInteger(x[k])));
  valid=!bad&&!!r;
- $('ratioNote').textContent='Total '+Number(sum.toFixed(2))+'% · '+(sum===100?'Balanced blend.':'Ratios are normalized to 100%.')+(r?' Estimated protein '+r.protein.toFixed(2)+'%.':'');
+ for(const k of flours){
+   const off=!$('use'+k).checked;
+   $(k).disabled=off;
+   for(const btn of document.querySelectorAll('[data-key="'+k+'"]'))btn.disabled=off;
+   $('pct'+k).textContent=sum>0?(100*x[k]/sum).toFixed(1).replace(/\.0$/,'')+'%':'—';
+ }
+ $('p').disabled=!x.boost;
+ for(const btn of document.querySelectorAll('[data-key="p"]'))btn.disabled=!x.boost;
+ $('glutenNote').textContent=r?.grams[10]>0?'Include the vital wheat gluten in the flour mix.':'';
+ $('ratioNote').textContent=r?'Estimated protein '+r.protein.toFixed(2)+'%. Use '+flourNames[r.starter].toLowerCase()+' in the starter.':'Select at least one flour with a positive amount.';
  $('ingredients').innerHTML=$('events').innerHTML=$('summary').textContent=$('warning').textContent='';
- $('go').disabled=$('share').disabled=$('copy').disabled=!valid;
+ $('share').disabled=$('copy').disabled=!valid;
  if(!valid){
- const error=bad?fields[bad][0]+' must be '+(['n','mix'].includes(bad)?'a whole number ':'')+'between '+fields[bad][2]+' and '+fields[bad][3]+'.':'Increase bread flour to cover the poolish and starter.';
+ const error=bad?fields[bad][0]+' must be '+(['n','mix'].includes(bad)?'a whole number ':'')+'between '+fields[bad][2]+' and '+fields[bad][3]+'.':'Select at least one flour with a positive amount.';
  $('ingredients').innerHTML=$('metrics').innerHTML=$('warning').innerHTML='<p class="error">'+error+'</p>';
  if(!bad||keys.slice(2,8).includes(bad))$('settings').open=true;
- if(!bad||keys.slice(4,8).includes(bad))$('blend').open=true;
+
  return
  }
  const {ball,total,grams:g,ratios,sauce,cheese}=r;
- $('metrics').innerHTML='<div class="metrics"><div><span class="big">'+Math.round(ball)+' g</span>Per ball</div><div><span class="big">'+Math.round(total).toLocaleString('en-US')+' g</span>Total dough</div></div>'+(r.protein>x.p+.05?'<small>Blend already exceeds target at '+r.protein.toFixed(2)+'% protein.</small>':'');
+ $('metrics').innerHTML='<div class="metrics"><div><span class="big">'+Math.round(ball)+' g</span>Per ball</div><div><span class="big">'+Math.round(total).toLocaleString('en-US')+' g</span>Total dough</div></div>'+(x.boost&&r.protein>x.p+.05?'<small>Blend already exceeds target at '+r.protein.toFixed(2)+'% protein.</small>':'');
  const names=['Bread flour','Water','Active dry yeast','Active starter','Cold filtered water','Active dry yeast','Bread flour','All-purpose flour','00 flour','Semolina','Vital wheat gluten','Oil','Salt','Sugar'];
  const pct=$('percent').checked;
  function row(i,name,weight,extra=''){
@@ -215,7 +268,7 @@ function render(){
  return v>0?row(i,names[i],v.toFixed(i===2||v<1?2:1),pct?(ratios[i]*100).toFixed(i===2?3:1)+'%':''):''
  }).join('')
  }
- $('ingredients').innerHTML='<h4>01 &nbsp; Poolish</h4>'+items(0,3)+'<h4>02 &nbsp; Final dough</h4>'+row('pool','All the poolish',(g[0]+g[1]+g[2]).toFixed(1))+items(3,14)+'<p class="note">Use a 100% hydration starter. Weights are rounded after scaling.</p><h4>03 &nbsp; Toppings · batch total</h4>'+row('sauce','Sauce',sauce*x.n,sauce+' g each')+row('cheese','Cheese',cheese*x.n,cheese+' g each');
+ $('ingredients').innerHTML='<h4>01 &nbsp; Poolish</h4>'+r.pool.map((v,i)=>v>0?row('pool'+i,flourNames[i],(r.flour*v).toFixed(1),pct?Number((v*100).toFixed(2))+'%':''):'').join('')+items(1,3)+'<h4>02 &nbsp; Final dough</h4>'+row('pool','All the poolish',(g[0]+g[1]+g[2]).toFixed(1))+items(3,14)+'<p class="note">Use a 100% hydration starter made with '+flourNames[r.starter].toLowerCase()+'. Weights are rounded after scaling.</p><h4>03 &nbsp; Toppings · batch total</h4>'+row('sauce','Sauce',sauce*x.n,sauce+' g each')+row('cheese','Cheese',cheese*x.n,cheese+' g each');
  schedule(x,r);save()
 }
 function schedule(x,r){
@@ -223,7 +276,7 @@ function schedule(x,r){
  if(!Number.isFinite(bake)){$('warning').textContent='Choose a bake time.';$('copy').disabled=true;return}
  const hr=3600000,ball=bake-hr*(x.warm+x.cold),mix=ball-x.mix*60000;
  const events=[
- [mix-24*hr,'Make the poolish','Mix '+r.grams[0].toFixed(1)+' g bread flour, '+r.grams[1].toFixed(1)+' g water and '+r.grams[2].toFixed(2)+' g active dry yeast. Refrigerate for 24 hours.'],
+ [mix-24*hr,'Make the poolish','Mix '+r.pool.map((v,i)=>v>0?(v*r.flour).toFixed(1)+' g '+flourNames[i].toLowerCase():'').filter(Boolean).join(', ')+', '+r.grams[1].toFixed(1)+' g water and '+r.grams[2].toFixed(2)+' g active dry yeast. Refrigerate for 24 hours.'],
  [mix-x.feed*hr,'Feed your starter','Aim for at least '+r.grams[3].toFixed(1)+' g of ripe starter at 100% hydration, plus some to keep.'],
  [mix,'Mix the dough','Combine the poolish and ripe starter with the final dough ingredients. Allow '+x.mix+' minutes including rests and balling.'],
  [ball,'Start the cold proof','Refrigerate '+x.n+' × '+Math.round(r.ball)+' g for '+x.cold+' hours.'],
@@ -241,7 +294,7 @@ function schedule(x,r){
  return '<div class="event"><time datetime="'+date.toISOString()+'">'+label+'</time><strong>'+title+'</strong><p class="note">'+desc+'</p></div>'
  }).join('')
 }
-function change(k){if(keys.slice(0,8).includes(k))checks.clear();render()}
+function change(k){if(k==='boost'||keys.slice(0,8).includes(k))checks.clear();render()}
 document.addEventListener('click',e=>{
  const {key:k,delta}=e.target.dataset;
  if(!k)return;
@@ -250,6 +303,11 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
  const el=e.target,i=el.dataset.check;
+ if(el.dataset.flour){
+   const k=el.dataset.flour;
+   if(el.checked&&!($(k).valueAsNumber>0))$(k).value=fields[k][1];
+   change(k);return
+ }
  if(el.dataset.slider){const k=el.dataset.slider;$(k).value=el.value;change(k);return}
  if(i!=null){if(el.checked)checks.add(i);else checks.delete(i);save();return}
  if(el.tagName==='INPUT')change(el.id)
@@ -260,20 +318,9 @@ $('preset').onclick=()=>{
  if(changed)checks.clear();
  render();
 };
-$('reset').onclick=()=>{keys.slice(0,8).forEach(k=>$(k).value=fields[k][1]);checks.clear();render()};
+$('reset').onclick=()=>{$('boost').checked=true;for(const k of flours)$('use'+k).checked=true;keys.slice(0,8).forEach(k=>$(k).value=fields[k][1]);checks.clear();render()};
 $('clear').onclick=()=>{checks.clear();render()};
 
-const tabs=['calc','list','plan','method'];
-function show(view,scroll=true){
- $('preset').hidden=view!=='calc';
- for(const k of tabs){
- $(k).hidden=k!==view;
- $(k+'Tab').setAttribute('aria-pressed',k===view);
- }
- if(scroll)window.scrollTo(0,0)
-}
-for(const k of tabs)$(k+'Tab').onclick=()=>show(k);
-$('go').onclick=()=>show('plan');
 async function copyText(t){
  try{await navigator.clipboard.writeText(t);$('toast').textContent='Copied';$('toast').hidden=false;setTimeout(()=>$('toast').hidden=true,2000)}
  catch{prompt('Copy this text',t)}
@@ -281,11 +328,11 @@ async function copyText(t){
 $('copy').onclick=()=>copyText(timeline);
 $('share').onclick=async()=>{
  const url=new URL(location.href);url.search=new URLSearchParams(state());
- if(!$('plan').hidden){url.searchParams.set('bake',$('bake').value);url.searchParams.set('view','plan')}
+ url.hash='';if($('bake').value&&$('shareTime').checked)url.searchParams.set('bake',$('bake').value)
  if(navigator.share)try{await navigator.share({title:'Doughgesh · Artisan NY Round',url:url.href});return}catch(e){if(e.name==='AbortError')return}
  copyText(url.href)
 };
-render();show(query.get('view')==='plan'?'plan':'calc',false);
+render();if(query.get('view')==='plan')$('plan').scrollIntoView();
 if(shared)try{history.replaceState(null,'',location.pathname)}catch{}
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
