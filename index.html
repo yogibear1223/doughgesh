@@ -28,7 +28,7 @@ nav{background:#eae6da;border-radius:16px;padding:5px;position:sticky;top:env(sa
 #diagram{width:51%;max-width:182px;aspect-ratio:1;flex:none;position:relative;display:grid;place-items:center;background:radial-gradient(#dbd4c5 .8px,transparent 1px) center/12px 12px}
 #diagram>*{position:absolute}
 #scaledPie{width:calc(var(--diameter) * 1.05263);filter:drop-shadow(1px 3px 1px #44250726)}
-#reference{width:44.8%;aspect-ratio:1;border:2px dashed #344b38;border-radius:50%;box-shadow:0 0 0 1px #fffdf4dd,inset 0 0 0 1px #fffdf4dd}
+#reference{width:38.4%;aspect-ratio:1;border:2px dashed #344b38;border-radius:50%;box-shadow:0 0 0 1px #fffdf4dd,inset 0 0 0 1px #fffdf4dd}
 #measure{height:10px;border-inline:2px solid white;width:var(--diameter);display:grid;align-items:center;filter:drop-shadow(0 1px 1px #291407) drop-shadow(0 -1px 1px #291407)}
 #measure:after{content:'';height:2px;background:white}
 #sizeView small{display:block;font-size:13px;line-height:1.35}
@@ -77,7 +77,7 @@ function controls(id,list){
  if(k==='d'||k==='n')return `<div class="size">
  <div class="row"><label for="${k}">${k==='d'?'Pizza diameter':'Number of pizzas'}</label>
  <div class="readout"><input id="${k}" type="number" min="${min}" max="${max}" value="${value}" step="any" inputmode="${k==='d'?'decimal':'numeric'}" aria-label="${name}">${k==='d'?'<span>″</span>':''}</div></div>
- ${k==='d'?'<div id="sizeView"><div id="diagram" aria-hidden="true"><canvas id="scaledPie" width="800" height="800"></canvas><div id="reference"></div><div id="measure"></div></div><div><small id="metricDiameter"></small><strong id="area"></strong><span id="compare"></span><small class="key">14″ reference</small></div></div>':''}
+ ${k==='d'?'<div id="sizeView"><div id="diagram" aria-hidden="true"><canvas id="scaledPie" width="800" height="800"></canvas><div id="reference"></div><div id="measure"></div></div><div><small id="metricDiameter"></small><strong id="area"></strong><span id="compare"></span><small class="key"><span>Domino’s<br>Medium (12″)</span></small></div></div>':''}
  <div class="track"><button aria-label="Decrease ${name}" data-key="${k}" data-delta="-1">−</button>
  <input id="${k}Range" data-slider="${k}" type="range" aria-label="${name}" min="${min}" max="${k==='n'?12:max}" step="${step}" value="${value}">
  <button aria-label="Increase ${name}" data-key="${k}" data-delta="1">+</button></div></div>`
@@ -128,8 +128,8 @@ function sizePreview(d){
  $('diagram').style.setProperty('--diameter',d*3.2+'%');
  $('metricDiameter').textContent=(d*2.54).toFixed(1)+' cm across';
  $('area').textContent=Math.round(Math.PI*d*d/4)+' in²';
- const delta=100*((d/14)**2-1);
- $('compare').textContent=d===14?'Original pizza size':(Math.abs(delta)<.5?'<1':Math.round(Math.abs(delta)))+'% '+(delta>0?'more':'less')+' area';
+ const delta=100*((d/12)**2-1);
+ $('compare').textContent=d===12?'Same size':(Math.abs(delta)<.5?'<1':Math.round(Math.abs(delta)))+'% '+(delta>0?'more':'less')+' area';
 }
 function render(){
  syncSliders();
