@@ -114,9 +114,11 @@ footer{margin-top:14px}
 @media print{*{background:white!important;color:black!important;filter:none!important}header button,nav,.action,.primary,.track,.hero img,footer,.step button{display:none!important}body{padding:0}section[hidden],.grid,#calc,#list,#method{display:block!important;margin:0}article{padding:4px}.item{min-height:30px}.item,.event{break-inside:avoid}#plan{break-before:page}.readout{font-size:20px}.size label{font-size:var(--body)}}
 main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;min-width:0}
 main>*{min-width:0;scroll-margin-top:14px}
-nav{justify-content:center;gap:0;background:#161616;border-radius:15px}
-nav a{color:var(--accent);text-align:center;flex:1;font-weight:600;font-size:var(--body);padding:13px 2px;text-decoration:none}
-nav a+a{border-left:1px solid #353535}
+nav{gap:4px;background:#1c1c1c;border:1px solid #343434;border-radius:15px;padding:4px}
+nav button{flex:1;min-height:44px;border-radius:11px;font-size:var(--body);color:#ddd}
+nav button[aria-selected=true]{background:var(--accent);color:#261508;font-weight:700}
+nav button:focus-visible{outline-offset:1px}
+@media screen{[role=tabpanel]{min-height:calc(100svh - 90px);align-content:start}}
 #ratios .field{display:grid;grid-template-columns:1fr 107px 53px;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:5px 0}
 #ratios .step{height:44px;margin:0}#ratios .step input{font-size:var(--body)}
 #ratios .switch{font-size:var(--caption);gap:8px}
@@ -149,7 +151,7 @@ body{font-variant-numeric:tabular-nums}
 #plan .step,#bake{color:#fff}
 #ratios .field{grid-template-columns:minmax(0,1fr) 108px 56px}
 #list #clear,footer button{font-size:var(--caption)}
-@media(max-width:420px){nav a{font-size:var(--caption)}.item b{min-width:5.9ch}#ratios .field{grid-template-columns:minmax(0,1fr) 98px 50px}}
+@media(max-width:420px){nav button{font-size:var(--caption)}.item b{min-width:5.9ch}#ratios .field{grid-template-columns:minmax(0,1fr) 98px 50px}}
 @media(max-width:370px){:root{--display:1.5rem}.size label{font-size:var(--body)}.item span{overflow-wrap:anywhere}.item small{max-width:6ch}.item b{min-width:5.3ch}#list .row{flex-wrap:wrap}}
 @media(min-width:760px){.hero h1{font-size:var(--display)}}
 @media print{.event,h4{break-inside:avoid}h4{break-after:avoid}}
@@ -166,9 +168,13 @@ body{font-variant-numeric:tabular-nums}
 <label class="switch"><input id="boost" type="checkbox">Add vital wheat gluten to reach target protein</label><p class="note" id="ratioNote"></p><p class="note">Protein assumptions by flour are 12.7% bread, 11.7% all-purpose, 11.5% 00, 12.9% semolina and 75% vital wheat gluten.</p></div>
 
 <button class="action" id="reset">Reset recipe</button></details></div></section>
-<nav aria-label="Jump to section"><a href="#list">Ingredients</a><a href="#plan">Timeline</a><a href="#method">Method</a></nav>
-<section id="list"><article><div class="row"><h2>Ingredients</h2><label class="switch"><input id="percent" type="checkbox">Baker’s %</label></div>
-<div id="ingredients"></div><button class="action" id="clear">Clear checkmarks</button></article></section><section id="plan" class="grid"><article><h2>Plan your bake</h2><p class="note">Choose when the first pizza goes into the oven. All times are local.</p>
+<nav role="tablist" aria-label="Recipe details">
+<button type="button" id="listTab" role="tab" aria-controls="list" aria-selected="true">Ingredients</button>
+<button type="button" id="planTab" role="tab" aria-controls="plan" aria-selected="false" tabindex="-1">Timeline</button>
+<button type="button" id="methodTab" role="tab" aria-controls="method" aria-selected="false" tabindex="-1">Method</button>
+</nav>
+<section id="list" role="tabpanel" aria-labelledby="listTab" tabindex="0"><article><div class="row"><h2>Ingredients</h2><label class="switch"><input id="percent" type="checkbox">Baker’s %</label></div>
+<div id="ingredients"></div><button class="action" id="clear">Clear checkmarks</button></article></section><section id="plan" role="tabpanel" aria-labelledby="planTab" tabindex="0" hidden class="grid"><article><h2>Plan your bake</h2><p class="note">Choose when the first pizza goes into the oven. All times are local.</p>
 <label class="field">First pizza in the oven<input type="datetime-local" id="bake"></label>
 <div class="controls" id="timings"></div>
 <p class="note">Allow enough time after feeding for your starter to peak. Mixing time includes rests and balling. Adjust both to your routine.</p>
@@ -176,7 +182,7 @@ body{font-variant-numeric:tabular-nums}
 <label class="switch"><input type="checkbox" id="shareTime">Include bake time in shared links</label><button id="copy" class="primary">Copy timeline</button></article>
 <article><h2>Kitchen schedule</h2><p class="note" id="summary"></p><div id="events"></div></article></section>
 
-<section id="method"><article><h2>Method</h2><p class="note">Levain + poolish</p>
+<section id="method" role="tabpanel" aria-labelledby="methodTab" tabindex="0" hidden><article><h2>Method</h2><p class="note">Levain + poolish</p>
 <h3>Make the poolish</h3><p>Stir together the poolish flour, water and yeast. Cover and refrigerate for <b>24 hours</b>.</p>
 <h3>Mix the dough</h3><p>Use all the poolish and a ripe, 100% hydration starter. <span id="glutenNote"></span></p>
 <h3>By hand</h3><p>Dissolve the starter in cold water, then stir it into the poolish. Add the flours, salt, sugar and oil. Mix until shaggy. Rest <b>20 minutes</b>. Mix for <b>3–5 minutes</b> and rest <b>15–20 minutes</b>. Repeat until smooth and stretchy.</p>
@@ -375,7 +381,31 @@ $('share').onclick=async()=>{
  if(navigator.share)try{await navigator.share({title:'Doughgesh · Artisan NY Round',url:url.href});return}catch(e){if(e.name==='AbortError')return}
  copyText(url.href)
 };
-render();if(query.get('view')==='plan')$('plan').scrollIntoView();
+render();
+const panels=['list','plan','method'];
+function activatePanel(id){
+ for(const key of panels){
+  const active=key===id, tab=$(key+'Tab');
+  tab.setAttribute('aria-selected',String(active));
+  tab.tabIndex=active?0:-1;
+  $(key).hidden=!active;
+ }
+}
+panels.forEach((id,i)=>{
+ const tab=$(id+'Tab');
+ tab.onclick=()=>activatePanel(id);
+ tab.onkeydown=e=>{
+  const next={ArrowLeft:(i+2)%3,ArrowRight:(i+1)%3,Home:0,End:2}[e.key];
+  if(next===undefined)return;
+  e.preventDefault();
+  activatePanel(panels[next]);
+  $(panels[next]+'Tab').focus({preventScroll:true});
+ };
+});
+const legacy=location.hash.slice(1);
+const initial=query.get('view')||legacy;
+activatePanel(panels.includes(initial)?initial:'list');
+if(panels.includes(legacy))try{history.replaceState(null,'',location.pathname+location.search)}catch{}
 if(shared)try{history.replaceState(null,'',location.pathname)}catch{}
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
