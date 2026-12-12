@@ -283,7 +283,7 @@ article{padding:12px}
 #method .methodPart+.methodPart{border-top:1px solid var(--line)}
 #method .methodPart h3{margin:0}
 #method .methodPart:last-child{padding-bottom:0}
-#method .stepAmounts{font-size:var(--caption);color:var(--muted);font-weight:400;line-height:1.55;margin:4px 0 6px;font-variant-numeric:tabular-nums}
+#method .stepAmounts{padding-left:1.25em;list-style:disc;font-size:var(--caption);color:var(--muted);font-weight:400;line-height:1.55;margin:4px 0 6px;font-variant-numeric:tabular-nums}
 #method .methodPart p{max-width:76ch}
 #method #mixPicker{margin-bottom:2px}
 </style></head><body>
@@ -536,11 +536,11 @@ function method(x,r,weights){
  $('hand').setAttribute('aria-pressed',String(!mixerMode));
  $('mixer').setAttribute('aria-pressed',String(mixerMode));
  const steps=[];
- function step(title,amounts,body){
-  const line=amounts?'<div class="stepAmounts">'+amounts+'</div>':'';
+ function step(title,amounts,body,caption=''){
+  const line=amounts?(caption?'<small>'+caption+'</small>':'')+'<ul class="stepAmounts" role="list">'+amounts.map(item=>'<li>'+item+'</li>').join('')+'</ul>':'';
   steps.push('<div class="methodPart"><h3>'+ (steps.length+1)+'. '+title+'</h3>'+line+'<p>'+body+'</p></div>');
  }
- const amounts=(...ids)=>ids.map(id=>weights[id]).filter(Boolean).join(' · ');
+ const amounts=(...ids)=>ids.map(id=>weights[id]).filter(Boolean);
  const flour=amounts(6,7,8,9,10);
  const grandma=style==='grandma',machine=mixerMode&&!grandma;
  const starter=recipe.starter;
@@ -567,11 +567,11 @@ function method(x,r,weights){
   step('Mix by hand',amounts(12,13,11),'Add the flour mixture, salt, sugar and oil to the wet mixture. Mix until shaggy and rest for <b>20 minutes</b>.');
   step('Develop the dough','','Mix for <b>3–5 minutes</b>, then rest for <b>15–20 minutes</b>. Repeat until smooth and stretchy.');
  }
- const portions=x.n+' × '+Math.round(r.ball)+' g · '+Math.round(r.total).toLocaleString('en-US')+' g total';
+ const portions=[x.n+' × '+Math.round(r.ball)+' g',Math.round(r.total).toLocaleString('en-US')+' g total'];
  step('Divide and proof',portions,(x.n===1?'Shape the dough into a ball.':'Divide the dough into '+x.n+' equal portions and shape each into a ball.')+(grandma?' Cover in lightly oiled containers.':'')+' Refrigerate for <b>'+x.cold+' hours</b>.'+(grandma?'':' The usual range is 42–48 hours.'));
  step('Bring the dough out','', 'Take the dough out of the refrigerator <b>'+x.warm+' hour'+(x.warm===1?'':'s')+'</b> before baking.');
  step(recipe.depth?'Preheat the oven':'Preheat the steel','',preheat());
- step('Shape and top','Suggested per pizza · '+r.sauce+' g Sauce · '+r.cheese+' g Cheese',shaping(x));
+ step('Shape and top',[r.sauce+' g Sauce',r.cheese+' g Cheese'],shaping(x),'Suggested per pizza');
  step('Bake','',baking());
  $('otherMethod').innerHTML=steps.join('');
 }
