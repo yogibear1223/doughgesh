@@ -104,7 +104,7 @@ article{min-width:0}
 #ratios .field{min-width:0}
 #batch .size{min-width:0}
 @media(max-width:370px){.item{gap:5px}.item b{min-width:6.6ch}}
-@media(min-width:760px){#plan>article:first-child{position:sticky;top:calc(80px + env(safe-area-inset-top))}#plan{align-items:start}}
+@media(min-width:760px){#plan>article:first-child{position:sticky;top:calc(96px + env(safe-area-inset-top))}#plan{align-items:start}}
 @media print{#plan>article:first-child{position:static}}
 .item:has(:checked){text-decoration:line-through;color:#aaa}
 input[type=checkbox]{width:21px;height:21px;accent-color:var(--accent);flex:none;margin:0}
@@ -162,7 +162,7 @@ body{font-variant-numeric:tabular-nums}
 @media(max-width:370px){:root{--display:1.5rem}.size label{font-size:var(--body)}.item span{overflow-wrap:anywhere}.item small{max-width:6ch}.item b{min-width:5.3ch}#list .row{flex-wrap:wrap}}
 
 @media print{.event,h4{break-inside:avoid}h4{break-after:avoid}}
-html{scroll-padding-top:calc(76px + env(safe-area-inset-top))}
+html{scroll-padding-top:calc(100px + env(safe-area-inset-top))}
 .hero{width:min(100%,40svh,390px);margin:8px auto 12px;position:relative;aspect-ratio:1}
 .hero img{position:absolute;inset:12.5%;width:75%;height:auto;filter:drop-shadow(0 6px 9px #0009)}
 .hero h1{margin:0;position:absolute;inset:0}
@@ -170,32 +170,38 @@ html{scroll-padding-top:calc(76px + env(safe-area-inset-top))}
 .hero text{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;transform-origin:200px 200px}
 .hero .arcTitle{font-family:var(--serif);fill:var(--flour);font-size:32px;font-weight:700;letter-spacing:-1px;transform:rotate(var(--turn,0deg))}
 .arcAuthor{fill:var(--accent);font-size:20px;font-weight:600;letter-spacing:1.2px;transform:rotate(calc(-1 * var(--turn,0deg)))}
-#mini{position:fixed;z-index:20;top:0;left:0;right:0;padding-top:env(safe-area-inset-top);background:#111111f5;border-bottom:1px solid #393939;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);visibility:hidden;transform:translateY(-102%);transition:transform .2s ease,visibility .2s}
-#mini.visible{visibility:visible;transform:none}
+#mini{position:fixed;z-index:20;top:0;left:0;right:0;padding-top:env(safe-area-inset-top);background:#111111f5;border-bottom:1px solid #393939;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);visibility:hidden;opacity:0}
+#mini.visible{visibility:visible}
+#art{position:absolute;inset:0;pointer-events:none}
+#art.travelling{position:fixed;inset:0 auto auto 0;width:400px;height:400px;transform-origin:0 0;will-change:transform;z-index:21}
+#mini .recipeName{font:700 1.25rem/1.15 var(--serif);letter-spacing:-.035em;color:var(--flour)}
+#mini .recipeName i{color:var(--ember);font-style:normal}
+#mini .brief{min-width:0}
+#mini #shortWeights{color:var(--flour);font-variant-numeric:tabular-nums}
 #mini button{display:flex;align-items:center;gap:12px;margin:auto;width:100%;max-width:920px;padding:8px max(18px,env(safe-area-inset-left));min-height:62px;text-align:left}
-#mini img{width:44px;height:44px}
+#mini #dock{width:48px;height:48px;flex:none}
 #mini strong{font-size:var(--lead);color:var(--accent);white-space:nowrap}
 #mini span{font-size:var(--caption);font-weight:500}
 #mini svg{margin-left:auto;flex:none;color:var(--accent)}
 #mini .brief{display:flex;align-items:center;gap:18px}
-@media(max-width:759px){.hero{min-width:min(100%,270px)}#mini button{max-width:590px}#mini .brief{display:grid;gap:0}#mini strong{font-size:var(--body)}}
-@media(max-width:370px){#mini button{padding-inline:12px;gap:7px}#mini img{width:38px;height:38px}}
-@media(min-width:760px){.hero{width:min(100%,390px);margin:0 auto}#calc:has(details[open]) .hero{position:sticky;top:12px;align-self:start}}
+@media(max-width:759px){.hero{min-width:min(100%,270px)}#mini button{max-width:590px}#mini .brief{display:grid;gap:2px;line-height:1.25}#mini strong{font-size:var(--caption)}#mini .recipeName{font-size:var(--lead)}}
+@media(max-width:370px){#mini button{padding-inline:12px;gap:7px}#mini #dock{width:42px;height:42px}}
+@media(min-width:760px){.hero{width:min(100%,390px);margin:0 auto}#calc:has(details[open]) .hero{align-self:start}}
 @media(prefers-reduced-motion:reduce){#mini{transition:none}.hero text{transform:none}}
-@media print{#mini,.hero svg{display:none}.hero,.hero h1{position:static;width:auto;aspect-ratio:auto}.hero h1:before{content:attr(aria-label);font-size:22px}}
+@media print{#art.travelling{position:static;transform:none!important;width:auto;height:auto}#art h1{opacity:1!important}#mini,.hero svg{display:none}.hero,.hero h1{position:static;width:auto;aspect-ratio:auto}.hero h1:before{content:attr(aria-label);font-size:22px}}
 </style></head><body>
 <header><div class="brand">doughgesh<i>.</i></div><button class="action" id="preset" aria-label="Use my default: two 14-inch pizzas">Default<span> · 2 × 14″</span></button><button class="action" id="share" aria-label="Share recipe"><svg width="19" height="22" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 15V2m-5 5 5-5 5 5M5 10H2v12h16V10h-3"/></svg></button></header>
-<div id="mini"><button type="button" id="backToBatch" title="Back to pizza settings"><img src="pizza.webp" alt=""><span class="brief"><strong id="shortBatch"></strong><span id="shortWeights"></span></span><svg aria-label="Back to top" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l7-7 7 7M12 6v14"/></svg></button></div>
+<div id="mini"><button type="button" id="backToBatch" title="Back to pizza settings"><span id="dock" aria-hidden="true"></span><span class="brief"><span class="recipeName">Artisan NY-Style Pizza<i aria-hidden="true">.</i></span><strong id="shortBatch"></strong><span id="shortWeights"></span></span><svg aria-label="Back to top" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l7-7 7 7M12 6v14"/></svg></button></div>
 <main>
 <section id="calc">
-<div class="hero" id="hero">
+<div class="hero" id="hero"><div id="art">
 <img src="pizza.webp" width="800" height="800" fetchpriority="high" alt="Cheese pizza with fresh basil">
 <h1 aria-label="Artisan NY-Style Pizza by Yogesh Patel">
 <svg viewBox="0 0 400 400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs><path id="crown" d="M42 200 A158 158 0 0 1 358 200"/><path id="signature" d="M26 200 A174 174 0 0 0 374 200"/></defs>
 <text class="arcTitle" text-anchor="middle"><textPath href="#crown" startOffset="50%">Artisan NY-Style Pizza</textPath></text>
 <text class="arcAuthor" text-anchor="middle"><textPath href="#signature" startOffset="50%">by Yogesh Patel</textPath></text>
-</svg></h1></div>
+</svg></h1></div></div>
 <div><h2 id="batchTitle">your batch<i aria-hidden="true">.</i></h2><div id="batch"></div><div id="metrics" aria-live="polite"></div>
 <details id="settings"><summary><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 5h4m5 0h11M2 12h11m5 0h4M2 19h5m5 0h10"/><circle cx="8.5" cy="5" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><circle cx="9.5" cy="19" r="2.5"/></svg>Dough settings</summary>
 <div class="row note"><span id="metricDiameter"></span><span id="area"></span></div>
@@ -449,12 +455,30 @@ if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWo
 // Keep the hero in normal flow so the recipe never jumps as the bar appears.
 const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
 let pending=false;
+const art=$('art'), mini=$('mini'), title=art.querySelector('h1');
+const clamp=t=>Math.min(1,Math.max(0,t));
+const ease=t=>t*t*(3-2*t);
+const mix=(start,end,t)=>start+(end-start)*t;
 function updateHero(){
  pending=false;
- const rect=$('hero').getBoundingClientRect();
- const progress=Math.min(1,Math.max(0,window.scrollY/(rect.height+64)));
- $('hero').style.setProperty('--turn',(motion.matches?0:progress*24)+'deg');
- $('mini').classList.toggle('visible',rect.bottom<=64);
+ const rect=$('hero').getBoundingClientRect(),dock=$('dock').getBoundingClientRect();
+ const y=Math.max(0,window.scrollY);
+ const start=rect.top+y;
+ const finish=Math.max(1,start+rect.height-mini.offsetHeight-12);
+ const p=clamp(y/finish);
+ const reduced=motion.matches;
+ const t=reduced?Number(p>=1):ease(p);
+ const fade=reduced?t:ease(clamp((p-.73)/.27));
+ const size=mix(rect.width,dock.width/.75,t);
+ const x=mix(rect.left+rect.width/2,dock.left+dock.width/2,t);
+ const centerY=reduced&&t===0?rect.top+rect.height/2:mix(start+rect.height/2,dock.top+dock.height/2,t);
+ art.style.transform='translate3d('+(x-size/2)+'px,'+(centerY-size/2)+'px,0) scale('+(size/400)+')';
+ art.classList.add('travelling');
+ art.style.setProperty('--turn',(reduced?0:p*32)+'deg');
+ title.style.opacity=reduced?1-t:1-ease(clamp((p-.06)/.55));
+ mini.classList.toggle('visible',fade>0);
+ mini.style.opacity=fade;
+ mini.style.pointerEvents=fade>.5?'auto':'none';
 }
 function requestHero(){
  if(!pending){pending=true;requestAnimationFrame(updateHero)}
@@ -462,7 +486,11 @@ function requestHero(){
 window.addEventListener('scroll',requestHero,{passive:true});
 window.addEventListener('resize',requestHero);
 window.addEventListener('pageshow',requestHero);
-if('ResizeObserver' in window)new ResizeObserver(requestHero).observe($('calc'));
+if('ResizeObserver' in window){
+ const watch=new ResizeObserver(requestHero);
+ for(const el of [$('calc'),mini,$('hero')])watch.observe(el)
+}
+motion.addEventListener?.('change',requestHero);
 $('backToBatch').onclick=()=>{
  $('preset').focus({preventScroll:true});
  window.scrollTo({top:0,behavior:motion.matches?'instant':'smooth'});
