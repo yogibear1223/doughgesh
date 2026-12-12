@@ -1,5 +1,5 @@
-const cacheName='doughgesh-1';
-self.oninstall=e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(['./','./icon.png','./manifest.webmanifest'])).then(()=>self.skipWaiting()));
+const cacheName='doughgesh-2';
+self.oninstall=e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(['./','./pizza.webp','./icon.png','./manifest.webmanifest'])).then(()=>self.skipWaiting()));
 self.onactivate=e=>e.waitUntil(self.clients.claim());
 self.onfetch=e=>{
  const url=new URL(e.request.url);
