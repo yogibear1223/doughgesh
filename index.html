@@ -219,7 +219,7 @@ html{scroll-padding-top:calc(100px + env(safe-area-inset-top))}
 <main>
 <section id="calc">
 <div class="hero" id="hero"><div id="art">
-<img id="piePhoto" src="pizza.webp" width="800" height="800" fetchpriority="high" alt="Artisan cheese pizza">
+<img id="piePhoto" src="pizza.webp" width="800" height="800" fetchpriority="high" alt="Artisan cheese pizza with fresh basil">
 </div><h1 id="recipeTitle" aria-label="Artisan NY-Style Pizza">
 <svg viewBox="0 0 400 400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs><path id="crown" d="M42 200 A158 158 0 0 1 358 200"/></defs>
@@ -332,7 +332,7 @@ function configure(name){
  $('preset').value=style;
  const photo=$('piePhoto');
  photo.src=style==='artisan'?'pizza.webp':style+'.webp';
- photo.alt=recipe.title+' with '+({artisan:'a blistered golden crust',basic:'golden melted cheese',tavern:'edge-to-edge cheese',detroit:'two stripes of tomato sauce and basil',grandma:'dollops of tomato sauce and shredded basil'})[style];
+ photo.alt=recipe.title+' with '+({artisan:'fresh basil and a blistered golden crust',basic:'golden melted cheese',tavern:'edge-to-edge cheese',detroit:'two stripes of tomato sauce and basil',grandma:'dollops of tomato sauce and shredded basil'})[style];
  photo.style.transform=recipe.w?'translateY(7%) scale(.92)':'none';
  document.title='Doughgesh · '+recipe.title;
  $('titleArc').textContent=$('titleDock').textContent=recipe.title;
