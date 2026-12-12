@@ -1,6 +1,6 @@
-const cacheName='doughgesh-4';
-self.oninstall=e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(['./','./artisan-basil-6cc9a9.webp','./basic.webp','./tavern.webp','./detroit.webp','./grandma.webp','./fonts/fraunces.woff2','./fonts/hankengrotesk.woff2','./icon.png','./manifest.webmanifest'].map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting()));
-self.onactivate=e=>e.waitUntil(Promise.all([self.clients.claim(),caches.delete('doughgesh-3')]));
+const cacheName='doughgesh-5';
+self.oninstall=e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(['./','./artisan-basil-6cc9a9.webp','./basic.webp','./tavern.webp','./detroit.webp','./grandma.webp','./fonts/newsreader.woff2','./fonts/figtree.woff2','./icon.png','./manifest.webmanifest'].map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting()));
+self.onactivate=e=>e.waitUntil(Promise.all([self.clients.claim(),caches.delete('doughgesh-4')]));
 self.onfetch=e=>{
  const url=new URL(e.request.url);
  if(!url.href.startsWith(self.registration.scope)||e.request.method!=='GET')return;

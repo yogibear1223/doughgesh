@@ -4,11 +4,11 @@
 <title>Doughgesh · Artisan NY-Style Pizza</title>
 <meta name="theme-color" content="#0b0b0b"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
-<link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/hankengrotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:Fraunces;src:url("fonts/fraunces.woff2") format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Hanken Grotesk";src:url("fonts/hankengrotesk.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Newsreader;src:url("fonts/newsreader.woff2") format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Figtree";src:url("fonts/figtree.woff2") format("woff2");font-weight:300 900;font-display:swap}
 *{box-sizing:border-box}
 :root{
  --caption:.875rem;
@@ -17,8 +17,8 @@
  --heading:1.625rem;
  --flour:#fff3df;
  --ember:#ff791f;
- --sans:"Hanken Grotesk",Arial,sans-serif;
- --serif:Fraunces,Georgia,"Times New Roman",serif;
+ --sans:"Figtree",Arial,sans-serif;
+ --serif:Newsreader,Georgia,"Times New Roman",serif;
  --display:2rem;
  color-scheme:dark;--accent:#ffb475;--card:#202020;--muted:#b8b5af;--line:#373737;--bottom:calc(0px + env(safe-area-inset-bottom));background:#0b0b0b;color:var(--flour);font:450 100%/1.5 var(--sans);font-variant-numeric:tabular-nums}
 body{margin:auto;max-width:920px;padding:env(safe-area-inset-top) max(18px,env(safe-area-inset-right)) calc(var(--bottom) + 16px) max(18px,env(safe-area-inset-left))}
@@ -32,7 +32,7 @@ header{height:68px}
 #preset{flex:none;margin-left:auto;font-size:var(--caption);background:#2b211a;border:1px solid #62452e;padding:0 13px;border-radius:24px;white-space:nowrap}
 @media(max-width:374px){#preset span{display:none}}
 @media(max-width:420px){header .brand{font-size:clamp(24px,7.4vw,32px)}#preset{font-size:var(--caption);padding-inline:8px}body header{gap:8px}}
-.brand{font:bold 2rem/1 Georgia,"Times New Roman",serif;letter-spacing:-.06em;margin:0}
+.brand{font:700 2rem/1 var(--serif);letter-spacing:-.032em;font-variation-settings:"opsz" 34;padding-top:.1em;margin:0}
 
 
 
@@ -52,8 +52,8 @@ header{height:68px}
 
 
 #batch{display:grid;gap:9px}
-.size label{font-size:var(--lead);font-weight:600;letter-spacing:-.015em}
-.readout{display:flex;align-items:center;font-size:var(--display);font-weight:700;line-height:44px;letter-spacing:-.045em}
+.size label{font-size:var(--lead);font-weight:600;letter-spacing:normal}
+.readout{display:flex;align-items:center;font-size:var(--display);font-weight:700;line-height:44px;letter-spacing:-.015em}
 .readout input{width:3em;text-align:right;height:44px;letter-spacing:inherit}
 input[type=number]{appearance:textfield}
 input::-webkit-inner-spin-button{appearance:none}
@@ -66,7 +66,7 @@ input::-webkit-inner-spin-button{appearance:none}
 .metrics{text-align:center;padding:14px 0;margin:16px 0 12px;font-size:var(--caption);font-weight:500;color:var(--muted)}
 .metrics div{flex:1}
 .metrics div+div{border-left:1px solid #595959}
-.big{display:block;font-size:var(--display);font-weight:700;color:var(--flour);margin-bottom:3px;line-height:1.18;letter-spacing:-.04em}
+.big{display:block;font-size:var(--display);font-weight:700;color:var(--flour);margin-bottom:3px;line-height:1.18;letter-spacing:-.015em}
 details{padding:4px 16px}
 summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:48px;font-size:var(--lead)}
 summary::-webkit-details-marker{display:none}
@@ -83,11 +83,11 @@ input[type=datetime-local]{appearance:none;padding:0 8px;display:block;text-alig
 .primary{border-radius:12px;background:var(--accent);color:#251000;width:100%;padding:12px;margin:12px 0 4px}
 small,.note,footer{font-size:var(--caption);color:var(--muted)}
 h2,h3{margin:0;letter-spacing:-.025em;line-height:1.2}
-h2{font-family:var(--serif);font-weight:750;font-size:var(--heading);letter-spacing:-.045em;color:var(--flour)}
+h2{font-family:var(--serif);font-weight:700;font-size:var(--heading);letter-spacing:-.015em;color:var(--flour)}
 h2 i{color:var(--ember);font-style:normal}
 #batchTitle{margin:0 0 10px}
 @media(max-width:759px){#batchTitle{margin-bottom:4px}.hero~div{border-top:1px solid var(--line);padding-top:14px}}
-h3{font-size:var(--lead);margin-top:24px;letter-spacing:-.015em}
+h3{font-size:var(--lead);margin-top:24px;letter-spacing:normal}
 h4{font-size:var(--lead);font-weight:650;letter-spacing:-.01em}
 h4{border-bottom:1px solid #514339;margin:23px 0 0;padding-bottom:8px}
 article{min-width:0}
@@ -95,7 +95,7 @@ article{min-width:0}
 .switch{display:flex;align-items:center;gap:5px;font-size:var(--caption)}
 .item{border-bottom:1px solid var(--line)}
 .item span{flex:1;color:#e9e1d6}.item:has(:checked) span{color:inherit}
-.item b{font-size:var(--lead);font-weight:650;letter-spacing:-.015em;white-space:nowrap;min-width:7ch;text-align:right}
+.item b{font-size:var(--lead);font-weight:650;letter-spacing:normal;white-space:nowrap;min-width:7ch;text-align:right}
 .item small{text-align:right}
 #list .row .switch{min-height:34px}
 #list h4{margin-top:20px}
@@ -152,9 +152,9 @@ body{font-variant-numeric:tabular-nums}
 #events h4{margin:24px 0 0}
 .event{padding:16px 0;border-bottom:1px solid var(--line)}
 .event:last-child{border:0;padding-bottom:0}
-.event time{display:block;font-weight:700;font-size:var(--lead);letter-spacing:-.015em}
+.event time{display:block;font-weight:700;font-size:var(--lead);letter-spacing:normal}
 .event time small{font-weight:400;margin-left:6px;letter-spacing:0}
-.event strong{display:block;font-weight:650;font-size:var(--lead);letter-spacing:-.015em}
+.event strong{display:block;font-weight:650;font-size:var(--lead);letter-spacing:normal}
 #events h4{color:var(--flour)}
 .event p,#method article p:not(.note){font-size:var(--body);color:#ddd5c9;line-height:1.55;margin:5px 0 0}
 #method b,.event b{color:var(--flour);font-weight:650}
@@ -174,12 +174,12 @@ html{scroll-padding-top:calc(100px + env(safe-area-inset-top))}
 .hero h1{margin:0;position:absolute;inset:0}
 .hero svg{display:block;width:100%;height:100%;overflow:visible}
 .hero text{font-family:var(--sans);transform-origin:200px 200px}
-.hero .arcTitle{font-family:var(--serif);fill:var(--flour);font-size:32px;font-weight:700;letter-spacing:-1.2px;}
+.hero .arcTitle{font-family:var(--serif);fill:var(--flour);font-size:32px;font-weight:700;letter-spacing:-.35px;}
 #mini{position:fixed;z-index:20;top:0;left:0;right:0;padding-top:env(safe-area-inset-top);background:#111111f5;border-bottom:1px solid #393939;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);visibility:hidden;opacity:0}
 #mini.visible{visibility:visible}
 #art{position:absolute;inset:0;pointer-events:none}
 #art.travelling{position:fixed;inset:0 auto auto 0;width:400px;height:400px;transform-origin:0 0;will-change:transform;z-index:21}
-#mini .recipeName{font:700 1.25rem/1.15 var(--serif);letter-spacing:-.035em;color:var(--flour)}
+#mini .recipeName{font:700 1.25rem/1.15 var(--serif);letter-spacing:-.012em;color:var(--flour)}
 #mini .recipeName i{color:var(--ember);font-style:normal}
 #mini .brief{min-width:0}
 #mini #shortWeights{color:var(--flour);font-variant-numeric:tabular-nums}
@@ -303,6 +303,16 @@ article{padding:12px}
 #method .stepAmounts{padding-left:1.25em;list-style:disc;font-size:var(--caption);color:var(--muted);font-weight:400;line-height:1.55;margin:4px 0 6px;font-variant-numeric:tabular-nums}
 #method .methodPart p{max-width:76ch}
 
+body{font-kerning:normal;font-optical-sizing:auto}
+h2,h3,h4,.event strong,#mini .recipeName,.hero .arcTitle{font-family:var(--serif);font-weight:700;letter-spacing:-.012em;font-variant-numeric:proportional-nums}
+h3,h4,.event strong{font-size:1.22rem;line-height:1.28;letter-spacing:normal}
+.item span,.event p,#method article p:not(.note),.note{font:450 1.125rem/1.5 var(--serif);letter-spacing:normal}
+.item span{line-height:1.25;padding:6px 0;min-width:0;overflow-wrap:anywhere}
+.note{font-size:1rem}
+#method article p b,.event p b{font:650 .94em var(--sans)}
+#method .stepAmounts{line-height:1.6}
+#mini .recipeName{padding-top:.08em}
+@media(max-width:370px){.item span{font-size:1.0625rem}}
 </style></head><body>
 <header><div class="brand">dough<span class="gesh">gesh</span><i>.</i></div><div class="stylePicker"><select id="preset" aria-label="Dough style">
 <option value="artisan">Artisan</option><option value="basic">Basic</option><option value="tavern">Tavern</option><option value="detroit">Detroit</option><option value="grandma">Grandma</option>
