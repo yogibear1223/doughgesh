@@ -10,9 +10,12 @@
  --caption:.875rem;
  --body:1rem;
  --lead:1.125rem;
- --heading:1.5rem;
+ --heading:1.625rem;
+ --flour:#fff3df;
+ --ember:#ff791f;
+ --serif:Georgia,"Times New Roman",serif;
  --display:2rem;
- color-scheme:dark;--accent:#ffb475;--card:#202020;--muted:#c3c1bf;--line:#373737;--bottom:calc(0px + env(safe-area-inset-bottom));background:#0b0b0b;color:#fafafa;font:100%/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+ color-scheme:dark;--accent:#ffb475;--card:#202020;--muted:#b8b5af;--line:#373737;--bottom:calc(0px + env(safe-area-inset-bottom));background:#0b0b0b;color:var(--flour);font:100%/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
 body{margin:auto;max-width:920px;padding:env(safe-area-inset-top) max(18px,env(safe-area-inset-right)) calc(var(--bottom) + 16px) max(18px,env(safe-area-inset-left))}
 [hidden]{display:none!important}
 input,button{font:inherit;color:inherit;min-width:0;padding:0;background:none;border:none;touch-action:manipulation}
@@ -24,15 +27,15 @@ header{height:68px}
 #preset{flex:none;margin-left:auto;font-size:var(--caption);background:#2b211a;border:1px solid #62452e;padding:0 13px;border-radius:24px;white-space:nowrap}
 @media(max-width:374px){#preset span{display:none}}
 @media(max-width:420px){header .brand{font-size:clamp(24px,7.4vw,32px)}#preset{font-size:var(--caption);padding-inline:8px}body header{gap:8px}}
-.brand{font:bold 2rem/1 Georgia,serif;letter-spacing:-.06em;margin:0}
+.brand{font:bold 2rem/1 var(--serif);letter-spacing:-.06em;margin:0}
 
 
 
 
 
 
-.brand i{color:#ff9144;font-style:normal}
-#share,.track button{background:#242424;border-radius:50%;display:grid;place-items:center;flex:none;width:44px;height:44px;color:white}
+.brand i{color:var(--ember);font-style:normal}
+#share,.track button{background:#242424;border-radius:50%;display:grid;place-items:center;flex:none;width:44px;height:44px;color:var(--flour)}
 
 
 
@@ -57,7 +60,7 @@ input::-webkit-inner-spin-button{appearance:none}
 .metrics{text-align:center;padding:14px 0;margin:16px 0 12px;font-size:var(--caption);font-weight:500;color:var(--muted)}
 .metrics div{flex:1}
 .metrics div+div{border-left:1px solid #595959}
-.big{display:block;font-size:var(--display);font-weight:700;color:#fff;margin-bottom:3px;line-height:1.18;letter-spacing:-.04em}
+.big{display:block;font-size:var(--display);font-weight:700;color:var(--flour);margin-bottom:3px;line-height:1.18;letter-spacing:-.04em}
 details{padding:4px 16px}
 summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:48px;font-size:var(--lead)}
 summary::-webkit-details-marker{display:none}
@@ -74,15 +77,19 @@ input[type=datetime-local]{appearance:none;padding:0 8px;display:block;text-alig
 .primary{border-radius:12px;background:var(--accent);color:#251000;width:100%;padding:12px;margin:12px 0 4px}
 small,.note,footer{font-size:var(--caption);color:var(--muted)}
 h2,h3{margin:0;letter-spacing:-.025em;line-height:1.2}
-h2{font-size:var(--heading)}h3{font-size:var(--lead);margin-top:24px;letter-spacing:-.015em}
+h2{font-family:var(--serif);font-weight:700;font-size:var(--heading);letter-spacing:-.045em;color:var(--flour)}
+h2 i{color:var(--ember);font-style:normal}
+#batchTitle{margin:0 0 10px}
+@media(max-width:759px){#batchTitle{margin-bottom:4px}.hero~div{border-top:1px solid var(--line);padding-top:14px}}
+h3{font-size:var(--lead);margin-top:24px;letter-spacing:-.015em}
 h4{font-size:var(--lead);font-weight:650;letter-spacing:-.01em}
 h4{border-bottom:1px solid #514339;margin:23px 0 0;padding-bottom:8px}
 article{min-width:0}
 .item,.switch{cursor:pointer;font-size:var(--body);min-height:50px}
 .switch{display:flex;align-items:center;gap:5px;font-size:var(--caption)}
 .item{border-bottom:1px solid var(--line)}
-.item span{flex:1;color:#e2e2e2}.item:has(:checked) span{color:inherit}
-.item b{font-size:var(--lead);font-weight:700;letter-spacing:-.015em;white-space:nowrap;min-width:7ch;text-align:right}
+.item span{flex:1;color:#e9e1d6}.item:has(:checked) span{color:inherit}
+.item b{font-size:var(--lead);font-weight:650;letter-spacing:-.015em;white-space:nowrap;min-width:7ch;text-align:right}
 .item small{text-align:right}
 #list .row .switch{min-height:34px}
 #list h4{margin-top:20px}
@@ -115,7 +122,7 @@ footer{margin-top:14px}
 main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;min-width:0}
 main>*{min-width:0;scroll-margin-top:14px}
 nav{gap:4px;background:#1c1c1c;border:1px solid #343434;border-radius:15px;padding:4px}
-nav button{flex:1;min-height:44px;border-radius:11px;font-size:var(--body);color:#ddd}
+nav button{flex:1;min-height:44px;border-radius:11px;font-size:var(--body);color:#e9e1d6}
 nav button[aria-selected=true]{background:var(--accent);color:#261508;font-weight:700}
 nav button:focus-visible{outline-offset:1px}
 @media screen{[role=tabpanel]{min-height:calc(100svh - 90px);align-content:start}}
@@ -142,13 +149,13 @@ body{font-variant-numeric:tabular-nums}
 .event time{display:block;font-weight:700;font-size:var(--lead);letter-spacing:-.015em}
 .event time small{font-weight:400;margin-left:6px;letter-spacing:0}
 .event strong{display:block;font-weight:650;font-size:var(--lead);letter-spacing:-.015em}
-#events h4{color:white}
-.event p,#method article p:not(.note){font-size:var(--body);color:#d0d0d0;line-height:1.55;margin:5px 0 0}
-#method b,.event b{color:#fff;font-weight:650}
+#events h4{color:var(--flour)}
+.event p,#method article p:not(.note){font-size:var(--body);color:#ddd5c9;line-height:1.55;margin:5px 0 0}
+#method b,.event b{color:var(--flour);font-weight:650}
 #method article h3{color:var(--accent)}
 #plan .step input,#bake,.step input{font-weight:600}
-#plan .field{color:#e0e0e0}
-#plan .step,#bake{color:#fff}
+#plan .field{color:#e9e1d6}
+#plan .step,#bake{color:var(--flour)}
 #ratios .field{grid-template-columns:minmax(0,1fr) 108px 56px}
 #list #clear,footer button{font-size:var(--caption)}
 @media(max-width:420px){nav button{font-size:var(--caption)}.item b{min-width:5.9ch}#ratios .field{grid-template-columns:minmax(0,1fr) 98px 50px}}
@@ -156,12 +163,12 @@ body{font-variant-numeric:tabular-nums}
 
 @media print{.event,h4{break-inside:avoid}h4{break-after:avoid}}
 html{scroll-padding-top:calc(76px + env(safe-area-inset-top))}
-.hero{width:min(100%,43svh,390px);margin:8px auto 12px;position:relative;aspect-ratio:1}
+.hero{width:min(100%,40svh,390px);margin:8px auto 12px;position:relative;aspect-ratio:1}
 .hero img{position:absolute;inset:12.5%;width:75%;height:auto;filter:drop-shadow(0 6px 9px #0009)}
 .hero h1{margin:0;position:absolute;inset:0}
 .hero svg{display:block;width:100%;height:100%;overflow:visible}
 .hero text{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;transform-origin:200px 200px}
-.arcTitle{fill:#fff;font-size:32px;font-weight:700;letter-spacing:-.7px;transform:rotate(var(--turn,0deg))}
+.hero .arcTitle{font-family:var(--serif);fill:var(--flour);font-size:32px;font-weight:700;letter-spacing:-1px;transform:rotate(var(--turn,0deg))}
 .arcAuthor{fill:var(--accent);font-size:20px;font-weight:600;letter-spacing:1.2px;transform:rotate(calc(-1 * var(--turn,0deg)))}
 #mini{position:fixed;z-index:20;top:0;left:0;right:0;padding-top:env(safe-area-inset-top);background:#111111f5;border-bottom:1px solid #393939;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);visibility:hidden;transform:translateY(-102%);transition:transform .2s ease,visibility .2s}
 #mini.visible{visibility:visible;transform:none}
@@ -189,7 +196,7 @@ html{scroll-padding-top:calc(76px + env(safe-area-inset-top))}
 <text class="arcTitle" text-anchor="middle"><textPath href="#crown" startOffset="50%">Artisan NY-Style Pizza</textPath></text>
 <text class="arcAuthor" text-anchor="middle"><textPath href="#signature" startOffset="50%">by Yogesh Patel</textPath></text>
 </svg></h1></div>
-<div><div id="batch"></div><div id="metrics" aria-live="polite"></div>
+<div><h2 id="batchTitle">your batch<i aria-hidden="true">.</i></h2><div id="batch"></div><div id="metrics" aria-live="polite"></div>
 <details id="settings"><summary><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 5h4m5 0h11M2 12h11m5 0h4M2 19h5m5 0h10"/><circle cx="8.5" cy="5" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><circle cx="9.5" cy="19" r="2.5"/></svg>Dough settings</summary>
 <div class="row note"><span id="metricDiameter"></span><span id="area"></span></div>
 <div id="advanced" class="controls"></div><div id="blend"><h3>Flour blend</h3><p class="note">Select your flours and adjust their relative parts. The percentages show the final blend.</p><div id="ratios"></div>
@@ -201,16 +208,16 @@ html{scroll-padding-top:calc(76px + env(safe-area-inset-top))}
 <button type="button" id="planTab" role="tab" aria-controls="plan" aria-selected="false" tabindex="-1">Timeline</button>
 <button type="button" id="methodTab" role="tab" aria-controls="method" aria-selected="false" tabindex="-1">Method</button>
 </nav>
-<section id="list" role="tabpanel" aria-labelledby="listTab" tabindex="0"><article><div class="row"><h2>Ingredients</h2><label class="switch"><input id="percent" type="checkbox">Baker’s %</label></div>
-<div id="ingredients"></div><button class="action" id="clear">Clear checkmarks</button></article></section><section id="plan" role="tabpanel" aria-labelledby="planTab" tabindex="0" hidden class="grid"><article><h2>Plan your bake</h2><p class="note">Choose when the first pizza goes into the oven. All times are local.</p>
+<section id="list" role="tabpanel" aria-labelledby="listTab" tabindex="0"><article><div class="row"><h2>ingredients<i aria-hidden="true">.</i></h2><label class="switch"><input id="percent" type="checkbox">Baker’s %</label></div>
+<div id="ingredients"></div><button class="action" id="clear">Clear checkmarks</button></article></section><section id="plan" role="tabpanel" aria-labelledby="planTab" tabindex="0" hidden class="grid"><article><h2>timeline<i aria-hidden="true">.</i></h2><p class="note">Choose when the first pizza goes into the oven. All times are local.</p>
 <label class="field">First pizza in the oven<input type="datetime-local" id="bake"></label>
 <div class="controls" id="timings"></div>
 <p class="note">Allow enough time after feeding for your starter to peak. Mixing time includes rests and balling. Adjust both to your routine.</p>
 <div id="warning" role="status"></div>
 <label class="switch"><input type="checkbox" id="shareTime">Include bake time in shared links</label><button id="copy" class="primary">Copy timeline</button></article>
-<article><h2>Kitchen schedule</h2><p class="note" id="summary"></p><div id="events"></div></article></section>
+<article><h2>kitchen schedule<i aria-hidden="true">.</i></h2><p class="note" id="summary"></p><div id="events"></div></article></section>
 
-<section id="method" role="tabpanel" aria-labelledby="methodTab" tabindex="0" hidden><article><h2>Method</h2><p class="note">Levain + poolish</p>
+<section id="method" role="tabpanel" aria-labelledby="methodTab" tabindex="0" hidden><article><h2>method<i aria-hidden="true">.</i></h2><p class="note">Levain + poolish</p>
 <h3>Make the poolish</h3><p>Stir together the poolish flour, water and yeast. Cover and refrigerate for <b>24 hours</b>.</p>
 <h3>Mix the dough</h3><p>Use all the poolish and a ripe, 100% hydration starter. <span id="glutenNote"></span></p>
 <h3>By hand</h3><p>Dissolve the starter in cold water, then stir it into the poolish. Add the flours, salt, sugar and oil. Mix until shaggy. Rest <b>20 minutes</b>. Mix for <b>3–5 minutes</b> and rest <b>15–20 minutes</b>. Repeat until smooth and stretchy.</p>
