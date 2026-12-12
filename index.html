@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Doughgesh · Artisan NY Pizza</title>
+<title>Doughgesh · Artisan NY-Style Pizza by Yogesh Patel</title>
 <meta name="theme-color" content="#0b0b0b"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <style>
@@ -16,6 +16,8 @@ button:active{opacity:.65}
 .row,header,.track,.item,.step,.metrics,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
 header{height:68px}
 .brand{font:bold 38px/1 Georgia,serif;letter-spacing:-.075em;margin:0;font-weight:900}
+h1{margin:-3px 0 14px;font-size:clamp(15px,4.4vw,22px);line-height:1.35;letter-spacing:-.025em;font-weight:700;text-wrap:balance}
+h1 span{color:var(--accent);font-weight:500;white-space:nowrap}
 .brand i{color:#ff9144;font-style:normal}
 #share,.track button{background:#242424;border-radius:50%;display:grid;place-items:center;flex:none;width:44px;height:44px;color:white}
 nav{position:fixed;bottom:0;left:0;right:0;height:var(--bottom);padding:3px max(4px,(100vw - 700px)/2) env(safe-area-inset-bottom);z-index:10;background:#111111f5;border-top:1px solid #292929;gap:0;backdrop-filter:blur(18px)}
@@ -83,6 +85,7 @@ footer{margin-top:14px}
 @media print{*{background:white!important;color:black!important;filter:none!important}header button,nav,.action,.primary,.track,#diagram,footer,.step button{display:none!important}body{padding:0}section[hidden],.grid,#calc,#list,#method{display:block!important;margin:0}article{padding:4px}.item{min-height:30px}.item,.event{break-inside:avoid}#plan{break-before:page}.readout{font-size:20px}.size label{font-size:16px}}
 </style></head><body>
 <header><div class="brand">doughgesh<i>.</i></div><button class="action" id="share" aria-label="Share recipe"><svg width="19" height="22" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 15V2m-5 5 5-5 5 5M5 10H2v12h16V10h-3"/></svg></button></header>
+<h1>Artisan NY-Style Pizza <span>by Yogesh Patel</span></h1>
 <main>
 <section id="calc">
 <div id="sizeView">
@@ -103,7 +106,7 @@ footer{margin-top:14px}
 <button id="copy" class="primary">Copy timeline</button></article>
 <article><h2>Kitchen schedule</h2><p class="note" id="summary"></p><div id="events"></div></article></section>
 
-<section id="method" hidden><article><h2>Artisan NY Round</h2><p class="note">Levain + poolish · Recipe by Yogesh Patel</p>
+<section id="method" hidden><article><h2>Method</h2><p class="note">Levain + poolish</p>
 <h3>Make the poolish</h3><p>Stir together the poolish flour, water and yeast. Cover and refrigerate for 24 hours.</p>
 <h3>Mix the dough</h3><p>Use all the poolish and a ripe, 100% hydration starter. Include the vital wheat gluten in the flour mix.</p>
 <h3>By hand</h3><p>Dissolve the starter in cold water, then stir it into the poolish. Add the flours, salt, sugar and oil. Mix until shaggy. Rest 20 minutes. Mix for 3–5 minutes and rest 15–20 minutes. Repeat until smooth and stretchy.</p>
