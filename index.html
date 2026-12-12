@@ -593,7 +593,7 @@ function updateHero(){
  art.classList.add('travelling');
  // Gradually unbend an arc of constant length around its midpoint.
  const flatten=reduced?t:ease(clamp(p/.66));
- const bend=1-flatten;
+ const bend=recipe.w?0:1-flatten;
  let path='M-48.19 42H448.19';
  if(bend>.001){
   const radius=158/bend,angle=bend*Math.PI/2;
@@ -604,7 +604,9 @@ function updateHero(){
  const tx=mix(rect.left+rect.width/2,target.left+target.width/2,t);
  const fontScale=mix(rect.width/400,target.height/(1.15*32),reduced?t:ease(clamp(p/.82)));
  const base=target.top+target.height*.79;
- const ty=reduced&&t===0?rect.top+.105*rect.width:mix(start+.105*rect.width,base,t);
+ // Match the baseline to the visible top crust of each cutout.
+ const offset=rect.width*(style==='detroit' ? .21:style==='grandma' ? .18:.105);
+ const ty=reduced&&t===0?rect.top+offset:mix(start+offset,base,t);
  title.classList.add('flying');
  title.style.transform='translate3d('+(tx-200*fontScale)+'px,'+(ty-42*fontScale)+'px,0) scale('+fontScale+')';
  title.style.visibility=t===1?'hidden':'visible';
@@ -616,6 +618,7 @@ function updateHero(){
 function requestHero(){
  if(!pending){pending=true;requestAnimationFrame(updateHero)}
 }
+$('preset').addEventListener('change',requestHero);
 window.addEventListener('scroll',requestHero,{passive:true});
 window.addEventListener('resize',requestHero);
 window.addEventListener('pageshow',requestHero);
