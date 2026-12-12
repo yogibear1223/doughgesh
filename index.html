@@ -275,6 +275,10 @@ article{padding:12px}
 #batch{gap:14px}
 }
 }
+#mixPicker{display:flex;max-width:380px;margin:10px 0;padding:3px;border:1px solid var(--line);background:#121212;border-radius:13px}
+#mixPicker button{flex:1;border-radius:10px;font-size:1rem}
+#mixPicker [aria-pressed=true]{color:#251000;background:var(--accent)}
+@media print{#mixPicker button[aria-pressed=false]{display:none}}
 </style></head><body>
 <header><div class="brand">doughgesh<i>.</i></div><div class="stylePicker"><select id="preset" aria-label="Dough style">
 <option value="artisan">Artisan</option><option value="basic">Basic</option><option value="tavern">Tavern</option><option value="detroit">Detroit</option><option value="grandma">Grandma</option>
@@ -311,12 +315,15 @@ article{padding:12px}
 <label class="switch"><input type="checkbox" id="shareTime">Include bake time in shared links</label><button id="copy" class="primary">Copy timeline</button></article>
 <article><h2>kitchen schedule<i aria-hidden="true">.</i></h2><p class="note" id="summary"></p><div id="events"></div></article></section>
 
-<section id="method" role="tabpanel" aria-labelledby="methodTab" tabindex="0" hidden><article><h2>method<i aria-hidden="true">.</i></h2><div id="artisanMethod">
-<h3>Make the poolish</h3><p>Stir together the poolish flour, water and yeast. Cover and refrigerate for <b>24 hours</b>.</p>
-<h3>Mix the dough</h3><p>Use all the poolish and a ripe, 100% hydration starter. <span id="glutenNote"></span></p>
-<h3>By hand</h3><p>Dissolve the starter in cold water, then stir it into the poolish. Add the flours, salt, sugar and oil. Mix until shaggy. Rest <b>20 minutes</b>. Mix for <b>3–5 minutes</b> and rest <b>15–20 minutes</b>. Repeat until smooth and stretchy.</p>
-<h3>Stand mixer</h3><p>Use a dough hook on low to combine poolish, water and starter. Slowly add flours. Rest <b>20 minutes</b>. Mix on low for <b>3–5 minutes</b>, then rest <b>15 minutes</b>. Add salt and sugar and mix on low-medium for <b>3–5 minutes</b>. Rest <b>15 minutes</b>. Add oil, mix on medium for <b>3–5 minutes</b> and rest <b>15 minutes</b>. Keep dough at or below <b>75°F</b>.</p>
-<h3>Proof &amp; bake</h3><p>Divide and ball, then refrigerate for <b>42–48 hours</b>. Take out two hours before baking. Preheat the steel on the middle rack at <b>550°F</b> for an hour. Lower to <b>500°F</b>, stretch, top and bake for <b>7–8 minutes</b>. Rest on a rack for <b>2 minutes</b>.</p></div><div id="otherMethod" hidden></div></article>
+<section id="method" role="tabpanel" aria-labelledby="methodTab" tabindex="0" hidden><article><h2>method<i aria-hidden="true">.</i></h2><div id="mixSection">
+<div id="poolStep" hidden><h3>Make the poolish</h3><p>Stir together the poolish flour, water and yeast. Cover and refrigerate for <b>24 hours</b>.</p></div>
+<h3>Mix the dough</h3>
+<div id="mixPicker" role="group" aria-label="Mixing method">
+<button type="button" id="hand" aria-pressed="true">By hand</button>
+<button type="button" id="mixer" aria-pressed="false">Stand mixer</button>
+</div>
+<p id="mixStep"></p></div>
+<div id="otherMethod"></div></article>
 <footer><div class="row"><button class="action" onclick="window.print()">Print recipe</button></div>On iPhone, open in Safari and choose Share → Add to Home Screen → Open as Web App.</footer></section></main>
 <p class="credit">recipes developed by Yogesh Patel for home use. results may vary.</p><div id="toast" role="status" hidden></div>
 
@@ -326,7 +333,7 @@ const $=id=>document.getElementById(id);
 const recipes={
  artisan:{title:'Artisan NY-Style Pizza',d:14,n:2,h:63.5,factor:1.94,sauce:.59,cheese:.66,salt:.025,yeast:0,starter:.05,pool:.3,poolYeast:.00025},
  basic:{title:'Basic Round Pizza',d:14,n:2,h:63.5,factor:1.94,sauce:.59,cheese:.66,salt:.025,yeast:.002},
- tavern:{title:'Tavern-Style Pizza',d:14,n:2,h:63.5,depth:1,factor:1.4,sauce:.41,cheese:.86,salt:.025,yeast:.002,pool:.3},
+ tavern:{title:'Tavern-Style Pizza',d:14,n:2,h:63.5,depth:1,factor:274/196,sauce:.41,cheese:.86,salt:.025,yeast:.002},
  detroit:{title:'Detroit-Style Pizza',d:8,w:10,depth:2.25,n:1,h:75,factor:2.935725,sauce:1.43,cheese:1.84,salt:.02,yeast:.005},
  grandma:{title:'Grandma Pizza',d:12,w:12,depth:1,n:1,h:73,factor:2.9,sauce:1.4,cheese:1.7,salt:.02,yeast:.0025}
 };
@@ -337,7 +344,7 @@ const fields={
  cold:['Cold proof (h)',48,42,48,1],feed:['Feed to peak (h)',6,1,24,.5],mix:['Mix & ball (min)',90,15,300,5],warm:['Warm up (h)',2,1,5,.5],length:['Length (in)',8,4,36,.5],width:['Width (in)',10,4,36,.5]
 };
 const keys=Object.keys(fields);
-const flours=['b','a','z','s'], flourNames=['Bread Flour','All-Purpose Flour','00 Flour','Semolina'];
+const flours=['b','a','z','s'], flourNames=['Bread Flour','All-Purpose Flour',"'00' Flour",'Semolina Flour' ];
 function controls(id,list){
  $(id).innerHTML=list.map(k=>{
  const [name,value,min,max,step]=fields[k];
@@ -405,10 +412,8 @@ function configure(name){
  $('panFields').hidden=!recipe.w;
  $('panInfo').hidden=!recipe.depth;
  $('feedBox').hidden=!recipe.starter;
- $('timeNote').textContent=recipe.starter?'Allow enough time for your starter to peak after feeding. Mixing time includes rests and balling.':'Mixing time includes the initial rest, folds, bulk rest and dividing the dough.';
- $('artisanMethod').hidden=style!=='artisan';
- $('otherMethod').hidden=style==='artisan';
- return {d:recipe.w?14:recipe.d,length:recipe.w?recipe.d:8,width:recipe.w||10,n:recipe.n,h:recipe.h,p:13,b:recipe.pool?83:100,a:recipe.pool?3:0,z:recipe.pool?9:0,s:recipe.pool?5:0,mix:recipe.starter?90:120}
+ $('timeNote').textContent=(recipe.starter?'Set feed to peak to match your starter. ':'')+'Mixing time includes rests and balling.';
+ return {d:recipe.w?14:recipe.d,length:recipe.w?recipe.d:8,width:recipe.w||10,n:recipe.n,h:recipe.h,p:13,b:recipe.pool?83:100,a:recipe.pool?3:0,z:recipe.pool?9:0,s:recipe.pool?5:0,mix:style==='grandma'?120:90}
 }
 function defaultDate(){
  const date=new Date();date.setDate(date.getDate()+4);date.setHours(18,0,0,0);
@@ -416,6 +421,12 @@ function defaultDate(){
 }
 let saved={};try{saved=JSON.parse(localStorage.getItem('doughgesh')||'{}')}catch{}
 const query=new URLSearchParams(location.search), shared=query.has('d');
+// Migrate only the old default blend. Keep user-defined blends and shared quantities.
+if(!shared && saved.style==='tavern' && !saved.recipeRevision){
+ if(saved.b===83 && saved.a===3 && saved.z===9 && saved.s===5)Object.assign(saved,{b:100,a:0,z:0,s:0});
+ saved.checks=[];
+}
+let mixerMode=shared?query.get('mode')==='mixer':!!saved.mixerMode;
 const initialDefaults=configure(shared?query.get('style'):saved.style);
 for(const k of keys)$(k).value=(shared?query.get(k):saved[k])??initialDefaults[k]??fields[k][1];
 $('bake').value=(shared?query.get('bake'):saved.bake)||defaultDate();
@@ -432,7 +443,7 @@ function state(){
 }
 function save(){
  if(!valid)return;
- try{localStorage.setItem('doughgesh',JSON.stringify({...state(),parts:Object.fromEntries(flours.map(k=>[k,$(k).valueAsNumber])),bake:$('bake').value,percent:$('percent').checked,checks:[...checks]}))}catch{}
+ try{localStorage.setItem('doughgesh',JSON.stringify({...state(),recipeRevision:2,mixerMode,parts:Object.fromEntries(flours.map(k=>[k,$(k).valueAsNumber])),bake:$('bake').value,percent:$('percent').checked,checks:[...checks]}))}catch{}
 }
 function syncSliders(){
  for(const k of ['d','n']){
@@ -470,10 +481,10 @@ function render(){
  }
  $('p').disabled=!x.boost;
  for(const btn of document.querySelectorAll('[data-key="p"]'))btn.disabled=!x.boost;
- $('glutenNote').textContent=r?.grams[10]>0?'Include the vital wheat gluten in the flour mix.':'';
  $('ratioNote').textContent=r?'Estimated protein '+r.protein.toFixed(2)+'%.'+(recipe.starter?' Use '+flourNames[r.starter].toLowerCase()+' in the starter.':''):'Select at least one flour with a positive amount.';
  $('ingredients').innerHTML=$('events').innerHTML=$('summary').textContent=$('warning').textContent='';
  $('share').disabled=$('copy').disabled=!valid;
+ $('mixSection').hidden=!valid||style==='grandma';
  if(!valid){
  $('otherMethod').textContent='Check your batch settings.';
  const error=bad?fields[bad][0]+' must be '+(['n','mix'].includes(bad)?'a whole number ':'')+'between '+fields[bad][2]+' and '+fields[bad][3]+'.':'Select at least one flour with a positive amount.';
@@ -484,7 +495,7 @@ function render(){
  }
  const {ball,total,grams:g,ratios,sauce,cheese}=r;
  $('metrics').innerHTML='<div class="metrics"><div><span class="big">'+Math.round(ball)+' g</span>'+(recipe.depth?'Per pan':'Per ball')+'</div><div><span class="big">'+Math.round(total).toLocaleString('en-US')+' g</span>Total dough</div></div>'+(x.boost&&r.protein>x.p+.05?'<small>Blend already exceeds target at '+r.protein.toFixed(2)+'% protein.</small>':'');
- const names=['Bread Flour','Water','Active Dry Yeast','Active Sourdough Starter','Cold Filtered Water','Active Dry Yeast','Bread Flour','All-Purpose Flour','00 Flour','Semolina','Vital Wheat Gluten','Oil','Salt','Sugar'];
+ const names=['Bread Flour','Water','Active Dry Yeast','Active Sourdough Starter','Cold Water','Active Dry Yeast','Bread Flour','All-Purpose Flour',"'00' Flour",'Semolina Flour' ,'Vital Wheat Gluten','Oil','Salt','Sugar'];
  if(!recipe.pool){names[4]='Cold Water';names[5]='Instant Dry Yeast'}
  const pct=$('percent').checked;
  function row(i,name,weight,extra=''){
@@ -496,48 +507,57 @@ function render(){
  return v>0?row(i,names[i],v.toFixed(i===2||i===5||v<1?2:1),pct?Number((ratios[i]*100).toFixed(3))+'%':''):''
  }).join('')
  }
- const firstMix=recipe.pool?'<h4>'+(recipe.starter?'Poolish':'Flour &amp; Water')+'</h4>'+r.pool.map((v,i)=>v>0?row('pool'+i,flourNames[i],(r.flour*v).toFixed(1),pct?Number((v*100).toFixed(2))+'%':''):'').join('')+items(1,3)+'</div><div class="mixGroup"><h4>Final Dough</h4>'+row('pool',recipe.starter?'Poolish':'Flour &amp; Water Mix',(g[0]+g[1]+g[2]).toFixed(1)):'<h4>Dough</h4>';
- $('ingredients').innerHTML='<div class="mixGroup">'+firstMix+items(3,14)+(recipe.starter?'<p class="note">Use a 100% hydration starter made with '+flourNames[r.starter].toLowerCase()+'. ':'<p class="note">')+'Weights are rounded after scaling.</p></div><div class="topGroup"><h4>Toppings per Batch</h4>'+row('sauce','Sauce',sauce*x.n,sauce+' g each')+row('cheese','Cheese',cheese*x.n,cheese+' g each')+'</div>';
+ const firstMix=recipe.pool?'<h4>Poolish</h4>'+r.pool.map((v,i)=>v>0?row('pool'+i,flourNames[i],(r.flour*v).toFixed(1),pct?Number((v*100).toFixed(2))+'%':''):'').join('')+items(1,3)+'</div><div class="mixGroup"><h4>Final Dough</h4>'+row('pool','Poolish',(g[0]+g[1]+g[2]).toFixed(1)):'<h4>Dough</h4>';
+ const dough=items(3,11)+items(12,14)+items(11,12);
+ $('ingredients').innerHTML='<div class="mixGroup">'+firstMix+dough+'</div><div class="topGroup"><h4>Toppings per Batch</h4>'+row('sauce','Sauce',sauce*x.n,sauce+' g each')+row('cheese','Cheese',cheese*x.n,cheese+' g each')+'</div>';
  schedule(x,r);method(x,r);save()
 }
+$('hand').onclick=()=>{mixerMode=false;render()};
+$('mixer').onclick=()=>{mixerMode=true;render()};
+function shaping(x){
+ if(style==='tavern')return 'Roll the dough thin to fit the '+pan(x)+'. Score the surface with a knife or prick it with a fork before adding sauce and cheese.';
+ if(style==='detroit')return 'Oil the '+pan(x)+'. Press the dough into the corners, letting it relax if it springs back. Spread cheese from edge to edge, right against the pan, then add the sauce.';
+ if(style==='grandma')return 'Press the dough into a lightly oiled '+pan(x)+', letting it relax if it springs back. Top the dough in the pan.';
+ return 'Stretch each ball to '+x.d+'″ and add sauce and cheese.';
+}
+function baking(){
+ if(style==='detroit')return 'Bake on the middle rack at 450°F for 15–20 minutes, until cooked through. For a crisper bottom, slide the pizza out of the pan onto a preheated steel to finish.';
+ if(recipe.depth)return 'Bake in the pan until the center is cooked through and the bottom is crisp.';
+ return 'Ideally, bake on a preheated pizza steel at 550°F for 7–8 minutes. Rest on a cooling rack for 1–2 minutes before enjoying.';
+}
 function method(x,r){
- if(style==='artisan')return;
- const tavern=style==='tavern';
- const shape=recipe.depth?'Use a lightly oiled '+pan(x)+'. Press one portion out to the edges, allowing it to relax if it springs back.':'Stretch each ball to '+x.d+'″ and transfer to a wooden peel.';
- const baking=recipe.depth?'Top the dough in the pan. The spreadsheet lists 500°F and 7–8 minutes for steel baking. Pan bake times are not specified. Check the center and underside for doneness.':'Lower to <b>500°F</b>, top and bake for <b>7–8 minutes</b>. Cool on a rack for <b>2 minutes</b>.';
- $('otherMethod').innerHTML='<p class="note">'+recipe.title+' · '+batch(x)+'</p>'+
- '<h3>Mix the dough</h3><p>'+(tavern?'Combine the first portion of flour and water. Dissolve the active dry yeast in the remaining cold water. Combine both mixtures, then add the remaining flour.':'Chill the water to about <b>60°F</b>. Dissolve the instant dry yeast in the water and mix in the flour.')+
- (r.grams[10]>0?' Include the vital wheat gluten.':'')+' Mix until shaggy, cover and rest for <b>20 minutes</b>.</p>'+
- '<h3>Knead and fold</h3><p>Add oil and knead for <b>2–3 minutes</b>. Add salt and sugar and knead for another <b>2–3 minutes</b>. Do 4–5 sets of stretch and folds over <b>30 minutes</b>, then rest for <b>45 minutes</b>.</p>'+
- '<h3>Cold proof</h3><p>Shape '+x.n+' × '+Math.round(r.ball)+' g. Cover in lightly oiled containers and refrigerate for <b>'+x.cold+' hours</b>. Take out <b>'+x.warm+' hours</b> before baking.</p>'+
- '<h3>Shape and bake</h3><p>'+shape+' '+(recipe.depth?'':'Preheat the steel on the middle rack at <b>550°F</b> for one hour. ')+baking+'</p>';
+ const gluten=r.grams[10]>0?' and vital wheat gluten':'';
+ const flour='the flour'+gluten;
+ const proof='Divide and ball, then refrigerate for <b>42–48 hours</b>. Take out '+(x.warm===2?'two':x.warm)+' hour'+(x.warm===1?'':'s')+' before baking.';
+ $('poolStep').hidden=!recipe.pool;
+ $('hand').setAttribute('aria-pressed',String(!mixerMode));
+ $('mixer').setAttribute('aria-pressed',String(mixerMode));
+ const hand=recipe.starter?'Dissolve the ripe 100% hydration sourdough starter in cold water, then stir in all the poolish.':'Stir the instant dry yeast into the cold water.';
+ const mixer=recipe.starter?'all the poolish, cold water and ripe 100% hydration sourdough starter':'cold water and instant dry yeast';
+ $('mixStep').innerHTML=mixerMode?
+ 'Use a dough hook on low to combine '+mixer+'. Slowly add '+flour+'. Rest <b>20 minutes</b>. Mix on low for <b>3–5 minutes</b>, then rest <b>15 minutes</b>. Add salt and sugar and mix on low-medium for <b>3–5 minutes</b>. Rest <b>15 minutes</b>. Add oil, mix on medium for <b>3–5 minutes</b> and rest <b>15 minutes</b>. Keep dough at or below <b>75°F</b>.':
+ hand+' Add '+(gluten?'the flour, vital wheat gluten':'the flour')+', salt, sugar and oil. Mix until shaggy. Rest <b>20 minutes</b>. Mix for <b>3–5 minutes</b> and rest <b>15–20 minutes</b>. Repeat until smooth and stretchy.';
+ const grandma='<h3>Mix the dough</h3><p>Chill the water to about <b>60°F</b>. Dissolve the instant dry yeast in the water and mix in '+flour+'. Mix until shaggy, cover and rest for <b>20 minutes</b>.</p><h3>Knead and fold</h3><p>Add oil and knead for <b>2–3 minutes</b>. Add salt and sugar and knead for another <b>2–3 minutes</b>. Do 4–5 sets of stretch and folds over <b>30 minutes</b>, then rest for <b>45 minutes</b>.</p>';
+ const grandmaProof='Shape '+x.n+' × '+Math.round(r.ball)+' g. Cover in lightly oiled containers and refrigerate for <b>'+x.cold+' hours</b>. Take out <b>'+x.warm+' hours</b> before baking.';
+ $('otherMethod').innerHTML=(style==='grandma'?grandma:'')+'<h3>Proof</h3><p>'+(style==='grandma'?grandmaProof:proof)+'</p><h3>Shape and top</h3><p>'+shaping(x)+'</p><h3>Bake</h3><p>'+baking()+'</p>';
 }
 function schedule(x,r){
  const bake=+new Date($('bake').value);
  if(!Number.isFinite(bake)){$('warning').textContent='Choose a bake time.';$('copy').disabled=true;return}
  const hr=3600000,ball=bake-hr*(x.warm+x.cold),mix=ball-x.mix*60000;
- const events=[
- [mix-24*hr,'Make the poolish','Mix '+r.pool.map((v,i)=>v>0?(v*r.flour).toFixed(1)+' g '+flourNames[i].toLowerCase():'').filter(Boolean).join(', ')+', '+r.grams[1].toFixed(1)+' g water and '+r.grams[2].toFixed(2)+' g active dry yeast. Refrigerate for 24 hours.'],
- [mix-x.feed*hr,'Feed your starter','Aim for at least '+r.grams[3].toFixed(1)+' g of ripe starter at 100% hydration, plus some to keep.'],
- [mix,'Mix the dough','Combine the poolish and ripe starter with the final dough ingredients. Allow '+x.mix+' minutes including rests and balling.'],
+ const events=[];
+ if(recipe.starter){
+  const fl=r.pool.map((v,i)=>v>0?(v*r.flour).toFixed(1)+' g '+flourNames[i].toLowerCase():'').filter(Boolean).join(', ');
+  events.push([mix-24*hr,'Make the poolish','Mix '+fl+', '+r.grams[1].toFixed(1)+' g water and '+r.grams[2].toFixed(2)+' g active dry yeast. Cover and refrigerate for 24 hours.'],
+   [mix-x.feed*hr,'Prepare the sourdough starter','Feed your starter with equal weights of flour and water to maintain 100% hydration. Let it rise until bubbly and at its peak.']);
+ }
+ const how=style==='grandma'?'':mixerMode?' with a stand mixer':' by hand';
+ events.push([mix,'Mix the dough','Follow the Method steps for mixing'+how+'. Allow '+x.mix+' minutes for mixing, rests and balling.'],
  [ball,'Start the cold proof','Refrigerate '+x.n+' × '+Math.round(r.ball)+' g for '+x.cold+' hours.'],
- [bake-x.warm*hr,'Take dough out','Let the dough relax for '+x.warm+' hours.'],
- [bake-hr,'Preheat the steel','Middle rack at 550°F for one hour.'],
- [bake-10*60000,'Stretch & top','For the first pie, use '+r.sauce+' g sauce and '+r.cheese+' g cheese.'],
- [bake,'Bake the first pizza','Lower to 500°F. Bake 7–8 minutes and rest on a rack for 2 minutes.']
- ];
- if(!recipe.starter){
-  events.splice(0,2);
-  events[0][2]=(style==='tavern'?'Mix the flour and water portions, then add the active dry yeast with the remaining water.':'Mix the instant dry yeast with the cold water and flour.')+' Allow '+x.mix+' minutes including folds and rests.';
- }
- if(recipe.depth){
-  events[2][2]='Let the dough relax for '+x.warm+' hours. Prepare a lightly oiled '+pan(x)+'.';
-  events[3][1]='Preheat the oven';
-  events[3][2]='Prepare the oven for pan baking. Follow the temperature limits for your pan.';
-  events[4][1]='Shape & top';
-  events[4][2]='Press the dough into the '+pan(x)+'. Use '+r.sauce+' g sauce and '+r.cheese+' g cheese per pan.';
-  events[5][2]='Bake in the pan. Check the center and underside for doneness. The sheet does not specify a pan bake duration.';
- }
+ [bake-x.warm*hr,'Take the dough out','Let the dough relax at room temperature for '+x.warm+' hour'+(x.warm===1?'':'s')+'.'],
+ [bake-hr,recipe.depth?'Preheat the oven':'Preheat the steel',style==='detroit'?'Preheat to 450°F with the rack in the middle. Preheat a steel if you want a crisper finish.':recipe.depth?'Prepare the oven for pan baking. Follow the temperature limits for your pan.':'Preheat the pizza steel at 550°F for one hour.'],
+ [bake-10*60000,'Shape and top',shaping(x)+' Use '+r.sauce+' g sauce and '+r.cheese+' g cheese per pizza.'],
+ [bake,'Bake the first pizza',baking()]);
  events.sort((a,b)=>a[0]-b[0]);
  $('summary').textContent=recipe.title+' · '+batch(x)+' · '+x.cold+' h cold proof · '+x.h+'% hydration';
  $('warning').textContent=bake<Date.now()?'This bake time has passed.':events[0][0]<Date.now()?'Some prep times have passed. Choose a later bake if you haven’t started.':'';
@@ -598,6 +618,7 @@ async function copyText(t){
 $('copy').onclick=()=>copyText(timeline);
 $('share').onclick=async()=>{
  const url=new URL(location.href);url.search=new URLSearchParams(state());
+ if(mixerMode && style!=='grandma')url.searchParams.set('mode','mixer');
  url.hash='';if($('bake').value&&$('shareTime').checked)url.searchParams.set('bake',$('bake').value)
  if(navigator.share)try{await navigator.share({title:'Doughgesh · '+recipe.title,url:url.href});return}catch(e){if(e.name==='AbortError')return}
  copyText(url.href)
@@ -697,5 +718,6 @@ $('backToBatch').onclick=()=>{
 };
 updateHero();
 </script></body></html>
+
 
 
