@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Doughgesh · Artisan NY-Style Pizza by Yogesh Patel</title>
+<title>Doughgesh · Artisan NY-Style Pizza</title>
 <meta name="theme-color" content="#0b0b0b"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <style>
@@ -168,8 +168,7 @@ html{scroll-padding-top:calc(100px + env(safe-area-inset-top))}
 .hero h1{margin:0;position:absolute;inset:0}
 .hero svg{display:block;width:100%;height:100%;overflow:visible}
 .hero text{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;transform-origin:200px 200px}
-.hero .arcTitle{font-family:var(--serif);fill:var(--flour);font-size:32px;font-weight:700;letter-spacing:-1px;transform:rotate(var(--turn,0deg))}
-.arcAuthor{fill:var(--accent);font-size:20px;font-weight:600;letter-spacing:1.2px;transform:rotate(calc(-1 * var(--turn,0deg)))}
+.hero .arcTitle{font-family:var(--serif);fill:var(--flour);font-size:32px;font-weight:700;letter-spacing:-1px;}
 #mini{position:fixed;z-index:20;top:0;left:0;right:0;padding-top:env(safe-area-inset-top);background:#111111f5;border-bottom:1px solid #393939;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);visibility:hidden;opacity:0}
 #mini.visible{visibility:visible}
 #art{position:absolute;inset:0;pointer-events:none}
@@ -189,19 +188,28 @@ html{scroll-padding-top:calc(100px + env(safe-area-inset-top))}
 @media(min-width:760px){.hero{width:min(100%,390px);margin:0 auto}#calc:has(details[open]) .hero{align-self:start}}
 @media(prefers-reduced-motion:reduce){#mini{transition:none}.hero text{transform:none}}
 @media print{#art.travelling{position:static;transform:none!important;width:auto;height:auto}#art h1{opacity:1!important}#mini,.hero svg{display:none}.hero,.hero h1{position:static;width:auto;aspect-ratio:auto}.hero h1:before{content:attr(aria-label);font-size:22px}}
+#mini #titleDock{font:inherit;letter-spacing:inherit;display:inline-block;white-space:nowrap}
+#mini .recipeName{opacity:0}
+#mini.docked .recipeName{opacity:1}
+@media(max-width:370px){#mini .recipeName{font-size:1rem}}
+@media(max-width:335px){#mini .recipeName{font-size:.925rem}}
+@media screen{
+ .hero h1.flying{position:fixed;inset:0 auto auto 0;width:400px;height:400px;transform-origin:0 0;z-index:22;pointer-events:none;will-change:transform}
+}
+.credit{font-size:.8125rem;line-height:1.55;color:var(--muted);text-align:center;text-wrap:balance;margin:24px auto 6px;padding-top:16px;border-top:1px solid var(--line)}
+@media print{.hero h1.flying{visibility:visible!important;transform:none!important}}
 </style></head><body>
 <header><div class="brand">doughgesh<i>.</i></div><button class="action" id="preset" aria-label="Use my default: two 14-inch pizzas">Default<span> · 2 × 14″</span></button><button class="action" id="share" aria-label="Share recipe"><svg width="19" height="22" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 15V2m-5 5 5-5 5 5M5 10H2v12h16V10h-3"/></svg></button></header>
-<div id="mini"><button type="button" id="backToBatch" title="Back to pizza settings"><span id="dock" aria-hidden="true"></span><span class="brief"><span class="recipeName">Artisan NY-Style Pizza<i aria-hidden="true">.</i></span><strong id="shortBatch"></strong><span id="shortWeights"></span></span><svg aria-label="Back to top" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l7-7 7 7M12 6v14"/></svg></button></div>
+<div id="mini"><button type="button" id="backToBatch" title="Back to pizza settings"><span id="dock" aria-hidden="true"></span><span class="brief"><span class="recipeName"><span id="titleDock">Artisan NY-Style Pizza</span><i aria-hidden="true">.</i></span><strong id="shortBatch"></strong><span id="shortWeights"></span></span><svg aria-label="Back to top" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l7-7 7 7M12 6v14"/></svg></button></div>
 <main>
 <section id="calc">
 <div class="hero" id="hero"><div id="art">
 <img src="pizza.webp" width="800" height="800" fetchpriority="high" alt="Cheese pizza with fresh basil">
-<h1 aria-label="Artisan NY-Style Pizza by Yogesh Patel">
+</div><h1 aria-label="Artisan NY-Style Pizza">
 <svg viewBox="0 0 400 400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-<defs><path id="crown" d="M42 200 A158 158 0 0 1 358 200"/><path id="signature" d="M26 200 A174 174 0 0 0 374 200"/></defs>
+<defs><path id="crown" d="M42 200 A158 158 0 0 1 358 200"/></defs>
 <text class="arcTitle" text-anchor="middle"><textPath href="#crown" startOffset="50%">Artisan NY-Style Pizza</textPath></text>
-<text class="arcAuthor" text-anchor="middle"><textPath href="#signature" startOffset="50%">by Yogesh Patel</textPath></text>
-</svg></h1></div></div>
+</svg></h1></div>
 <div><h2 id="batchTitle">your batch<i aria-hidden="true">.</i></h2><div id="batch"></div><div id="metrics" aria-live="polite"></div>
 <details id="settings"><summary><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 5h4m5 0h11M2 12h11m5 0h4M2 19h5m5 0h10"/><circle cx="8.5" cy="5" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><circle cx="9.5" cy="19" r="2.5"/></svg>Dough settings</summary>
 <div class="row note"><span id="metricDiameter"></span><span id="area"></span></div>
@@ -229,7 +237,8 @@ html{scroll-padding-top:calc(100px + env(safe-area-inset-top))}
 <h3>By hand</h3><p>Dissolve the starter in cold water, then stir it into the poolish. Add the flours, salt, sugar and oil. Mix until shaggy. Rest <b>20 minutes</b>. Mix for <b>3–5 minutes</b> and rest <b>15–20 minutes</b>. Repeat until smooth and stretchy.</p>
 <h3>Stand mixer</h3><p>Use a dough hook on low to combine poolish, water and starter. Slowly add flours. Rest <b>20 minutes</b>. Mix on low for <b>3–5 minutes</b>, then rest <b>15 minutes</b>. Add salt and sugar and mix on low-medium for <b>3–5 minutes</b>. Rest <b>15 minutes</b>. Add oil, mix on medium for <b>3–5 minutes</b> and rest <b>15 minutes</b>. Keep dough at or below <b>75°F</b>.</p>
 <h3>Proof &amp; bake</h3><p>Divide and ball, then refrigerate for <b>42–48 hours</b>. Take out two hours before baking. Preheat the steel on the middle rack at <b>550°F</b> for an hour. Lower to <b>500°F</b>, stretch, top and bake for <b>7–8 minutes</b>. Rest on a rack for <b>2 minutes</b>.</p></article>
-<footer><div class="row"><span>Recipe by Yogesh Patel</span><button class="action" onclick="window.print()">Print recipe</button></div>On iPhone, open in Safari and choose Share → Add to Home Screen → Open as Web App.</footer></section></main><div id="toast" role="status" hidden></div>
+<footer><div class="row"><button class="action" onclick="window.print()">Print recipe</button></div>On iPhone, open in Safari and choose Share → Add to Home Screen → Open as Web App.</footer></section></main>
+<p class="credit">recipes developed by Yogesh Patel for home use. results may vary.</p><div id="toast" role="status" hidden></div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -455,13 +464,15 @@ if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWo
 // Keep the hero in normal flow so the recipe never jumps as the bar appears.
 const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
 let pending=false;
-const art=$('art'), mini=$('mini'), title=art.querySelector('h1');
+const art=$('art'), mini=$('mini'), title=$('hero').querySelector('h1');
+const crown=$('crown'),titleDock=$('titleDock');
 const clamp=t=>Math.min(1,Math.max(0,t));
 const ease=t=>t*t*(3-2*t);
 const mix=(start,end,t)=>start+(end-start)*t;
 function updateHero(){
  pending=false;
  const rect=$('hero').getBoundingClientRect(),dock=$('dock').getBoundingClientRect();
+ const target=titleDock.getBoundingClientRect();
  const y=Math.max(0,window.scrollY);
  const start=rect.top+y;
  const finish=Math.max(1,start+rect.height-mini.offsetHeight-12);
@@ -474,8 +485,24 @@ function updateHero(){
  const centerY=reduced&&t===0?rect.top+rect.height/2:mix(start+rect.height/2,dock.top+dock.height/2,t);
  art.style.transform='translate3d('+(x-size/2)+'px,'+(centerY-size/2)+'px,0) scale('+(size/400)+')';
  art.classList.add('travelling');
- art.style.setProperty('--turn',(reduced?0:p*32)+'deg');
- title.style.opacity=reduced?1-t:1-ease(clamp((p-.06)/.55));
+ // Gradually unbend an arc of constant length around its midpoint.
+ const flatten=reduced?t:ease(clamp(p/.77));
+ const bend=1-flatten;
+ let path='M-48.19 42H448.19';
+ if(bend>.001){
+  const radius=158/bend,angle=bend*Math.PI/2;
+  const dx=radius*Math.sin(angle),edge=42+radius*(1-Math.cos(angle));
+  path='M'+(200-dx)+' '+edge+' A'+radius+' '+radius+' 0 0 1 '+(200+dx)+' '+edge;
+ }
+ if(crown.getAttribute('d')!==path)crown.setAttribute('d',path);
+ const tx=mix(rect.left+rect.width/2,target.left+target.width/2,t);
+ const fontScale=mix(rect.width/400,target.height/(1.15*32),t);
+ const base=target.top+target.height*.79;
+ const ty=reduced&&t===0?rect.top+.105*rect.width:mix(start+.105*rect.width,base,t);
+ title.classList.add('flying');
+ title.style.transform='translate3d('+(tx-200*fontScale)+'px,'+(ty-42*fontScale)+'px,0) scale('+fontScale+')';
+ title.style.visibility=t===1?'hidden':'visible';
+ mini.classList.toggle('docked',t===1);
  mini.classList.toggle('visible',fade>0);
  mini.style.opacity=fade;
  mini.style.pointerEvents=fade>.5?'auto':'none';
