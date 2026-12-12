@@ -4,7 +4,11 @@
 <title>Doughgesh · Artisan NY-Style Pizza</title>
 <meta name="theme-color" content="#0b0b0b"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/hankengrotesk.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:Fraunces;src:url("fonts/fraunces.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Hanken Grotesk";src:url("fonts/hankengrotesk.woff2") format("woff2");font-weight:100 900;font-display:swap}
 *{box-sizing:border-box}
 :root{
  --caption:.875rem;
@@ -13,9 +17,10 @@
  --heading:1.625rem;
  --flour:#fff3df;
  --ember:#ff791f;
- --serif:Georgia,"Times New Roman",serif;
+ --sans:"Hanken Grotesk",Arial,sans-serif;
+ --serif:Fraunces,Georgia,"Times New Roman",serif;
  --display:2rem;
- color-scheme:dark;--accent:#ffb475;--card:#202020;--muted:#b8b5af;--line:#373737;--bottom:calc(0px + env(safe-area-inset-bottom));background:#0b0b0b;color:var(--flour);font:100%/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+ color-scheme:dark;--accent:#ffb475;--card:#202020;--muted:#b8b5af;--line:#373737;--bottom:calc(0px + env(safe-area-inset-bottom));background:#0b0b0b;color:var(--flour);font:450 100%/1.5 var(--sans);font-variant-numeric:tabular-nums}
 body{margin:auto;max-width:920px;padding:env(safe-area-inset-top) max(18px,env(safe-area-inset-right)) calc(var(--bottom) + 16px) max(18px,env(safe-area-inset-left))}
 [hidden]{display:none!important}
 input,button{font:inherit;color:inherit;min-width:0;padding:0;background:none;border:none;touch-action:manipulation}
@@ -27,7 +32,7 @@ header{height:68px}
 #preset{flex:none;margin-left:auto;font-size:var(--caption);background:#2b211a;border:1px solid #62452e;padding:0 13px;border-radius:24px;white-space:nowrap}
 @media(max-width:374px){#preset span{display:none}}
 @media(max-width:420px){header .brand{font-size:clamp(24px,7.4vw,32px)}#preset{font-size:var(--caption);padding-inline:8px}body header{gap:8px}}
-.brand{font:bold 2rem/1 var(--serif);letter-spacing:-.06em;margin:0}
+.brand{font:850 2rem/1 var(--serif);letter-spacing:-.06em;margin:0}
 
 
 
@@ -78,7 +83,7 @@ input[type=datetime-local]{appearance:none;padding:0 8px;display:block;text-alig
 .primary{border-radius:12px;background:var(--accent);color:#251000;width:100%;padding:12px;margin:12px 0 4px}
 small,.note,footer{font-size:var(--caption);color:var(--muted)}
 h2,h3{margin:0;letter-spacing:-.025em;line-height:1.2}
-h2{font-family:var(--serif);font-weight:700;font-size:var(--heading);letter-spacing:-.045em;color:var(--flour)}
+h2{font-family:var(--serif);font-weight:750;font-size:var(--heading);letter-spacing:-.045em;color:var(--flour)}
 h2 i{color:var(--ember);font-style:normal}
 #batchTitle{margin:0 0 10px}
 @media(max-width:759px){#batchTitle{margin-bottom:4px}.hero~div{border-top:1px solid var(--line);padding-top:14px}}
@@ -168,8 +173,8 @@ html{scroll-padding-top:calc(100px + env(safe-area-inset-top))}
 .hero img{position:absolute;inset:12.5%;width:75%;height:auto;filter:drop-shadow(0 6px 9px #0009)}
 .hero h1{margin:0;position:absolute;inset:0}
 .hero svg{display:block;width:100%;height:100%;overflow:visible}
-.hero text{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;transform-origin:200px 200px}
-.hero .arcTitle{font-family:var(--serif);fill:var(--flour);font-size:32px;font-weight:700;letter-spacing:-1px;}
+.hero text{font-family:var(--sans);transform-origin:200px 200px}
+.hero .arcTitle{font-family:var(--serif);fill:var(--flour);font-size:32px;font-weight:700;letter-spacing:-1.2px;}
 #mini{position:fixed;z-index:20;top:0;left:0;right:0;padding-top:env(safe-area-inset-top);background:#111111f5;border-bottom:1px solid #393939;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);visibility:hidden;opacity:0}
 #mini.visible{visibility:visible}
 #art{position:absolute;inset:0;pointer-events:none}
@@ -201,7 +206,7 @@ html{scroll-padding-top:calc(100px + env(safe-area-inset-top))}
 @media print{.hero h1.flying{visibility:visible!important;transform:none!important}}
 .stylePicker{position:relative;margin-left:auto;flex:none}
 .stylePicker:after{content:"";position:absolute;right:16px;top:17px;width:7px;height:7px;transform:rotate(45deg);border:solid var(--accent);border-width:0 2px 2px 0;pointer-events:none}
-.stylePicker #preset{appearance:none;-webkit-appearance:none;padding:0 34px 0 16px;height:44px;color:var(--accent);cursor:pointer;font:600 16px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.stylePicker #preset{appearance:none;-webkit-appearance:none;padding:0 34px 0 16px;height:44px;color:var(--accent);cursor:pointer;font:600 16px var(--sans)}
 .stylePicker option{color:var(--flour);background:#202020}
 .batchHeading{display:flex;align-items:center;justify-content:space-between;gap:6px}
 #batchReset{font-size:var(--caption);padding:0 3px}
@@ -283,7 +288,7 @@ article{padding:12px}
 #mixPicker #mixer svg{width:1.375rem;height:1.375rem}
 @media screen{
 #mixPicker button::before{content:"";position:absolute;inset:50% 0 auto;height:max(100%,44px);transform:translateY(-50%)}
-#mixPicker button::after{content:attr(data-tip);position:absolute;z-index:5;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--flour);color:#241b15;border-radius:7px;padding:6px 10px;font:600 .8125rem/1.3 system-ui;white-space:nowrap;box-shadow:0 3px 12px #0006;pointer-events:none;visibility:hidden}
+#mixPicker button::after{content:attr(data-tip);position:absolute;z-index:5;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--flour);color:#241b15;border-radius:7px;padding:6px 10px;font:600 .8125rem/1.3 var(--sans);white-space:nowrap;box-shadow:0 3px 12px #0006;pointer-events:none;visibility:hidden}
 #mixPicker:not(:has([data-over])) button:focus-visible::after{visibility:visible}
 }
 @media screen{#mixPicker button[data-over]::after{visibility:visible}}
@@ -768,6 +773,7 @@ $('preset').addEventListener('change',requestHero);
 window.addEventListener('scroll',requestHero,{passive:true});
 window.addEventListener('resize',requestHero);
 window.addEventListener('pageshow',requestHero);
+document.fonts?.ready.then(requestHero);
 if('ResizeObserver' in window){
  const watch=new ResizeObserver(requestHero);
  for(const el of [$('calc'),mini,$('hero')])watch.observe(el)
