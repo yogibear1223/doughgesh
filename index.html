@@ -605,7 +605,7 @@ function updateHero(){
  const fontScale=mix(rect.width/400,target.height/(1.15*32),reduced?t:ease(clamp(p/.82)));
  const base=target.top+target.height*.79;
  // Match the baseline to the visible top crust of each cutout.
- const offset=rect.width*(style==='detroit' ? .21:style==='grandma' ? .18:.105);
+ const offset=rect.width*(style==='detroit' ? .265 : style==='grandma' ? .21 : .105);
  const ty=reduced&&t===0?rect.top+offset:mix(start+offset,base,t);
  title.classList.add('flying');
  title.style.transform='translate3d('+(tx-200*fontScale)+'px,'+(ty-42*fontScale)+'px,0) scale('+fontScale+')';
