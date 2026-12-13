@@ -299,21 +299,30 @@ article{padding:12px}
 #mixPicker button:hover{color:var(--flour)}
 #mixPicker button[aria-pressed=true]{color:var(--accent);background:#37281f;box-shadow:inset 0 0 0 1px #785235}
 @media print{#mixPicker button[aria-pressed=false],#mixPicker svg{display:none}#mixPicker button[aria-pressed=true]{width:auto;box-shadow:none}#mixPicker button:after{content:attr(aria-label)}}
-#method .methodPart{padding:12px 0;break-inside:avoid}
+#method .methodPart{padding:17px 0;break-inside:avoid}
 #method .methodPart+.methodPart{border-top:1px solid var(--line)}
 #method .methodPart h3{margin:0}
 #method .methodPart:last-child{padding-bottom:0}
 #method .stepAmounts{padding-left:1.25em;list-style:disc;font-size:var(--caption);color:var(--muted);font-weight:400;line-height:1.55;margin:4px 0 6px;font-variant-numeric:tabular-nums}
-#method .methodPart p{max-width:76ch}
+#method .methodPart p{max-width:64ch}
 
 body{font-kerning:normal;font-optical-sizing:auto}
 h2,h3,h4,.event strong,#mini .recipeName,.hero .arcTitle{font-family:var(--serif);font-weight:700;letter-spacing:-.012em;font-variant-numeric:proportional-nums}
-h3,h4,.event strong{font-size:1.22rem;line-height:1.28;letter-spacing:normal}
-.item span,.event p,#method article p:not(.note),.note{font:450 1.0625rem/1.55 var(--sans);letter-spacing:normal}
-.item span{line-height:1.25;padding:6px 0;min-width:0;overflow-wrap:anywhere}
+h3,h4,.event strong{font-size:1.25rem;line-height:1.28;letter-spacing:-.006em;text-wrap:balance}
+.item span,.event p,#method article p:not(.note),.note{font:450 1.0625rem/1.6 var(--sans);letter-spacing:.009em;text-wrap:pretty}
+.item span{line-height:1.38;padding:8px 0;min-width:0;overflow-wrap:anywhere}
 .note{font-size:1rem}
 #method article p b,.event p b{font-weight:650}
-#method .stepAmounts{line-height:1.6}
+#method .stepAmounts{font-size:.9375rem;line-height:1.65;letter-spacing:.012em;margin:7px 0 10px;padding-left:1.1em}
+#method .stepAmounts li::marker{font-size:.78em;color:#cb9265}
+#method .methodPart h3{display:flex;align-items:baseline;gap:.55em;color:var(--flour)}
+.stepIndex{font:650 .8125rem/1.3 var(--sans);color:var(--accent);letter-spacing:.075em;font-variant-numeric:tabular-nums}
+.event{padding:14px 0}
+.event strong{margin-top:4px}
+.event p,#method article p:not(.note){margin-top:6px}
+.event time small,nav button,.switch,#batchReset{letter-spacing:.018em}
+h2{letter-spacing:-.022em}
+.item b{letter-spacing:-.008em}
 #mini .recipeName{padding-top:.08em}
 @media(max-width:370px){.item span{font-size:1rem}}
 </style></head><body>
@@ -588,7 +597,7 @@ function method(x,r,weights){
  const steps=[];
  function step(title,amounts,body,caption=''){
   const line=amounts?(caption?'<small>'+caption+'</small>':'')+'<ul class="stepAmounts" role="list">'+amounts.map(item=>'<li>'+item+'</li>').join('')+'</ul>':'';
-  steps.push('<div class="methodPart"><h3>'+ (steps.length+1)+'. '+title+'</h3>'+line+'<p>'+body+'</p></div>');
+  steps.push('<div class="methodPart"><h3><span class="stepIndex">'+String(steps.length+1).padStart(2,'0')+'</span>'+title+'</h3>'+line+'<p>'+body+'</p></div>');
  }
  const amounts=(...ids)=>ids.map(id=>weights[id]).filter(Boolean);
  const flour=amounts(6,7,8,9,10);
