@@ -382,28 +382,31 @@ h2{letter-spacing:-.022em}
 #events h4 span:last-child{font:700 .94rem/1.3 var(--sans);letter-spacing:.065em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
 #events .event:has(+h4){border-bottom:0}
 @media print{#events h4{border:1px solid #888;border-left:3px solid black}}
+</style>
+<style id="starterStyles">
 #timings #feedBox{grid-column:1/-1}
 #shareOptions .switch{padding:0 10px;gap:10px;border-bottom:1px solid var(--line);font-weight:500}
 #moveBake{color:var(--accent);font-size:.9375rem;text-align:left}
 #events .feedDays{background:none;padding:0;border-radius:0;color:var(--muted);font-size:.94rem}
 #events .feedDays summary{font-size:.94rem;color:var(--accent)}
 #events .feedDays div{padding:6px 0;border-bottom:1px solid var(--line)}
-.starterPick{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;margin:12px 0;font:600 1rem var(--sans)}
-.starterPick select{min-width:0;max-width:100%;min-height:44px;border-radius:10px;border:1px solid #48413a;background:#302923;color:var(--accent);font:550 1rem var(--sans);padding:0 8px}
+label.starterPick{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;margin:12px 0;font:600 1rem var(--sans)}
+label.starterPick select{min-width:0;max-width:100%;min-height:44px;border-radius:10px;border:1px solid #48413a;background:#302923;color:var(--accent);font:550 1rem var(--sans);padding:0 8px}
 #starterSupplies dl{margin:8px 0}
 #starterSupplies dl div{display:flex;gap:12px;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
 #starterSupplies dd{margin:0;white-space:nowrap;font-weight:600}
 #starterSupplies dt{color:#e9e1d6}
-@media print{.starterPick{display:none}}
-.prepRow button{display:flex;align-items:center;gap:8px;flex:1;min-width:0;text-align:left;font-weight:450}
-.prepRow button span::after{content:"";display:inline-block;width:7px;height:7px;border:solid var(--accent);border-width:0 1.8px 1.8px 0;transform:rotate(45deg);margin:0 3px .19em 9px}
-.prepRow button[aria-expanded=true] span::after{transform:rotate(225deg);margin-bottom:0}
-.prepRow:has(:checked){text-decoration:none}
-.prepRow:has(:checked) button{text-decoration:line-through;color:#aaa}
-.prepBody{padding:3px 10px 4px 12px;margin:5px 0 8px 9px;border-left:2px solid #96653d;background:#191817;border-radius:0 9px 9px 0}
-.prepBody .item span,.prepBody .item b,#starterSupplies .note,#starterSupplies dl{font-size:.94rem}
-.prepBody .item:last-child,#starterSupplies dl div:last-child{border:0}
-@media print{.prepBody[hidden]{display:block!important}.prepRow button span::after{display:none}}
+@media print{label.starterPick{display:none}}
+#ingredients .prepRow button{display:flex;align-items:center;gap:8px;flex:1;min-width:0;text-align:left;font-weight:450}
+#ingredients .prepRow button span::after{content:"";display:inline-block;width:7px;height:7px;border:solid var(--accent);border-width:0 1.8px 1.8px 0;transform:rotate(45deg);margin:0 3px .19em 9px}
+#ingredients .prepRow button[aria-expanded=true] span::after{transform:rotate(225deg);margin-bottom:0}
+#ingredients .prepRow:has(:checked){text-decoration:none}
+#ingredients .prepRow:has(:checked) button{text-decoration:line-through;color:#aaa}
+#ingredients .prepBody{padding:3px 10px 4px 12px;margin:5px 0 8px 9px;border-left:2px solid #96653d;background:#191817;border-radius:0 9px 9px 0}
+#ingredients .prepBody .item span,#ingredients .prepBody .item b,#starterSupplies .note,#starterSupplies dl{font-size:.94rem}
+#ingredients .prepBody .item:last-child,#starterSupplies dl div:last-child{border:0}
+@media print{#ingredients .prepBody[hidden]{display:block!important}#ingredients .prepRow button span::after{display:none}}
+
 </style></head><body>
 <header><div class="brand">dough<span class="gesh">gesh</span><i>.</i></div><div class="stylePicker"><select id="preset" aria-label="Dough style">
 <option value="artisan">Artisan</option><option value="basic">Basic</option><option value="tavern">Tavern</option><option value="detroit">Detroit</option><option value="grandma">Grandma</option>
