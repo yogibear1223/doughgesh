@@ -90,7 +90,7 @@ async function render(){
  }
  out.putImageData(frame,0,0);
  });
- statusLine.textContent='G, H and I are the new blends. A is the live style.';
+ statusLine.textContent='G, H and I are the new blends. The diary uses A with pizzas and dough in full color.';
 }
 menu.onchange=render;document.querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{menu.selectedIndex=(menu.selectedIndex+(i?1:-1)+diary.length)%diary.length;render()});render();
 </script></html>
