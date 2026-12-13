@@ -413,9 +413,12 @@ h2{letter-spacing:-.022em}
 #authorPage .punBar{z-index:2}
 .bio{display:grid;justify-items:center;text-align:center;padding:clamp(28px,6svh,68px) 0 12px}
 #portrait{display:block;position:relative;width:min(78%,36svh,300px);padding:0;border:0;background:none;cursor:pointer;transform:rotate(-3deg);transition:transform .28s ease}
-#portrait[aria-pressed=true]{transform:rotate(3deg)}
+#portrait.tilted{transform:rotate(3deg)}
 #portrait img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:center 29%;filter:url(#emberInk)}
 #photoCaption{overflow-wrap:anywhere;text-align:left}
+#portrait .exposure{display:block;position:relative;isolation:isolate}
+#portrait .exposure .food{position:absolute;inset:0;height:100%;filter:none;pointer-events:none;mask:var(--food-mask) center/100% 100% no-repeat;-webkit-mask:var(--food-mask) center/100% 100% no-repeat}
+#portrait .food[hidden]{display:none}
 #portrait .print{display:block;border:7px solid var(--flour);background:var(--flour);box-shadow:0 10px 28px #0008}
 #portrait .caption{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:10px 4px 3px;color:#29170f;font:italic 550 clamp(.94rem,4.2vw,1.1rem)/1.15 var(--serif)}
 #portrait .caption svg{color:#ae4716;flex:none}
@@ -555,7 +558,7 @@ h2{letter-spacing:-.022em}
 </feComponentTransfer></filter></defs></svg>
 <button id="portrait" aria-label="Next photo" aria-describedby="photoCaption">
 <span class="print">
-<img loading="lazy" src="yogesh-baking.webp" alt="Yogesh holding a pizza on a peel in his kitchen">
+<span class="exposure"><img loading="lazy" src="yogesh-baking.webp" alt="Yogesh holding a pizza on a peel in his kitchen"><img class="food" alt="" aria-hidden="true" loading="lazy" hidden></span>
 <span class="caption"><span id="photoCaption" aria-live="polite">recipe development.</span>
 <svg width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 0 1 15-6l3 3m0-5v5h-5M21 13a9 9 0 0 1-15 6l-3-3m0 5v-5h5"/></svg></span>
 </span></button>
@@ -1286,6 +1289,34 @@ const diary=[
  ['yogesh-tasting','quality control.','Yogesh at a picnic table with three pizzas',54],
  ['diary/company','my favorite taste tester.','Yogesh and his dining companion sharing a pizza',50]
 ];
+// Paths use the same square crop as the print, in a 300-unit viewBox.
+const foodPaths={
+ "yogesh-baking": "M175 201 Q176 187 204 183 Q225 175 250 184 Q270 187 271 199 Q268 215 232 218 Q176 221 175 201Z",
+ "diary/rise": "M82 192 C87 148 116 122 155 120 C193 116 234 144 234 191 C235 233 195 252 153 253 C115 253 81 228 82 192Z",
+ "diary/twins": "M114 104 C114 84 133 67 161 67 C187 66 205 83 205 103 C205 124 184 137 161 137 C132 137 114 123 114 104Z M102 202 C99 170 126 145 163 145 C200 145 225 170 225 203 C225 238 197 263 165 263 C128 263 104 233 102 202Z",
+ "diary/cheese": "M104 301 Q113 272 137 268 L145 271 155 268 168 264 Q221 269 238 301Z",
+ "diary/olives": "M25 203 Q26 154 46 126 Q60 99 96 86 L102 77 Q151 61 191 77 L218 86 Q248 91 266 118 Q299 135 289 158 L280 187 267 222 Q249 261 208 272 Q173 285 128 278 L92 264 Q54 264 31 239Z",
+ "diary/white": "M13 162 Q22 127 53 109 L96 74 Q109 64 145 62 L188 60 Q215 63 252 108 L264 128 Q288 137 275 160 L245 220 Q232 244 196 259 L118 291 Q95 302 64 273 L26 213 Q11 199 13 162Z",
+ "diary/basil": "M24 177 Q26 147 40 107 Q51 79 105 71 Q155 57 226 79 Q260 76 279 110 L301 131 301 205 278 240 Q240 262 191 272 Q119 275 76 237 L38 202 Q23 191 24 177Z",
+ "diary/research": "M117 301 Q119 262 162 248 Q177 239 206 247 Q259 264 275 301Z",
+ "diary/ricotta": "M30 169 Q30 143 55 123 Q113 78 162 80 Q211 82 244 119 Q268 161 249 196 L236 234 Q211 257 158 264 Q99 269 47 227Z",
+ "diary/corn": "M1 183 Q0 121 49 88 Q98 48 160 60 Q241 65 290 111 L301 130 301 215 243 278 Q226 294 173 294 L86 275 Q39 263 7 208Z",
+ "diary/tavern": "M-1 139 Q80 132 137 139 L215 143 Q246 144 247 159 Q244 169 208 167 L-1 157Z",
+ "diary/pan": "M31 123 Q31 110 53 100 L147 40 Q167 28 183 38 L293 115 Q305 129 294 153 L180 271 Q165 286 147 272 L39 143Z",
+ "diary/mushroom": "M25 190 Q31 131 98 78 Q117 55 171 67 Q236 101 263 150 L242 219 Q233 246 181 265 Q159 275 64 259 Q22 246 25 190Z",
+ "diary/paneer": "M50 161 L53 93 66 58 Q89 30 160 23 L187 22 Q222 25 244 75 L269 143 Q271 167 249 181 L187 228 Q151 254 101 243 Q70 232 50 161Z",
+ "yogesh-tasting": "M115 199 Q119 179 161 172 Q197 170 207 186 Q210 206 168 212 Q132 217 115 202Z M18 263 Q24 233 70 219 Q111 201 139 221 L92 253 154 235 Q156 249 141 263 L146 270 Q118 297 74 298 Q14 300 18 263Z M85 301 Q114 284 158 300Z",
+ "diary/company": "M57 257 Q58 232 92 206 Q111 192 154 194 Q218 193 226 229 Q230 247 215 270 L218 275 Q205 293 147 298 Q60 298 57 257Z"
+};
+function exposeFood(file,focus){
+ const color=portrait.querySelector('.food'),path=foodPaths[file];
+ color.hidden=!path;
+ if(!path)return;
+ const mask='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><filter id="edge"><feGaussianBlur stdDeviation="0.8"/></filter><path fill="white" filter="url(#edge)" d="'+path+'"/></svg>';
+ color.style.setProperty('--food-mask','url("data:image/svg+xml,'+encodeURIComponent(mask)+'")');
+ color.style.objectPosition='center '+(focus??60)+'%';
+ color.src=file+'.webp';
+}
 let photoIndex=0,upcoming;
 function preloadPrint(){
  upcoming=new Image();
@@ -1298,6 +1329,7 @@ portrait.onclick=()=>{
  photo.src=file+'.webp';
  photo.alt=alt;
  photo.style.objectPosition='center '+(focus??60)+'%';
+ exposeFood(file,focus);
  portrait.classList.toggle('tilted',photoIndex%2===1);
  $('photoCaption').textContent=caption;
  preloadPrint();
@@ -1315,7 +1347,7 @@ function syncExtra(){
    if(!current)item.link.focus({preventScroll:true});
   }
  }
- if(current&&!current.page.open){current.page.showModal();current.page.scrollTop=0;if(current.page===$('authorPage'))preloadPrint()}
+ if(current&&!current.page.open){current.page.showModal();current.page.scrollTop=0;if(current.page===$('authorPage')){const [file,,,focus]=diary[photoIndex];exposeFood(file,focus);preloadPrint()}}
 }
 function leaveExtra(e){
  e.preventDefault();
