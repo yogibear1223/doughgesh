@@ -205,6 +205,9 @@ html{scroll-padding-top:calc(100px + env(safe-area-inset-top))}
 @media(min-width:760px){.hero{width:min(100%,390px);margin:0 auto}#calc:has(details[open]) .hero{align-self:start}}
 @media(prefers-reduced-motion:reduce){#mini{transition:none}.hero text{transform:none}}
 @media print{#art.travelling{position:static;transform:none!important;width:auto;height:auto}#art h1{opacity:1!important}#mini,.hero svg{display:none}.hero,.hero h1{position:static;width:auto;aspect-ratio:auto}.hero h1:before{content:attr(aria-label);font-size:22px}}
+#mini #titleBaseline{display:inline-block;width:0;height:0;padding:0;vertical-align:baseline}
+#mini .recipeName,.hero .arcTitle{font-optical-sizing:none}
+.hero #endDot{text-anchor:start}
 #mini #titleDock{font:inherit;letter-spacing:inherit;display:inline-block;white-space:nowrap}
 #mini .recipeName{opacity:0;flex:none;white-space:nowrap}
 #mini .brief .letter{font:inherit;opacity:clamp(0,calc(var(--reveal,0) - var(--index)),1)}
@@ -585,7 +588,7 @@ h2{letter-spacing:-.022em}
 
 <main>
 <section id="calc">
-<div class="hero" id="hero"><button type="button" id="bite" aria-label="Taste the pizza"></button><div id="flight"><div id="mini"><button type="button" id="backToBatch" title="Back to pizza settings"><span id="dock" aria-hidden="true"></span><span class="brief"><span class="recipeName"><span id="titleDock">Artisan NY-Style Pizza</span><i aria-hidden="true">.</i></span><strong id="shortBatch"></strong><span id="shortWeights"></span></span><svg aria-label="Back to top" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l7-7 7 7M12 6v14"/></svg></button></div>
+<div class="hero" id="hero"><button type="button" id="bite" aria-label="Taste the pizza"></button><div id="flight"><div id="mini"><button type="button" id="backToBatch" title="Back to pizza settings"><span id="dock" aria-hidden="true"></span><span class="brief"><span class="recipeName"><span id="titleDock">Artisan NY-Style Pizza</span><span id="titleBaseline" aria-hidden="true"></span><i aria-hidden="true">.</i></span><strong id="shortBatch"></strong><span id="shortWeights"></span></span><svg aria-label="Back to top" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l7-7 7 7M12 6v14"/></svg></button></div>
 <div id="art"><svg class="geometry" viewBox="0 0 240 240" role="img" aria-label="Happy Pi Day. Area equals pi times radius squared"><g stroke="currentColor" stroke-width="2" fill="none"><circle cx="120" cy="120" r="111"/><circle cx="120" cy="120" r="100" stroke-dasharray="3 5"/><path d="M120 120H231M120 120L65 24"/><circle cx="120" cy="120" r="3" fill="currentColor"/></g><g fill="currentColor" font-family="Georgia" font-style="italic" font-size="22"><text x="169" y="111">r</text><text x="120" y="169" text-anchor="middle">A = πr²</text></g></svg>
 <img id="piePhoto" src="artisan-basil-6cc9a9.webp" width="800" height="800" fetchpriority="high" alt="Artisan cheese pizza with fresh basil">
 </div><h1 id="recipeTitle" aria-label="Artisan NY-Style Pizza">
@@ -1354,6 +1357,7 @@ function revealLine(el,progress){
 function measureHero(){
  const hero=$('hero'),rect=hero.getBoundingClientRect();
  const dock=$('dock').getBoundingClientRect(),target=titleDock.getBoundingClientRect();
+ const titleBaseline=$('titleBaseline').getBoundingClientRect().top;
  let start=0;
  for(let node=hero;node;node=node.offsetParent)start+=node.offsetTop;
  const baseline=framing[style][0];
@@ -1363,11 +1367,11 @@ function measureHero(){
  const finish=Math.max(1,start+rect.height-mini.offsetHeight-(mobile?32:12));
  arcWidth=arc.parentNode.getComputedTextLength();
  dot.setAttribute('x',200+arcWidth/2);
- return {rect,dock,target,start,baseline,trim,photoCenter,finish,mobile};
+ return {rect,dock,target,titleBaseline,start,baseline,trim,photoCenter,finish,mobile};
 }
 function updateHero(){
  pending=false;
- const {rect,dock,target,start,baseline,trim,photoCenter,finish,mobile}=geometry??=measureHero();
+ const {rect,dock,target,titleBaseline,start,baseline,trim,photoCenter,finish,mobile}=geometry??=measureHero();
  const scroll=Math.max(0,window.scrollY);
  const y=Math.min(finish,scroll);
  if(lastY===y)return;
@@ -1398,13 +1402,13 @@ function updateHero(){
  const fontScale=mix(rect.width/400,dockScale,reduced?t:ease(clamp(p/.82)));
  // Anchor the flat SVG to the summary's left edge using its own advance width.
  const align=reduced?t:ease(clamp((p-.66)/.26));
- const dockWidth=mix(target.width,arcWidth*dockScale,align);
- const tx=mix(rect.left+rect.width/2,target.left+dockWidth/2,settle);
- const base=target.top+target.height*.79;
+ const widthScale=mix(fontScale,target.width/Math.max(1,arcWidth),align);
+ const tx=mix(rect.left+rect.width/2,target.left+target.width/2,settle);
+ const base=titleBaseline;
  // Match the baseline to the visible top crust of each cutout.
  const offset=rect.width*baseline-trim;
  const ty=reduced&&t===0?start-y+offset:mix(start+offset,base,settle);
- title.style.transform='translate3d('+(tx-200*fontScale)+'px,'+(ty-42*fontScale)+'px,0) scale('+fontScale+')';
+ title.style.transform='translate3d('+(tx-200*widthScale)+'px,'+(ty-42*fontScale)+'px,0) scale('+widthScale+','+fontScale+')';
  dot.style.transitionDuration=settle===1&&!reduced?'140ms':'0ms';
  dot.style.opacity=settle===1?'1':'0';
  // Hand off to the actual layout text once docked, avoiding SVG/HTML font metric differences in Safari.
