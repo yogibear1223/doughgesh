@@ -203,7 +203,26 @@ html{scroll-padding-top:calc(100px + env(safe-area-inset-top))}
 .credit{font-size:.8125rem;line-height:1.55;color:var(--muted);text-align:center;text-wrap:balance;margin:28px auto 8px}
 .credit .signoff{display:flex;align-items:center;gap:14px;margin:0 auto 13px;max-width:25rem;font:700 1.32rem/1.2 var(--serif);letter-spacing:-.018em;color:var(--flour)}
 .signoff::before,.signoff::after{content:"";height:1px;flex:1;background:var(--line)}
-.signoff span{padding-top:.12em}
+.signoff a{padding-top:.12em;color:inherit;text-decoration:none;position:relative}
+.signoff a::after{content:"";position:absolute;inset:-9px}
+.signoff a:focus-visible,#cheesePage a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+html.punOpen{overflow:hidden}
+#cheesePage{margin:0;border:none;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:#0b0b0b;color:var(--flour);overscroll-behavior:contain}
+#cheesePage::backdrop{background:#0b0b0b}
+.punWrap{max-width:590px;margin:auto;padding:env(safe-area-inset-top) 22px calc(30px + env(safe-area-inset-bottom))}
+.punBar{position:sticky;top:0;background:#0b0b0b;display:flex;align-items:center;justify-content:space-between;height:65px;border-bottom:1px solid #35322e}
+.punBar .brand{font-size:1.55rem}
+#cheesePage a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--accent);font:600 .94rem var(--sans)}
+.punIntro{text-align:center;padding:32px 0 22px}
+.punIntro svg{color:var(--accent);transform:rotate(12deg)}
+#cheesePage h2{margin:10px 0 2px;font:700 clamp(2rem,9vw,3rem)/1.1 var(--serif);letter-spacing:-.03em}
+.punIntro b{color:#ff873c}
+.punIntro p{margin:0;color:#c9b69d}
+.punWrap ol{padding:0;list-style:none;counter-reset:slice;margin:0 0 12px}
+.punWrap li{counter-increment:slice;padding:20px 0 20px 36px;border-top:1px solid var(--line);font:450 1rem/1.45 var(--sans);color:#d7cfc3;text-wrap:pretty}
+.punWrap li::before{content:counter(slice,decimal-leading-zero);float:left;margin-left:-36px;font:650 .81rem/1.8 var(--sans);letter-spacing:.06em;color:var(--accent)}
+.punWrap strong{display:block;margin-top:6px;font:700 1.35rem/1.2 var(--serif);color:var(--flour)}
+@media print{#cheesePage{display:none}}
 .signoff em{font-style:normal;color:var(--accent)}
 .signoff b{color:#ff873c}
 .credit small{display:block;font:italic 300 .8125rem/1.32 var(--serif);letter-spacing:.006em;color:#bbb2a7}
@@ -395,10 +414,28 @@ h2{letter-spacing:-.022em}
 <div id="otherMethod"></div></article>
 </section></main>
 <footer class="credit">
-<div class="signoff"><span>in <em>crust</em> we trust<b>.</b></span></div>
+<div class="signoff"><a id="secretLink" href="#extra-cheese">in <em>crust</em> we trust<b>.</b></a></div>
 <small>Recipes developed by Yogesh Patel for home use. <span>Results may vary.</span></small>
 </footer><div id="toast" role="status" hidden></div>
 
+<dialog id="cheesePage" aria-labelledby="punTitle">
+<div class="punWrap">
+<div class="punBar"><div class="brand">dough<span class="gesh">gesh</span><i>.</i></div><a href="#" autofocus>← Back to recipe</a></div>
+<div class="punIntro">
+<svg width="56" height="56" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 14Q30 -1 52 14Q56 20 49 21Q30 9 11 21Q4 20 8 14ZM11 21L30 55L49 21M23 43V51M39 39v7"/><circle cx="24" cy="25" r="3"/><circle cx="33" cy="35" r="3"/><path d="M34 24q3-5 6-1q-2 4-6 1Z"/></svg>
+<h2 id="punTitle">extra cheese<b>.</b></h2>
+<p>You found the secret menu.</p></div>
+<ol role="list">
+<li>I named my sourdough starter Clint.<strong>Clint Yeastwood.</strong></li>
+<li>My stand mixer just asked for a raise.<strong>It does knead the dough.</strong></li>
+<li>I asked my dough for evidence.<strong>It said the proof was in the fridge.</strong></li>
+<li>I tried to write a joke about my pizza cutter.<strong>It just went around in circles.</strong></li>
+<li>My pizza steel and I have a lot in common.<strong>We both need an hour to warm up.</strong></li>
+<li>Why did the mozzarella get a standing ovation?<strong>It really pulled the whole thing together.</strong></li>
+<li>I wrote a song about a Detroit pizza.<strong>It’s got a great crust, but the critics panned it.</strong></li>
+<li>I had one more pizza joke.<strong>But I don’t think I can top that.</strong></li>
+</ol><a href="#">← Back to recipe</a>
+</div></dialog>
 <script>
 const $=id=>document.getElementById(id);
 // Values taken from the five source tabs. Pan depth identifies the pan, not the dough multiplier.
@@ -855,6 +892,31 @@ $('backToBatch').onclick=()=>{
  window.scrollTo({top:0,behavior:motion.matches?'instant':'smooth'});
 };
 updateHero();
+
+// Keep the recipe mounted so the batch, tab and scroll position survive the detour.
+const cheese=$('cheesePage');
+function syncCheese(){
+ const open=location.hash==='#extra-cheese';
+ if(open===cheese.open)return;
+ document.documentElement.classList.toggle('punOpen',open);
+ if(open){cheese.showModal();cheese.scrollTop=0}
+ else{cheese.close();$('secretLink').focus({preventScroll:true})}
+}
+function leaveCheese(e){
+ e.preventDefault();
+ if(history.state?.fromRecipe)history.back();
+ else{history.replaceState(null,'',location.pathname+location.search);syncCheese()}
+}
+$('secretLink').onclick=e=>{
+ if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();
+ history.pushState({fromRecipe:true},'','#extra-cheese');syncCheese()
+};
+cheese.querySelectorAll('a').forEach(a=>a.onclick=leaveCheese);
+cheese.oncancel=leaveCheese;
+window.addEventListener('popstate',syncCheese);
+window.addEventListener('hashchange',syncCheese);
+syncCheese();
 </script></body></html>
 
 
