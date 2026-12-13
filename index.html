@@ -1881,14 +1881,12 @@ setupSeasons();
  const cutFace=document.createElement('canvas');
  cutFace.id='cutFace';cutFace.hidden=true;cutFace.setAttribute('aria-hidden','true');
  art.append(cutFace);
- const grandmaCuts=new Image();
  function preloadGrandmaCuts(){
-   if(style==='grandma'&&!grandmaCuts.getAttribute('src'))grandmaCuts.src='grandma-cut.png';
  }
  preloadGrandmaCuts();
  $('preset').addEventListener('change',preloadGrandmaCuts);
  function drawCutFaces(eaten,grid,pieces,mask){
-   if(eaten>=pieces){cutFace.hidden=true;return}
+   if(style==='grandma'||eaten>=pieces){cutFace.hidden=true;return}
    const b=crustBounds(),w=b.width,h=b.height;
    cutFace.width=w;cutFace.height=h;
    const c=cutFace.getContext('2d'),segments=[];
@@ -1907,20 +1905,6 @@ setupSeasons();
    }else{
      const cx=w/2,cy=h/2,r=Math.max(w,h),angle=eaten/pieces*Math.PI*2;
      segments.push([cx,cy,cx,cy-r],[cx,cy,cx+Math.sin(angle)*r,cy-Math.cos(angle)*r]);
-   }
-   if(style==='grandma'){
-     // Reveal photographed crumb only beside missing pieces, never the full cut grid.
-     const edge=4*w/800;
-     c.save();c.beginPath();
-     for(const [x1,y1,x2,y2]of segments){
-       c.rect(Math.min(x1,x2)-edge,Math.min(y1,y2)-edge,
-         Math.abs(x2-x1)+edge*2,Math.abs(y2-y1)+edge*2);
-     }
-     c.clip();c.drawImage(grandmaCuts,0,0,w,h);c.restore();
-     c.globalCompositeOperation='destination-in';c.drawImage(pie,0,0,w,h);
-     cutFace.style.transform=pie.style.transform;
-     cutFace.style.maskImage=mask;cutFace.style.webkitMaskImage=mask;
-     cutFace.hidden=false;return;
    }
    // A shallow edge treatment preserves the photo's own cheese and crust texture.
    const unit=w/800,depth=({detroit:7,grandma:4,artisan:3,basic:3,tavern:1.2}[style]||3)*unit;
@@ -1960,7 +1944,6 @@ setupSeasons();
  $('bite').onclick=()=>{
    if(art.classList.contains('diagram')){art.classList.remove('diagram');return}
    if(!pie.complete||!pie.naturalWidth)return;
-   if(style==='grandma'&&(!grandmaCuts.complete||!grandmaCuts.naturalWidth))return;
    clearTimeout(restore);
    taps++;
    const grid=style==='detroit'?[3,2]:style==='grandma'?[3,3]:style==='tavern'?[4,4]:null;
