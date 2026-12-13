@@ -382,7 +382,6 @@ h2{letter-spacing:-.022em}
 <div><div class="batchHeading"><h2 id="batchTitle">your batch<i aria-hidden="true">.</i></h2><button id="batchReset" class="action">Reset</button></div>
 <p id="panInfo" hidden></p><div id="panFields" class="controls" hidden></div><div id="batch"></div><div id="metrics" aria-live="polite"></div>
 <details id="settings"><summary><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 5h4m5 0h11M2 12h11m5 0h4M2 19h5m5 0h10"/><circle cx="8.5" cy="5" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><circle cx="9.5" cy="19" r="2.5"/></svg>Dough settings</summary>
-<div class="row note"><span id="metricDiameter"></span><span id="area"></span></div>
 <div id="advanced" class="controls"></div><div id="blend"><h3>Flour blend</h3><p class="note">Select your flours and adjust their relative parts. The percentages show the final blend.</p><div id="ratios"></div>
 <label class="switch"><input id="boost" type="checkbox">Add vital wheat gluten to reach target protein</label><p class="note" id="ratioNote"></p><p class="note">Protein assumptions by flour are 12.7% bread, 11.7% all-purpose, 11.5% 00, 12.9% semolina and 75% vital wheat gluten.</p></div>
 
@@ -575,19 +574,9 @@ function syncSliders(){
  slider.style.setProperty('--fill',100*(slider.value-slider.min)/(slider.max-slider.min)+'%');
  }
 }
-function updateMeasurements(d){
- const validSize=d>=6&&d<=30;
- $('metricDiameter').textContent=validSize?(d*2.54).toFixed(1)+' cm across':'';
- $('area').textContent=validSize?Math.round(Math.PI*d*d/4)+' in²':'';
-}
 function render(){
  syncSliders();
  const x=state(),r=calculate(x),sum=x.b+x.a+x.z+x.s;
- updateMeasurements(x.d);
- if(recipe.w){
-  $('metricDiameter').textContent=(x.length*2.54).toFixed(1)+' × '+(x.width*2.54).toFixed(1)+' cm';
-  $('area').textContent=Number((x.length*x.width).toFixed(2))+' in²'
- }
  $('panInfo').textContent=pan(x);
  const bad=keys.find(k=>!Number.isFinite(x[k])||x[k]<fields[k][2]||x[k]>fields[k][3]||(['n','mix'].includes(k)&&!Number.isInteger(x[k])));
  valid=!bad&&!!r;
