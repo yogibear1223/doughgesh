@@ -239,7 +239,7 @@ header #share{background:radial-gradient(circle,#222 16px,transparent 17px)}
 header #share svg{width:16px;height:18px}
 .stylePicker option{color:var(--flour);background:#202020}
 .batchHeading{display:flex;align-items:center;justify-content:space-between;gap:6px}
-#batchReset{font-size:var(--caption);padding:0 3px}
+#batchReset,#bakeReset{font-size:var(--caption);padding:0 3px}
 .batchHeading #batchTitle{margin:0}
 #panInfo{margin:0 0 8px;color:var(--accent);font-weight:600}
 #panFields{margin:0 0 8px}
@@ -345,7 +345,7 @@ h3,h4,.event strong{font-size:1.25rem;line-height:1.28;letter-spacing:-.006em;te
 .event strong{margin-top:4px}
 .event p,#method article p:not(.note){margin-top:6px}
 #method article p:not(.note),.event p{line-height:1.45}
-.event time small,nav button,.switch,#batchReset{letter-spacing:.018em}
+.event time small,nav button,.switch,#batchReset,#bakeReset{letter-spacing:.018em}
 h2{letter-spacing:-.022em}
 .item b{letter-spacing:-.008em}
 #mini .recipeName{padding-top:.08em}
@@ -454,7 +454,8 @@ h2{letter-spacing:-.022em}
 </nav>
 <section id="list" role="tabpanel" aria-labelledby="listTab" tabindex="0"><article><div class="row"><h2>ingredients<i aria-hidden="true">.</i></h2><label class="switch"><input id="percent" type="checkbox">Baker’s %</label></div>
 <div id="ingredients"></div><button class="action" id="clear">Clear checkmarks</button></article></section><section id="plan" role="tabpanel" aria-labelledby="planTab" tabindex="0" hidden class="grid"><article><h2>timeline<i aria-hidden="true">.</i></h2><p class="note">Choose when the first pizza goes into the oven. All times are local.</p>
-<label class="field">First pizza in the oven<input type="datetime-local" id="bake" aria-describedby="warning"></label>
+<div class="batchHeading"><label class="field" for="bake">First pizza in the oven</label><button type="button" class="action" id="bakeReset" aria-label="Reset bake date to earliest available 6 PM" title="Use the earliest available 6 PM">Reset</button></div>
+<input type="datetime-local" id="bake" aria-describedby="warning">
 <div id="warning" role="status"></div><button id="moveBake" class="action" hidden></button>
 <div class="controls" id="timings"></div>
 </article>
@@ -885,7 +886,7 @@ function starterPlan(x,r){
  const note=(fresh?'Allow at least two weeks. ':dry?'Start with 2 g of dried flakes. ':'Start with 5 g of refrigerated starter. ')+'The final feed makes '+3*seed+' g. Use '+need+' g for the dough and dry about '+extra+' g for next time.';
  return {steps,supplies,note};
 }
-$('moveBake').onclick=()=>{autoBake=true;render()};
+$('bakeReset').onclick=$('moveBake').onclick=()=>{autoBake=true;render()};
 function schedule(x,r,prep){
  const now=Date.now(),hr=3600000;
  const mixLead=hr*(x.warm+x.cold)+methodMinutes()*60000;
