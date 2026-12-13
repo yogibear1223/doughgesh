@@ -812,7 +812,7 @@ function batch(x){
 // Baseline and visible bottom edge, in fractions of the square photo canvas.
 const framing={
  artisan:[.105,.860],basic:[.105,.843],tavern:[.105,.842],
- detroit:[.265,.783],grandma:[.210,.834]
+ detroit:[.265,.803],grandma:[.210,.834]
 };
 function methodMinutes(){return style==='grandma'?120:90}
 function methodDuration(){
@@ -828,7 +828,7 @@ function configure(name){
  $('hero').style.setProperty('--cropHeight',String(bottom-baseline+.16));
  $('hero').dataset.shape=recipe.w?'pan':'round';
  const photo=$('piePhoto');
- photo.src=style==='artisan'?'artisan-basil-6cc9a9.webp':style==='grandma'?'grandma-natural.png':style+'.webp';
+ photo.src=style==='artisan'?'artisan-basil-6cc9a9.webp':style==='grandma'?'grandma-natural.png':style==='detroit'?'detroit-natural-v1.webp':style+'.webp';
  photo.alt=recipe.title+' with '+({artisan:'fresh basil and a blistered golden crust',basic:'golden melted cheese',tavern:'edge-to-edge cheese',detroit:'two stripes of tomato sauce and basil',grandma:'rustic tomato sauce, browned cheese and wilted basil'})[style];
  photo.style.transform=recipe.w?'translateY(7%) scale(.92)':'none';
  $('titleArc').textContent=$('titleDock').textContent=recipe.title;
