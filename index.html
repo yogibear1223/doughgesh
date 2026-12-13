@@ -663,7 +663,7 @@ function syncSliders(){
 function weightSummary(ball,total){
  return '<div class="metrics"><div><span class="big">'+Math.round(ball)+' g</span>'+(recipe.depth?'Per pan':'Per ball')+'</div><div><span class="big">'+Math.round(total).toLocaleString('en-US')+' g</span>Total dough</div></div>'
 }
-const expandedPrep=new Set();
+const expandedPrep=new Set(['poolSupplies','starterSupplies']);
 function render(){
  $('feedBox').hidden=$('timeNote').hidden=!recipe.starter||starterMode==='active';
 
