@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>doughgesh. • the darkroom</title>
+<style>
+@font-face{font-family:Newsreader;src:url("fonts/newsreader.woff2") format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Figtree";src:url("fonts/figtree.woff2") format("woff2");font-weight:300 900;font-display:swap}
+*{box-sizing:border-box}body{background:#0b0b0b;color:#fff3df;margin:auto;max-width:960px;padding:0 18px 48px;font:500 16px Figtree,sans-serif}
+header,nav,figcaption{display:flex;align-items:center;justify-content:space-between}
+header{padding:20px 0;border-bottom:1px solid #333}b,h1{font:700 30px Newsreader,serif;letter-spacing:-.04em}b span{color:#c7b399}i{font-style:normal;color:#ff791f}a{color:#ffb475;text-decoration:none;font-size:14px}
+h1{font-size:clamp(36px,6vw,54px);margin:30px 0 4px;text-align:center}nav{position:sticky;top:0;z-index:1;padding:10px 0 14px;background:#0b0b0bf5;justify-content:center;gap:12px}
+button,select{color:#fff3df;background:#242220;border:0;border-radius:24px;font:600 16px Figtree,sans-serif;height:44px;cursor:pointer}select{min-width:0;padding:0 12px;max-width:66vw}button{width:44px;flex:none;color:#ffb475;font-size:22px}main{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 18px;margin-top:6px}
+figure{margin:0;padding:7px;background:#fff3df;color:#261613}canvas{width:100%;height:auto;display:block}figcaption{font:italic 600 clamp(16px,2vw,20px) Newsreader,serif;justify-content:flex-start;gap:9px;padding:13px 3px 5px}
+strong{font:800 13px Figtree,sans-serif;color:#aa4416}p{text-align:center;color:#bdb4aa;font-size:14px}
+@media(max-width:690px){main{grid-template-columns:1fr 1fr;gap:14px 10px}figure{padding:5px}figcaption{gap:5px;padding:10px 1px 4px}body{padding-inline:12px}nav{gap:6px}}
+</style>
+<header><b>dough<span>gesh</span><i>.</i></b><a href="./#yogesh">Back to diary ↗</a></header>
+<h1>the darkroom<i>.</i></h1>
+<nav><button aria-label="Previous photo">←</button><select aria-label="Diary photo"></select><button aria-label="Next photo">→</button></nav>
+<main></main><p id="status" role="status"></p>
+<script>
+const diary=[
+ ['yogesh-baking','recipe development.','Yogesh holding a pizza on a peel in his kitchen',29],
+ ['diary/rise','personal growth.','Dough rising in a covered bowl'],
+ ['diary/twins','the twins.','Two dough balls resting side by side'],
+ ['diary/cheese','precision engineering.','Yogesh sprinkling cheese on a pizza',13],
+ ['diary/olives','olive my favorites.','Mushroom and olive pizza with ricotta'],
+ ['diary/white','sauce on vacation.','White pizza cooling on a rack'],
+ ['diary/basil','a little extra basil.','Fresh basil scattered across a golden crust'],
+ ['diary/research','field research.','Yogesh trying pizza at a restaurant',9],
+ ['diary/ricotta','connect the dots.','A pizza dotted with ricotta'],
+ ['diary/corn','a little corny.','Pizza topped with corn, olives and basil'],
+ ['diary/boxes','the original branding.','Hand-drawn Yogi Bear Pizza boxes'],
+ ['diary/tavern','thinly veiled obsession.','Side view of a thin tavern crust'],
+ ['diary/pan','thinking inside the box.','A square pan of unbaked pizza'],
+ ['diary/mushroom','a pretty fun guy.','Mushroom pizza sprinkled with chives'],
+ ['diary/paneer','a little desi detour.','Paneer pizza with purple cabbage and herbs'],
+ ['yogesh-tasting','quality control.','Yogesh at a picnic table with three pizzas',54],
+ ['diary/company','my favorite taste tester.','Yogesh and his dining companion sharing a pizza',50]
+];
+
+const menu=document.querySelector('select'),statusLine=document.querySelector('#status');
+diary.forEach(([,caption],i)=>menu.add(new Option((i+1)+' · '+caption,i)));
+const N=640,clamp=x=>Math.max(0,Math.min(1,x));
+const prints=['peach print','apricot','screen print','ink sketch','halftone','linocut'].map((name,k)=>{
+ const frame=document.createElement('figure');
+ frame.innerHTML='<canvas width="640" height="640"></canvas><figcaption><strong>'+String.fromCharCode(65+k)+'</strong>'+name+'</figcaption>';
+ document.querySelector('main').append(frame);
+ return frame.firstChild.getContext('2d');
+});
+const palettes=['110d0b 874426 fc9e5e ffd2a6 fff7e6','732f1b eb7534 ffc18c ffe3bd fff9e9','261513 ad3e17 f68031 ffc283 fff2d6','a63b0b fff2d8','ee631b fff2d8','221510 ff872e fff3d8'].map(line=>line.split(' ').map(hex=>hex.match(/../g).map(v=>parseInt(v,16))));
+let request=0;
+async function render(){
+ const id=++request,[file,caption,alt,focus=60]=diary[menu.selectedIndex];
+ statusLine.textContent='Developing…';
+ const img=new Image();img.src=file+'.webp';
+ try{await img.decode()}catch{if(id===request)statusLine.textContent='Photo unavailable. Try another.';return}
+ if(id!==request)return;
+ const w=img.naturalWidth,h=img.naturalHeight,d=Math.min(w,h),temp=document.createElement('canvas');temp.width=temp.height=N;
+ const ctx=temp.getContext('2d',{willReadFrequently:true});
+ ctx.drawImage(img,(w-d)/2,(h-d)*focus/100,d,d,0,0,N,N);
+ const gray=()=>{let data=ctx.getImageData(0,0,N,N).data;return Float32Array.from({length:N*N},(_,i)=>(.213*data[i*4]+.715*data[i*4+1]+.072*data[i*4+2])/255)};
+ const raw=gray();ctx.filter='blur(1.6px)';ctx.drawImage(temp,0,0);const soft=gray();ctx.filter='blur(5px)';ctx.drawImage(temp,0,0);const broad=gray();
+ prints.forEach((out,k)=>{
+ out.canvas.setAttribute('aria-label',alt);
+ const colors=palettes[k],frame=out.createImageData(N,N),px=frame.data;
+ for(let i=0;i<N*N;i++){
+ const x=i%N,y=Math.floor(i/N),v=raw[i],u=soft[i],edge=Math.max(0,broad[i]-u),grain=Math.random()-.5;
+ let t=v;
+ if(k===1)t=Math.sqrt(v)*.92+grain*.08;
+ if(k===2)t=Math.min(4,Math.floor((u*.76+v*.24)*5.3))/4;
+ if(k===3)t=1-clamp(edge*10+Math.max(0,u-v)*5+Math.max(0,.26-u)*1.6);
+ if(k===4)t=clamp((u-.5+.24*(Math.cos((x+y)*.42)+Math.cos((x-y)*.42)))*16+.5);
+ if(k===5)t=clamp(Math.round((u-edge*2+.13*Math.sin((x+y)*.81+3*broad[i])+grain*.05)*2)/2);
+ const pos=clamp(t)*(colors.length-1),low=Math.min(colors.length-2,Math.floor(pos));
+ for(let j=0;j<3;j++)px[4*i+j]=colors[low][j]+(pos-low)*(colors[low+1][j]-colors[low][j]);
+ px[4*i+3]=255;
+ }
+ out.putImageData(frame,0,0);
+ });
+ statusLine.textContent='A is the live style. Compare all six on any of the 17 photos.';
+}
+menu.onchange=render;document.querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{menu.selectedIndex=(menu.selectedIndex+(i?1:-1)+diary.length)%diary.length;render()});render();
+</script></html>
