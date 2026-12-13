@@ -490,8 +490,11 @@ h2{letter-spacing:-.022em}
  #seasonInvite{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;padding:0 8px;font:italic 500 1.14rem/1.25 var(--serif);color:var(--accent)}
  #seasonInvite:hover,#seasonInvite:focus-visible{text-decoration:none;color:var(--flour)}
  @media(max-width:599px){
-  body>header:has(#seasonInvite:not([hidden])){height:98px;padding-bottom:38px}
-  #seasonInvite{bottom:0;font-size:1.05rem}
+  header .brand{font-size:clamp(22px,6.8vw,29px)}
+  @media(max-width:370px){header .brand{font-size:22px}}
+  body>header:has(#seasonInvite:not([hidden])){height:84px;padding-bottom:36px}
+  #seasonInvite{bottom:0;min-height:36px;font-size:.9375rem;border-radius:10px;outline-offset:-2px;-webkit-tap-highlight-color:transparent}
+  #seasonInvite:focus:not(:focus-visible){outline:none}
  }
 }
 </style>
