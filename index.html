@@ -887,8 +887,12 @@ function updateHero(){
   measuredTitle=arc.textContent;
   dot.setAttribute('x',200+arcWidth/2);
  }
- const tx=mix(rect.left+rect.width/2,target.left+target.width/2,settle);
- const fontScale=mix(rect.width/400,target.height/(1.15*32),reduced?t:ease(clamp(p/.82)));
+ const dockScale=target.height/(1.15*32);
+ const fontScale=mix(rect.width/400,dockScale,reduced?t:ease(clamp(p/.82)));
+ // Anchor the flat SVG to the summary's left edge using its own advance width.
+ const align=reduced?t:ease(clamp((p-.66)/.26));
+ const dockWidth=mix(target.width,arcWidth*dockScale,align);
+ const tx=mix(rect.left+rect.width/2,target.left+dockWidth/2,settle);
  const base=target.top+target.height*.79;
  // Match the baseline to the visible top crust of each cutout.
  const offset=rect.width*baseline-trim;
