@@ -1597,17 +1597,36 @@ function setupSeasons(){
   summer:'Hot pie summer.',fall:'Fall in love at first slice.',
   christmas:'Season’s gratings.',newyear:'Happy New Yeast.'
  };
- let fadeTimer,noteTimer,lastSeason,stopFireworks;
+ const rotation=Object.keys(messages);
+ let fadeTimer,noteTimer,lastSeason,offered,stopFireworks,rotateTimer;
+ function advance(){
+  offered=rotation[(rotation.indexOf(offered)+1)%rotation.length];
+ }
+ function schedulePun(){
+  clearTimeout(rotateTimer);
+  if(root.dataset.season||document.hidden||root.classList.contains('punOpen'))return;
+  rotateTimer=setTimeout(()=>{
+   if(document.hidden||root.classList.contains('punOpen'))return;
+   if(invite.matches(':focus-visible')||invite.matches(':active')||
+      (window.matchMedia('(hover:hover)').matches&&invite.matches(':hover'))){
+    schedulePun();return;
+   }
+   advance();
+   label();
+  },10000);
+ }
  function label(){
   const active=root.dataset.season;
-  invite.textContent=active?'Back to plain cheese.':messages[lastSeason];
-  invite.setAttribute('aria-label',invite.textContent+(active?' Restore the original theme':' Turn on the '+lastSeason+' theme'));
+  invite.textContent=active?'Back to plain cheese.':messages[offered];
+  invite.setAttribute('aria-label',invite.textContent+(active?' Restore the original theme':' Turn on the '+offered+' theme'));
   invite.hidden=false;
+  schedulePun();
  }
  function apply(kind,continuous=false){
   stopFireworks?.();stopFireworks=undefined;
   clearTimeout(fadeTimer);
   $('parmSnow')?.remove();
+  if(!kind&&root.dataset.season)advance();
   if(kind)root.dataset.season=kind;
   else delete root.dataset.season;
   theme.content=kind?getComputedStyle(root).getPropertyValue('--sky').trim()||original:original;
@@ -1655,17 +1674,20 @@ function setupSeasons(){
   const next=preview&&preview!=='original'?preview:seasonFor(new Date());
   if(next===lastSeason)return;
   const first=!lastSeason;
-  lastSeason=next;
+  lastSeason=offered=next;
   if(first&&preview&&preview!=='original')apply(next,true);
   else label();
  }
  invite.onclick=()=>{
   clearTimeout(noteTimer);
   note.hidden=true;
-  apply(root.dataset.season?null:lastSeason,!!preview&&preview!=='original');
+  apply(root.dataset.season?null:offered,!!preview&&preview!=='original');
  };
  refresh();
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();schedulePun()});
+ for(const page of [$('authorPage'),$('cheesePage')]){
+  page.addEventListener('close',schedulePun);
+ }
  setInterval(refresh,60000);
  window.addEventListener('pageshow',refresh);
 
