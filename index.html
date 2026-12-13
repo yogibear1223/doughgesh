@@ -1497,9 +1497,11 @@ function setupSeasons(){
   note.hidden=false;
   noteTimer=setTimeout(()=>note.hidden=true,2200);
  }
+ const requested=query.get('theme');
+ const preview=['winter','spring','birthday','summer','fall','christmas','newyear','original'].includes(requested)?requested:null;
  function refresh(){
-  const next=seasonFor(new Date());
-  if(!manual&&lastSeason!==next){lastSeason=next;apply(next)}
+  const next=preview || seasonFor(new Date());
+  if(!manual&&lastSeason!==next){lastSeason=next;apply(next==='original'?null:next,!!preview)}
  }
  refresh();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
