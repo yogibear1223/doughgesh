@@ -529,8 +529,38 @@ h2{letter-spacing:-.022em}
 #ingredients .starterRow:has(input:checked) .starterName,#ingredients .starterRow:has(input:checked) b{text-decoration:line-through;color:#aaa}
 @media(max-width:370px){#ingredients .starterName{font-size:1rem}}
 @media print{.starterWord select{display:none}}
+</style><style>
+.logoWrap{position:relative;display:flex;align-items:center}
+.dotDoor{position:absolute;right:-16px;top:50%;transform:translateY(-50%);width:26px;min-height:36px;background:transparent;padding:0;border:none;cursor:pointer}
+.credit .vary{font:inherit;color:inherit;min-height:0;background:none;border:none;padding:0;cursor:pointer}
+.credit .vary:hover{color:var(--accent)}
+#bite{position:absolute;inset:14%;width:72%;height:72%;border:none;background:none;padding:0;touch-action:manipulation;cursor:pointer;border-radius:50%}
+#bonus{background:var(--card,#202020);color:var(--flour);border:1px solid var(--line);border-radius:20px;padding:22px;width:min(440px,92vw);max-height:86svh;overscroll-behavior:contain;text-align:left;margin:auto}
+#bonus::backdrop{background:#000b}
+#bonus h2{margin:4px 36px 18px 0;font:700 1.85rem/1.1 var(--serif)}
+#bonus p{line-height:1.5;margin:10px 0}
+#bonus strong,#bonus h2 i,#bonus label{color:var(--accent);font-style:normal}
+#bonusClose{position:absolute;right:8px;top:10px;width:44px;color:inherit;background:none;border:none;font:1.6rem var(--sans)}
+#bonus figure{background:#fff5df;padding:9px;margin:0 0 16px;color:#261b16;border-radius:3px;overflow:hidden}
+#bonus img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 60%}
+#bonus .boxPrint{aspect-ratio:auto;max-height:44svh;object-fit:contain}
+#bonus figcaption{padding:10px 2px 3px;text-align:center;font:italic 600 1.1rem/1.15 var(--serif)}
+#bonus label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#bonus input{font:inherit;width:6em;border:1px solid var(--line);border-radius:10px;color:inherit;background:#111;padding:9px}
+#bonus .rx{border-block:1px dashed var(--line);padding:14px 0;margin:12px 0}
+#bonus .rx strong{display:block;font:700 1.25rem var(--serif);margin-top:8px}
+#eggNote{position:fixed;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:1200;pointer-events:none;width:max-content;max-width:90vw;text-align:center;background:var(--flour);color:#201709;border-radius:16px;font:italic 600 1.14rem/1.3 var(--serif);padding:14px 20px;box-shadow:0 4px 25px #0005}
+#eggNote:empty{display:none}
+#art .geometry{position:absolute;inset:15%;width:70%;height:70%;color:var(--accent);opacity:1}
+#art.diagram #piePhoto,#art:not(.diagram) .geometry{visibility:hidden}
+#art.crumbs:after{content:'';position:absolute;left:48%;top:54%;width:1.6%;height:1%;background:#fbc474;border-radius:40%;box-shadow:22px 6px #bd6625,-30px -18px #f7b458,10px 25px #e3953c,-9px 8px #db6728,29px -21px #eac891,-46px 9px #a45717}
+#portrait .santa{position:absolute;top:-9%;right:-3%;width:32%;z-index:2;transform:rotate(14deg);pointer-events:none}
+.sprinkle{position:fixed;top:-50px;pointer-events:none;z-index:1100;width:3px;height:13px;background:#ffe7b5;border-radius:2px;animation:floatDown var(--fall) linear both}
+.sprinkle.spook{width:32px;height:37px;border-radius:50% 50% 0 0;clip-path:polygon(0 0,100% 0,100% 100%,75% 82%,50% 100%,25% 82%,0 100%);background:radial-gradient(circle at 35% 45%,#25190d 2px,transparent 3px),radial-gradient(circle at 65% 45%,#25190d 2px,transparent 3px),#fff5dc}
+@keyframes floatDown{to{transform:translate(var(--drift),115vh) rotate(var(--turn))}}
+@media print{#bite,#bonus,#eggNote,.sprinkle{display:none!important}#art #piePhoto{mask:none!important;visibility:visible!important}}
 </style></head><body>
-<header><a class="brand" href="#" aria-label="Doughgesh home">dough<span class="gesh">gesh</span><i>.</i></a><button type="button" id="seasonInvite" hidden></button><div class="stylePicker"><select id="preset" aria-label="Dough style">
+<header><div class="logoWrap"><a class="brand" href="#" aria-label="Doughgesh home">dough<span class="gesh">gesh</span><i>.</i></a><button class="dotDoor" type="button" aria-label="Pizza experiments"></button></div><button type="button" id="seasonInvite" hidden></button><div class="stylePicker"><select id="preset" aria-label="Dough style">
 <option value="artisan">Artisan</option><option value="basic">Basic</option><option value="tavern">Tavern</option><option value="detroit">Detroit</option><option value="grandma">Grandma</option>
 </select><span id="styleLabel" aria-hidden="true">Artisan</span></div><div id="shareBox"><button class="action" id="share" aria-expanded="false" aria-controls="shareOptions" aria-label="Share recipe"><svg width="19" height="22" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 15V2m-5 5 5-5 5 5M5 10H2v12h16V10h-3"/></svg></button>
 <div id="shareOptions" role="group" aria-label="Recipe actions" hidden>
@@ -541,8 +571,8 @@ h2{letter-spacing:-.022em}
 
 <main>
 <section id="calc">
-<div class="hero" id="hero"><div id="flight"><div id="mini"><button type="button" id="backToBatch" title="Back to pizza settings"><span id="dock" aria-hidden="true"></span><span class="brief"><span class="recipeName"><span id="titleDock">Artisan NY-Style Pizza</span></span><strong id="shortBatch"></strong><span id="shortWeights"></span></span><svg aria-label="Back to top" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l7-7 7 7M12 6v14"/></svg></button></div>
-<div id="art">
+<div class="hero" id="hero"><button type="button" id="bite" aria-label="Taste the pizza"></button><div id="flight"><div id="mini"><button type="button" id="backToBatch" title="Back to pizza settings"><span id="dock" aria-hidden="true"></span><span class="brief"><span class="recipeName"><span id="titleDock">Artisan NY-Style Pizza</span></span><strong id="shortBatch"></strong><span id="shortWeights"></span></span><svg aria-label="Back to top" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l7-7 7 7M12 6v14"/></svg></button></div>
+<div id="art"><svg class="geometry" viewBox="0 0 240 240" role="img" aria-label="Happy Pi Day. Area equals pi times radius squared"><g stroke="currentColor" stroke-width="2" fill="none"><circle cx="120" cy="120" r="111"/><circle cx="120" cy="120" r="100" stroke-dasharray="3 5"/><path d="M120 120H231M120 120L65 24"/><circle cx="120" cy="120" r="3" fill="currentColor"/></g><g fill="currentColor" font-family="Georgia" font-style="italic" font-size="22"><text x="169" y="111">r</text><text x="120" y="169" text-anchor="middle">A = πr²</text></g></svg>
 <img id="piePhoto" src="artisan-basil-6cc9a9.webp" width="800" height="800" fetchpriority="high" alt="Artisan cheese pizza with fresh basil">
 </div><h1 id="recipeTitle" aria-label="Artisan NY-Style Pizza">
 <svg viewBox="0 0 400 400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -593,12 +623,12 @@ h2{letter-spacing:-.022em}
 </section></main>
 <footer class="credit">
 <div class="signoff"><a id="secretLink" href="#extra-cheese">in <em>crust</em> we trust<b>.</b></a></div>
-<small>Recipes developed by <a id="authorLink" href="#yogesh" aria-label="About Yogesh Patel">Yogesh Patel</a> for home use. <span>Results may vary.</span></small>
+<small>Recipes developed by <a id="authorLink" href="#yogesh" aria-label="About Yogesh Patel">Yogesh Patel</a> for home use. <span><button class="vary" type="button">Results may vary.</button></span></small>
 </footer><div id="toast" role="status" hidden></div>
 
 <dialog id="cheesePage" aria-labelledby="punTitle">
 <div class="extraWrap punWrap">
-<header><a class="brand" href="#" aria-label="Doughgesh home">dough<span class="gesh">gesh</span><i>.</i></a><a href="#" autofocus>← Back to recipe</a></header>
+<header><div class="logoWrap"><a class="brand" href="#" aria-label="Doughgesh home">dough<span class="gesh">gesh</span><i>.</i></a><button class="dotDoor" type="button" aria-label="Pizza experiments"></button></div><a href="#" autofocus>← Back to recipe</a></header>
 <div class="punIntro">
 <svg width="56" height="56" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 14Q30 -1 52 14Q56 20 49 21Q30 9 11 21Q4 20 8 14ZM11 21L30 55L49 21M23 43V51M39 39v7"/><circle cx="24" cy="25" r="3"/><circle cx="33" cy="35" r="3"/><path d="M34 24q3-5 6-1q-2 4-6 1Z"/></svg>
 <h2 id="punTitle">extra cheese<b>.</b></h2>
@@ -616,7 +646,7 @@ h2{letter-spacing:-.022em}
 </div></dialog>
 <dialog id="authorPage" aria-labelledby="authorTitle">
 <div class="extraWrap">
-<header><a class="brand" href="#" aria-label="Doughgesh home">dough<span class="gesh">gesh</span><i>.</i></a><a href="#" autofocus>← Back to recipe</a></header>
+<header><div class="logoWrap"><a class="brand" href="#" aria-label="Doughgesh home">dough<span class="gesh">gesh</span><i>.</i></a><button class="dotDoor" type="button" aria-label="Pizza experiments"></button></div><a href="#" autofocus>← Back to recipe</a></header>
 <div class="bio">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <filter id="emberInk" color-interpolation-filters="sRGB">
@@ -1703,4 +1733,150 @@ function setupSeasons(){
  window.addEventListener('pageshow',refresh);
 }
 setupSeasons();
+</script><dialog id="bonus" aria-labelledby="bonusTitle"><button id="bonusClose" type="button" aria-label="Close" autofocus>×</button><h2 id="bonusTitle"></h2><div id="bonusBody"></div></dialog>
+<div role="status" id="eggNote"></div>
+<script>
+(()=>{
+ const card=$('bonus'),body=$('bonusBody'),art=$('art'),pie=$('piePhoto');
+ function show(title,html){
+   $('bonusTitle').innerHTML=title+'<i>.</i>';
+   body.innerHTML=html;
+   if(!card.open)card.showModal();
+   card.scrollTop=0;
+   $('bonusClose').focus({preventScroll:true});
+ }
+ $('bonusClose').onclick=()=>card.close();
+ card.onclick=e=>{
+   if(e.target!==card)return;
+   const b=card.getBoundingClientRect();
+   if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)card.close();
+ };
+ window.addEventListener('hashchange',()=>card.close());
+ const print=(file,caption,alt)=>'<figure><img class="'+(file==='boxes'?'boxPrint':'')+'" src="diary/'+file+'.webp" alt="'+alt+'"><figcaption>'+caption+'</figcaption></figure>';
+ function experiments(){
+   show('the test kitchen',
+    print('paneer','what if pesto met paneer?','Paneer pizza with purple cabbage')+
+    print('ricotta','a little dab’ll dough.','Ricotta dotted across a mushroom pizza')+
+    print('pan','the square root of dinner.','Unbaked square pizza with olives')+
+    '<label>Patient temperature (°F)<input id="degrees" inputmode="decimal" placeholder="98.6" autocomplete="off"></label>');
+   $('degrees').oninput=e=>{
+     e.stopPropagation();
+     if(Number(e.target.value.replace(",","."))===98.6)show('doctor’s orders','<strong>℞ &nbsp; Doughgesh Pizza Clinic</strong><div class="rx"><strong>chief complaint.</strong>Persistent pizza cravings.<strong>assessment.</strong>Acute-on-chronic pizza deficiency.<strong>plan.</strong>Take two slices by mouth as needed. Repeat until satisfied.</div><p><em>Refills unlimited.</em></p><small>For pizza emergencies only. A fictional prescription.</small>');
+   };
+ }
+ document.querySelectorAll('.dotDoor').forEach(b=>b.onclick=experiments);
+ document.querySelectorAll('.vary').forEach(b=>b.onclick=()=>show('results did vary',
+    print('white','a perfect circle. from certain angles.','An oblong white pizza')+
+    print('mushroom','the crust had other plans.','A free-form mushroom pizza')+
+    print('tavern','rise and… never mind.','A very thin tavern crust seen from the side')));
+ const glasses={0:[.39,.20],3:[.53,.26],7:[.46,.25],15:[.50,.24],16:[.625,.25]};
+ portrait.addEventListener('click',e=>{
+   if(!e.target.closest('.exposure'))return;
+   if(photoIndex===10){
+     e.stopImmediatePropagation();
+     show('the original doughgesh',print('boxes','yogi bear pizza.','Hand-drawn bear with glasses holding a slice on the pizza boxes')+'<p>Before doughgesh, there was Yogi Bear Pizza. On the lid, a hand-drawn bear in my glasses held a slice. Inside, the reason he was smiling.</p>');
+     card.addEventListener('close',()=>{if(photoIndex===10)portrait.click()},{once:true});
+     return;
+   }
+   if(!glasses[photoIndex])return;
+   const r=portrait.querySelector('.exposure').getBoundingClientRect(),[x,y]=glasses[photoIndex];
+   if(Math.abs((e.clientX-r.left)/r.width-x)<.16&&Math.abs((e.clientY-r.top)/r.height-y)<.115){
+     e.stopImmediatePropagation();
+     show('clinical assessment','<p><strong>History</strong></p><p>Patient reports making “just one more pizza” for the past several pizzas.</p><p><strong>Exam</strong></p><p>Flour on glasses. Pulse regular until the oven beeps.</p><p><strong>Impression</strong></p><p>Pizza dependence with excellent insight and no desire to change.</p><em>Follow up in 48 hours, after the cold proof.</em>');
+   }
+ },true);
+ let timer;
+ function note(text,ms=3200){
+   clearTimeout(timer);
+   const layer=document.querySelector('#authorPage[open],#cheesePage[open]')||document.body;
+   layer.append($('eggNote'));
+   $('eggNote').textContent=text;
+   timer=setTimeout(()=>$('eggNote').textContent='',ms);
+ }
+ function shower(ghost=false){
+   if(motion.matches){if(ghost)note('Boo! Fresh mooozzarella.');return}
+   for(let i=0;i<(ghost?12:55);i++){
+     const flake=document.createElement('i');
+     flake.className='sprinkle'+(ghost?' spook':'');
+     flake.setAttribute('aria-hidden','true');
+     flake.style.left=Math.random()*96+'vw';
+     flake.style.setProperty('--fall',((ghost?4:1.6)+Math.random()*1.8)+'s');
+     flake.style.setProperty('--turn',(Math.random()-.5)*(ghost?60:1150)+'deg');
+     flake.style.setProperty('--drift',(Math.random()-.5)*110+'px');
+     flake.style.animationDelay=Math.random()*(ghost?2:.6)+'s';
+     (document.querySelector('#authorPage[open],#cheesePage[open]')||document.body).append(flake);
+     setTimeout(()=>flake.remove(),8500);
+   }
+ }
+ let pending;
+ function batch(){
+   clearTimeout(pending);
+   pending=setTimeout(()=>{
+     const count=Number($('n').value);
+     if(count===1)note('Finally, a personal pizza.');
+     if(count===100)note('Should we start looking at commercial real estate?');
+   },450);
+ }
+ document.addEventListener('input',e=>{
+   const t=e.target;
+   if(t.id==='n'||t.dataset.slider==='n')batch();
+   if(t.id==='h'&&Number(t.value)===100)note('Congratulations. You’ve made soup. The calculator stops at '+t.max+'%.');
+   if(t.dataset.check!=null&&t.checked&&!document.querySelector('#ingredients [data-check]:not(:checked)')){
+     note('Mise en place!');shower();
+   }
+ },true);
+ let lastMode='',lastTime=0,switches=0;
+ document.addEventListener('click',e=>{
+   if(e.target.closest('[data-key="n"]'))batch();
+   const mode=e.target.closest('#hand,#mixer')?.id;
+   if(!mode)return;
+   const now=performance.now();
+   switches=lastMode&&lastMode!==mode&&now-lastTime<900?switches+1:0;
+   lastMode=mode;lastTime=now;
+   if(switches===4){note('Having trouble committing?');switches=0}
+ });
+ let taps=0,restore;
+ function resetPie(){
+   taps=0;clearTimeout(restore);
+   pie.style.removeProperty('mask-image');pie.style.removeProperty('-webkit-mask-image');
+   art.classList.remove('crumbs');
+ }
+ $('bite').onclick=()=>{
+   if(art.classList.contains('diagram')){art.classList.remove('diagram');return}
+   clearTimeout(restore);
+   taps++;
+   if(taps>12){resetPie();return}
+   if(taps>=5){
+     const mask='conic-gradient(transparent '+(taps-4)*45+'deg,black 0)';
+     pie.style.webkitMaskImage=mask;pie.style.maskImage=mask;
+     if(taps===12){art.classList.add('crumbs');note('Who ate the last slice?')}
+   }
+   restore=setTimeout(resetPie,taps===12?3000:taps>=5?8000:1700);
+ };
+ $('preset').addEventListener('change',resetPie);
+ $('batchReset').addEventListener('click',resetPie);
+ function occasion(d){
+   const m=d.getMonth()+1,n=d.getDate();
+   if(m===11&&d.getDay()===4&&n>=22&&n<=28)return 'thanksgiving';
+   return ({'2-9':'pizza','3-14':'pi','4-1':'april','6-10':'birthday','10-31':'halloween','12-25':'christmas'})[m+'-'+n]||'';
+ }
+ const preview=new URLSearchParams(location.search).get('occasion');
+ let last;
+ function celebrate(){
+   const day=preview||occasion(new Date());
+   if(last===day)return;
+   last=day;
+   art.classList.toggle('diagram',day==='pi');
+   portrait.querySelector('.santa')?.remove();
+   if(day==='christmas')portrait.insertAdjacentHTML('beforeend','<svg class="santa" viewBox="0 0 100 80" aria-hidden="true"><path fill="#c83527" d="M5 60Q25 -37 90 34Q65 24 73 60Z"/><g fill="#fff7e0"><rect x="1" y="53" width="78" height="19" rx="9"/><circle cx="88" cy="35" r="11"/></g></svg>');
+   if(day==='halloween')shower(true);
+   if(day==='pizza')note('National Pizza Day. Today, calories are a rounding error.',5200);
+   if(day==='thanksgiving')note('Grateful for gluten.',4800);
+   if(day==='birthday')note('Happy birthday, Yogesh! One more trip around the pizza.',6000);
+   if(day==='april')note('Today’s special · 100% pineapple. Pineapple crust, pineapple sauce, extra pineapple. April Fools!',6200);
+ }
+ celebrate();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)celebrate()});
+ setInterval(celebrate,60000);
+})();
 </script></body></html>
