@@ -422,14 +422,21 @@ h2{letter-spacing:-.022em}
 .bio{display:grid;justify-items:center;text-align:center;padding:clamp(28px,6svh,68px) 0 12px}
 #portrait{display:block;position:relative;width:min(84%,40svh,330px);padding:0;border:0;background:none;cursor:pointer;transform:rotate(-3deg);transition:transform .28s ease}
 #portrait.tilted{transform:rotate(3deg)}
-#portrait img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:center 29%;filter:url(#emberInk)}
+[data-season=winter] #portrait{--ink:url(#winterInk);--paper:#f3fbff;--type:#0b1524;--stamp:#355b87}
+[data-season=spring] #portrait{--ink:url(#springInk);--paper:#fff9ed;--type:#132419;--stamp:#507747}
+[data-season=summer] #portrait{--ink:url(#summerInk);--paper:#fffae1;--type:#062427;--stamp:#147d78}
+[data-season=fall] #portrait{--ink:url(#fallInk);--paper:#fff1d6;--type:#24100d;--stamp:#944428}
+[data-season=birthday] #portrait{--ink:url(#birthdayInk);--paper:#fff2df;--type:#210f2f;--stamp:#8b4078}
+[data-season=christmas] #portrait{--ink:url(#christmasInk);--paper:#fff7dc;--type:#081e18;--stamp:#b63136}
+[data-season=newyear] #portrait{--ink:url(#newyearInk);--paper:#fff7e3;--type:#120e26;--stamp:#51407b}
+#portrait img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:center 29%;filter:var(--ink,url(#emberInk))}
 #photoCaption{overflow-wrap:anywhere;text-align:left}
 #portrait .exposure{display:block;position:relative;isolation:isolate}
 #portrait .exposure .food{position:absolute;inset:0;height:100%;filter:none;pointer-events:none;mask:var(--food-mask) center/100% 100% no-repeat;-webkit-mask:var(--food-mask) center/100% 100% no-repeat}
 #portrait .food[hidden]{display:none}
-#portrait .print{display:block;border:7px solid var(--flour);background:var(--flour);box-shadow:0 10px 28px #0008}
-#portrait .caption{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:10px 4px 3px;color:#29170f;font:italic 550 clamp(.94rem,4.2vw,1.1rem)/1.15 var(--serif)}
-#portrait .caption svg{color:#ae4716;flex:none}
+#portrait .print{display:block;border:7px solid var(--paper,var(--flour));background:var(--paper,var(--flour));box-shadow:0 10px 28px #0008}
+#portrait .caption{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:10px 4px 3px;color:var(--type,#29170f);font:italic 550 clamp(.94rem,4.2vw,1.1rem)/1.15 var(--serif)}
+#portrait .caption svg{color:var(--stamp,#ae4716);flex:none}
 #authorPage h2{margin:clamp(34px,5svh,50px) 0 12px}
 #authorPage h2 b{color:var(--ember)}
 .bio p{max-width:33ch;margin:0;color:#d7cfc3;text-wrap:balance;font:450 1.06rem/1.45 var(--sans)}
@@ -464,7 +471,7 @@ h2{letter-spacing:-.022em}
 #parmSnow[data-kind=spring] i{border-radius:90% 10% 70% 20%}
 #parmSnow[data-kind=summer] i{border-radius:100% 0 100% 0;box-shadow:inset 0 -2px #163b2244}
 #parmSnow[data-kind=fall] i:nth-child(n){clip-path:polygon(48% 0,62% 31%,91% 12%,83% 47%,100% 55%,56% 83%,51% 100%,45% 83%,0 57%,17% 47%,9% 12%,35% 31%)}
-#parmSnow[data-kind=newyear] i:nth-child(n){clip-path:polygon(50% 0,62% 37%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 37%)}
+#fireworks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
 #parmSnow[data-kind=birthday] i{border-radius:1px}
 @media print{#grater,#seasonNote{display:none}}
 #parmSnow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:45;contain:strict;perspective:650px}
@@ -476,8 +483,8 @@ h2{letter-spacing:-.022em}
  70%{transform:translate3d(calc(-.65 * var(--breeze)),74vh,0) rotate(calc(var(--tilt) + 230deg)) rotateX(245deg)}
  100%{transform:translate3d(0,calc(100vh + 70px),0) rotate(calc(var(--tilt) + 380deg)) rotateX(360deg)}
 }
-@media print,(prefers-reduced-motion:reduce){#parmSnow{display:none}}
-.punOpen #parmSnow{display:none}
+@media print,(prefers-reduced-motion:reduce){#parmSnow,#fireworks{display:none}}
+.punOpen #parmSnow,.punOpen #fireworks{display:none}
 @media screen{
  body>header{position:relative}
  #seasonInvite{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;padding:0 8px;font:italic 500 1.14rem/1.25 var(--serif);color:var(--accent)}
@@ -615,7 +622,57 @@ h2{letter-spacing:-.022em}
 <feFuncR type="table" tableValues=".065 .53 .99 1 1"/>
 <feFuncG type="table" tableValues=".05 .265 .62 .825 .97"/>
 <feFuncB type="table" tableValues=".045 .148 .37 .65 .90"/>
-</feComponentTransfer></filter></defs></svg>
+</feComponentTransfer></filter>
+<filter id="winterInk" color-interpolation-filters="sRGB">
+<feColorMatrix type="saturate" values="0"/>
+<feComponentTransfer>
+<feFuncR type="table" tableValues="0.043 0.208 0.557 0.753 0.953"/>
+<feFuncG type="table" tableValues="0.082 0.357 0.788 0.906 0.984"/>
+<feFuncB type="table" tableValues="0.141 0.529 0.922 1 1"/>
+</feComponentTransfer></filter>
+<filter id="springInk" color-interpolation-filters="sRGB">
+<feColorMatrix type="saturate" values="0"/>
+<feComponentTransfer>
+<feFuncR type="table" tableValues="0.075 0.314 0.694 0.886 1"/>
+<feFuncG type="table" tableValues="0.141 0.467 0.847 0.937 0.976"/>
+<feFuncB type="table" tableValues="0.098 0.278 0.58 0.733 0.929"/>
+</feComponentTransfer></filter>
+<filter id="summerInk" color-interpolation-filters="sRGB">
+<feColorMatrix type="saturate" values="0"/>
+<feComponentTransfer>
+<feFuncR type="table" tableValues="0.024 0.078 0.384 1 1"/>
+<feFuncG type="table" tableValues="0.141 0.49 0.851 0.843 0.98"/>
+<feFuncB type="table" tableValues="0.153 0.471 0.788 0.541 0.882"/>
+</feComponentTransfer></filter>
+<filter id="fallInk" color-interpolation-filters="sRGB">
+<feColorMatrix type="saturate" values="0"/>
+<feComponentTransfer>
+<feFuncR type="table" tableValues="0.141 0.58 0.929 1 1"/>
+<feFuncG type="table" tableValues="0.063 0.267 0.533 0.769 0.945"/>
+<feFuncB type="table" tableValues="0.051 0.157 0.251 0.49 0.839"/>
+</feComponentTransfer></filter>
+<filter id="birthdayInk" color-interpolation-filters="sRGB">
+<feColorMatrix type="saturate" values="0"/>
+<feComponentTransfer>
+<feFuncR type="table" tableValues="0.129 0.545 0.961 1 1"/>
+<feFuncG type="table" tableValues="0.059 0.251 0.537 0.769 0.949"/>
+<feFuncB type="table" tableValues="0.184 0.471 0.733 0.608 0.875"/>
+</feComponentTransfer></filter>
+<filter id="christmasInk" color-interpolation-filters="sRGB">
+<feColorMatrix type="saturate" values="0"/>
+<feComponentTransfer>
+<feFuncR type="table" tableValues="0.031 0.161 0.502 0.78 1"/>
+<feFuncG type="table" tableValues="0.118 0.376 0.776 0.914 0.969"/>
+<feFuncB type="table" tableValues="0.094 0.29 0.608 0.749 0.863"/>
+</feComponentTransfer></filter>
+<filter id="newyearInk" color-interpolation-filters="sRGB">
+<feColorMatrix type="saturate" values="0"/>
+<feComponentTransfer>
+<feFuncR type="table" tableValues="0.071 0.318 0.741 1 1"/>
+<feFuncG type="table" tableValues="0.055 0.251 0.631 0.859 0.969"/>
+<feFuncB type="table" tableValues="0.149 0.482 0.929 0.541 0.89"/>
+</feComponentTransfer></filter>
+</defs></svg>
 <button id="portrait" aria-label="Next photo" aria-describedby="photoCaption">
 <span class="print">
 <span class="exposure"><img loading="lazy" src="yogesh-baking.webp" alt="Yogesh holding a pizza on a peel in his kitchen"><img class="food" alt="" aria-hidden="true" loading="lazy" hidden></span>
@@ -1453,12 +1510,84 @@ function seasonFor(date){
  if(m<=5)return 'spring';
  return m<=8?'summer':'fall';
 }
+function launchFireworks(loop){
+ const canvas=document.createElement('canvas');
+ canvas.id='fireworks';
+ canvas.setAttribute('aria-hidden','true');
+ const ctx=canvas.getContext('2d');
+ if(!ctx)return;
+ document.body.append(canvas);
+ let w,h,frame,start,next=0,number=0;
+ const bursts=[],gold='#ffda86',lilac='#d5b5ff';
+ function resize(){
+  const scale=Math.min(2,window.devicePixelRatio||1);
+  w=canvas.clientWidth;h=canvas.clientHeight;
+  canvas.width=w*scale;canvas.height=h*scale;
+  ctx.setTransform(scale,0,0,scale,0,0);
+  ctx.lineCap='round';
+ }
+ function stop(){
+  cancelAnimationFrame(frame);
+  window.removeEventListener('resize',resize);
+  motion.removeEventListener?.('change',stop);
+  canvas.remove();
+ }
+ function launch(time){
+  const side=number++%2;
+  const inset=.14+Math.random()*.19;
+  const radius=Math.min(150,w*.22,h*.18);
+  const sparks=Array.from({length:58},(_,i)=>{
+   const angle=(i+Math.random()*.65)*Math.PI*2/58;
+   const speed=radius*(.42+Math.random()*.75);
+   return {x:speed*Math.cos(angle),y:speed*Math.sin(angle),life:.95+Math.random()*.76,
+    color:i%6===0?'#fff7df':[gold,lilac][i%4===0?1-side:side]};
+  });
+  bursts.push({time,x:w*(side?1-inset:inset),y:h*(.19+Math.random()*.24),sparks});
+ }
+ function streak(x,y,a,b,color,width,alpha){
+  ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=width;
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke();
+ }
+ function draw(now){
+  start??=now;
+  const t=(now-start)/1000;
+  if(t>=next&&(loop||number<8)){launch(t);next=t+1.22+Math.random()*.55}
+  ctx.clearRect(0,0,w,h);
+  for(let i=bursts.length-1;i>=0;i--){
+   const {time,x,y,sparks}=bursts[i],age=t-time,dt=age-.94;
+   if(dt>1.75){bursts.splice(i,1);continue}
+   if(dt<0){
+    const height=u=>y+(h-y)*(1-u/.94)**1.75;
+    for(let j=0;j<12;j++){
+     const u=age-j*.012;
+     if(u>0)streak(x,height(u),x,height(Math.max(0,u-.011)),gold,2-j*.1,.8*(1-j/12)**2);
+    }
+    continue;
+   }
+   const spread=u=>1-Math.exp(-2.65*u);
+   const trail=Math.max(0,dt-.09),a=spread(dt),b=spread(trail);
+   for(const p of sparks){
+    if(dt>=p.life)continue;
+    const fade=(1-dt/p.life)**.8;
+    const px=x+p.x*a,py=y+p.y*a+48*dt*dt;
+    streak(x+p.x*b,y+p.y*b+48*trail*trail,px,py,p.color,1.35,fade*.62);
+    streak(px,py,px+.2,py+.2,p.color,2.6,fade);
+   }
+  }
+  if(!loop&&number===8&&!bursts.length){stop();return}
+  frame=requestAnimationFrame(draw);
+ }
+ resize();
+ window.addEventListener('resize',resize);
+ motion.addEventListener?.('change',stop);
+ frame=requestAnimationFrame(draw);
+ return stop;
+}
 function setupSeasons(){
  const root=document.documentElement,button=$('grater'),note=$('seasonNote');
  const theme=document.querySelector('meta[name="theme-color"]'),original=theme.content;
  const colors={
   birthday:['#ff8ac7','#ffd375','#85e6cd','#c8a2ff','#ff9165'],
-  newyear:['#fff3df','#ffcf69','#d1bcff'],
   winter:['#f2faff','#adddff'],spring:['#ffaac6','#fff0e4','#ffcddc'],
   summer:['#83cd61','#a5df77','#57b773'],fall:['#ce5633','#efa744','#ff8150']
  };
@@ -1468,7 +1597,7 @@ function setupSeasons(){
   summer:'Sprinkle some basil.',fall:'Let the leaves fall.',
   christmas:'Make it snow Parmesan.',newyear:'Ring in the new year.'
  };
- let fadeTimer,noteTimer,lastSeason;
+ let fadeTimer,noteTimer,lastSeason,stopFireworks;
  function label(){
   const active=root.dataset.season;
   invite.textContent=active?'Back to classic.':messages[lastSeason];
@@ -1476,6 +1605,7 @@ function setupSeasons(){
   invite.hidden=false;
  }
  function apply(kind,continuous=false){
+  stopFireworks?.();stopFireworks=undefined;
   clearTimeout(fadeTimer);
   $('parmSnow')?.remove();
   if(kind)root.dataset.season=kind;
@@ -1484,6 +1614,7 @@ function setupSeasons(){
   button.setAttribute('aria-pressed',String(kind==='christmas'));
   label();
   if(!kind||motion.matches)return;
+  if(kind==='newyear'){stopFireworks=launchFireworks(continuous);return;}
   const snow=document.createElement('div');
   snow.id='parmSnow';
   snow.setAttribute('aria-hidden','true');
