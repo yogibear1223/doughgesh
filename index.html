@@ -828,8 +828,8 @@ function configure(name){
  $('hero').style.setProperty('--cropHeight',String(bottom-baseline+.16));
  $('hero').dataset.shape=recipe.w?'pan':'round';
  const photo=$('piePhoto');
- photo.src=style==='artisan'?'artisan-basil-6cc9a9.webp':style+'.webp';
- photo.alt=recipe.title+' with '+({artisan:'fresh basil and a blistered golden crust',basic:'golden melted cheese',tavern:'edge-to-edge cheese',detroit:'two stripes of tomato sauce and basil',grandma:'dollops of tomato sauce and shredded basil'})[style];
+ photo.src=style==='artisan'?'artisan-basil-6cc9a9.webp':style==='grandma'?'grandma-natural.png':style+'.webp';
+ photo.alt=recipe.title+' with '+({artisan:'fresh basil and a blistered golden crust',basic:'golden melted cheese',tavern:'edge-to-edge cheese',detroit:'two stripes of tomato sauce and basil',grandma:'rustic tomato sauce, browned cheese and wilted basil'})[style];
  photo.style.transform=recipe.w?'translateY(7%) scale(.92)':'none';
  $('titleArc').textContent=$('titleDock').textContent=recipe.title;
  $('recipeTitle').setAttribute('aria-label',recipe.title);
@@ -1881,11 +1881,23 @@ setupSeasons();
  const cutFace=document.createElement('canvas');
  cutFace.id='cutFace';cutFace.hidden=true;cutFace.setAttribute('aria-hidden','true');
  art.append(cutFace);
+ const grandmaCuts=new Image();
+ function preloadGrandmaCuts(){
+   if(style==='grandma'&&!grandmaCuts.getAttribute('src'))grandmaCuts.src='grandma-cut.png';
+ }
+ preloadGrandmaCuts();
+ $('preset').addEventListener('change',preloadGrandmaCuts);
  function drawCutFaces(eaten,grid,pieces,mask){
    if(eaten>=pieces){cutFace.hidden=true;return}
    const b=crustBounds(),w=b.width,h=b.height;
    cutFace.width=w;cutFace.height=h;
    const c=cutFace.getContext('2d'),segments=[];
+   if(style==='grandma'){
+     c.drawImage(grandmaCuts,0,0,w,h);
+     cutFace.style.transform=pie.style.transform;
+     cutFace.style.maskImage=mask;cutFace.style.webkitMaskImage=mask;
+     cutFace.hidden=false;pie.style.opacity='0';return;
+   }
    if(grid){
      const [cols,rows]=grid,cw=(b.right-b.left)/cols,ch=(b.bottom-b.top)/rows;
      for(let i=eaten;i<pieces;i++){
@@ -1927,6 +1939,7 @@ setupSeasons();
  let taps=0,restore;
  function resetPie(){
    taps=0;clearTimeout(restore);
+   pie.style.removeProperty('opacity');
    pie.style.removeProperty('mask-image');pie.style.removeProperty('-webkit-mask-image');
    art.classList.remove('crumbs');
    cutFace.hidden=true;
@@ -1934,6 +1947,7 @@ setupSeasons();
  $('bite').onclick=()=>{
    if(art.classList.contains('diagram')){art.classList.remove('diagram');return}
    if(!pie.complete||!pie.naturalWidth)return;
+   if(style==='grandma'&&(!grandmaCuts.complete||!grandmaCuts.naturalWidth))return;
    clearTimeout(restore);
    taps++;
    const grid=style==='detroit'?[3,2]:style==='grandma'?[3,3]:style==='tavern'?[4,4]:null;
@@ -1947,10 +1961,11 @@ setupSeasons();
        const b=crustBounds(),cellWidth=(b.right-b.left)/columns,cellHeight=(b.bottom-b.top)/rows;
        const cells=Array.from({length:pieces-eaten},(_,i)=>{
          const cell=eaten+i,col=cell%columns,row=Math.floor(cell/columns);
-         const x=col===0?0:b.left+col*cellWidth;
-         const y=row===0?0:b.top+row*cellHeight;
-         const right=col===columns-1?b.width:b.left+(col+1)*cellWidth;
-         const bottom=row===rows-1?b.height:b.top+(row+1)*cellHeight;
+         const gx=[0,.35625,.625,1],gy=[0,.3703125,.6234375,1];
+         const x=style==='grandma'?gx[col]*b.width:col===0?0:b.left+col*cellWidth;
+         const y=style==='grandma'?gy[row]*b.height:row===0?0:b.top+row*cellHeight;
+         const right=style==='grandma'?gx[col+1]*b.width:col===columns-1?b.width:b.left+(col+1)*cellWidth;
+         const bottom=style==='grandma'?gy[row+1]*b.height:row===rows-1?b.height:b.top+(row+1)*cellHeight;
          return '<rect x="'+x+'" y="'+y+'" width="'+(right-x)+'" height="'+(bottom-y)+'" fill="white"/>';
        }).join('');
        const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+b.width+' '+b.height+'" preserveAspectRatio="none" shape-rendering="crispEdges">'+cells+'</svg>';
