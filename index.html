@@ -334,7 +334,7 @@ article{padding:12px}
 @media screen{#mixPicker button[data-over]::after{visibility:visible}}
 @media (any-pointer:coarse){#mixPicker button{width:44px}}
 #mixPicker button:hover{color:var(--flour)}
-#mixPicker button.tilted{color:var(--accent);background:#37281f;box-shadow:inset 0 0 0 1px #785235}
+#mixPicker button[aria-pressed=true]{color:var(--accent);background:#37281f;box-shadow:inset 0 0 0 1px #785235}
 @media print{#mixPicker button[aria-pressed=false],#mixPicker svg{display:none}#mixPicker button[aria-pressed=true]{width:auto;box-shadow:none}#mixPicker button:after{content:attr(aria-label)}}
 #method .methodPart,.event{padding:17px 0;break-inside:avoid}
 #method .methodPart+.methodPart{border-top:1px solid var(--line)}
@@ -463,7 +463,8 @@ h2{letter-spacing:-.022em}
  [data-season] .brand .gesh{color:var(--accent)}
  [data-season] :is(.brand i,.signoff b,.punIntro b){color:var(--ember)}
  [data-season=christmas] :is(.readout,.action,time){color:#ff8178}
- [data-season] #events h4,[data-season] #balance,[data-season] #mixPicker button.tilted{background:var(--card);border-color:var(--accent);box-shadow:none}
+ [data-season] #events h4,[data-season] #balance{background:var(--card);border-color:var(--accent);box-shadow:none}
+ [data-season] #mixPicker button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 16%,var(--sky));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,var(--sky))}
  [data-season=christmas] nav button[aria-selected=true]{background:#bb303b;color:#fff9ee}
  [data-season] nav{background:var(--card);border-color:var(--line)}
 }
