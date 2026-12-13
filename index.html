@@ -33,7 +33,7 @@
  --serif:Newsreader,Georgia,"Times New Roman",serif;
  --display:2rem;
  color-scheme:dark;--accent:#ffb475;--card:#202020;--muted:#b8b5af;--line:#373737;--bottom:calc(0px + env(safe-area-inset-bottom));background:#0b0b0b;color:var(--flour);font:450 100%/1.5 var(--sans);font-variant-numeric:tabular-nums}
-body{margin:auto;max-width:920px;padding:env(safe-area-inset-top) max(18px,env(safe-area-inset-right)) calc(var(--bottom) + 16px) max(18px,env(safe-area-inset-left))}
+body,.authorWrap{margin:auto;max-width:920px;padding:env(safe-area-inset-top) max(18px,env(safe-area-inset-right)) calc(var(--bottom) + 16px) max(18px,env(safe-area-inset-left))}
 [hidden]{display:none!important}
 input,button{font:inherit;color:inherit;min-width:0;padding:0;background:none;border:none;touch-action:manipulation}
 button,summary{cursor:pointer;font-weight:600;min-height:44px}
@@ -130,8 +130,8 @@ input[type=checkbox]{width:21px;height:21px;accent-color:var(--accent);flex:none
 
 footer{margin-top:14px}
 #toast{position:fixed;bottom:calc(var(--bottom) + 10px);background:white;color:black;border-radius:14px;padding:10px 18px;left:50%;transform:translateX(-50%)}
-@media(max-width:759px){body{max-width:590px}header{height:68px;border-bottom:1px solid #292929}.metrics{margin-top:12px}}
-@media(max-width:370px){body{padding-inline:12px}article{padding:12px}.controls{gap:10px}}
+@media(max-width:759px){body,.authorWrap{max-width:590px}header{height:68px;border-bottom:1px solid #292929}.metrics{margin-top:12px}}
+@media(max-width:370px){body,.authorWrap{padding-inline:12px}article{padding:12px}.controls{gap:10px}}
 @media(min-width:760px){header{height:84px;margin-bottom:16px;border-bottom:1px solid #292929}.brand{font-size:2.25rem}#calc,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:24px;margin-top:0}article{padding:24px}}
 @media print{*{background:white!important;color:black!important;filter:none!important}header button,nav,.action,.track,.hero img,footer,.step button{display:none!important}body{padding:0}section[hidden],.grid,#calc,#list,#method{display:block!important;margin:0}article{padding:4px}.item{min-height:30px}.item,.event{break-inside:avoid}#plan{break-before:page}.readout{font-size:20px}.size label{font-size:var(--body)}}
 main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;min-width:0}
@@ -410,9 +410,18 @@ h2{letter-spacing:-.022em}
 #authorLink{position:relative;color:inherit;font:inherit;text-decoration:none;white-space:nowrap}
 #authorLink:after{content:"";position:absolute;inset:-6px -2px}
 #authorLink:focus-visible,#portrait:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
-#authorPage .punBar{z-index:2}
+.authorWrap header{position:sticky;top:0;z-index:2;background:#0b0b0b}
+.authorCopy{display:grid;justify-items:center}
+@media(min-width:760px){
+ .authorWrap .bio{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:26px;padding:clamp(48px,10svh,104px) 16px;text-align:left}
+ .authorCopy{justify-items:start}
+ #authorPage .authorCopy h2{margin:0 0 16px}
+ .authorCopy p{font-size:1.18rem;text-wrap:pretty}
+ .authorCopy em{font-size:1.32rem}
+ .bio #portrait{width:min(90%,max(300px,45svh),368px)}
+}
 .bio{display:grid;justify-items:center;text-align:center;padding:clamp(28px,6svh,68px) 0 12px}
-#portrait{display:block;position:relative;width:min(78%,36svh,300px);padding:0;border:0;background:none;cursor:pointer;transform:rotate(-3deg);transition:transform .28s ease}
+#portrait{display:block;position:relative;width:min(84%,40svh,330px);padding:0;border:0;background:none;cursor:pointer;transform:rotate(-3deg);transition:transform .28s ease}
 #portrait.tilted{transform:rotate(3deg)}
 #portrait img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:center 29%;filter:url(#emberInk)}
 #photoCaption{overflow-wrap:anywhere;text-align:left}
@@ -545,8 +554,8 @@ h2{letter-spacing:-.022em}
 </ol><a href="#">← Back to recipe</a>
 </div></dialog>
 <dialog id="authorPage" aria-labelledby="authorTitle">
-<div class="punWrap">
-<div class="punBar"><div class="brand">dough<span class="gesh">gesh</span><i>.</i></div><a href="#" autofocus>← Back to recipe</a></div>
+<div class="authorWrap">
+<header><div class="brand">dough<span class="gesh">gesh</span><i>.</i></div><a href="#" autofocus>← Back to recipe</a></header>
 <div class="bio">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <filter id="emberInk" color-interpolation-filters="sRGB">
@@ -562,9 +571,10 @@ h2{letter-spacing:-.022em}
 <span class="caption"><span id="photoCaption" aria-live="polite">recipe development.</span>
 <svg width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 0 1 15-6l3 3m0-5v5h-5M21 13a9 9 0 0 1-15 6l-3-3m0 5v-5h5"/></svg></span>
 </span></button>
+<div class="authorCopy">
 <h2 id="authorTitle">hi, i’m yogesh<b>.</b></h2>
 <p>I like making pizza at home. Somewhere between two 14″ pies and one very detailed spreadsheet, I made this site.</p>
-<em>Yes, I weigh the water.</em>
+<em>Yes, I weigh the water.</em></div>
 </div></div></dialog>
 <script>
 const $=id=>document.getElementById(id);
