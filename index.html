@@ -1597,36 +1597,37 @@ function setupSeasons(){
   summer:'Hot pie summer.',fall:'Fall in love at first slice.',
   christmas:'Season’s gratings.',newyear:'Happy New Yeast.'
  };
- const rotation=Object.keys(messages);
- let fadeTimer,noteTimer,lastSeason,offered,stopFireworks,rotateTimer;
- function advance(){
-  offered=rotation[(rotation.indexOf(offered)+1)%rotation.length];
- }
- function schedulePun(){
-  clearTimeout(rotateTimer);
-  if(root.dataset.season||document.hidden||root.classList.contains('punOpen'))return;
-  rotateTimer=setTimeout(()=>{
-   if(document.hidden||root.classList.contains('punOpen'))return;
-   if(invite.matches(':focus-visible')||invite.matches(':active')||
-      (window.matchMedia('(hover:hover)').matches&&invite.matches(':hover'))){
-    schedulePun();return;
-   }
-   advance();
-   label();
-  },10000);
+ const puns=[
+  'In pizza we crust.', 'Slice, slice, baby.', 'Dough you love me?',
+  'Olive you.', 'No knead to rush.', 'Give pizza a chance.',
+  'Love at first slice.', 'You’ve got a pizza my heart.', 'Say cheese.',
+  'Crust me on this.', 'Nice to dough you.', 'A slice of heaven.',
+  'Cheese the day.', 'I knead pizza.', 'A pizza the action.'
+ ];
+ let fadeTimer,noteTimer,lastSeason,stopFireworks,pun;
+ function pickPun(kind,date){
+  if(preview)return messages[kind];
+  const key='doughgesh.headerPun';
+  const year=date.getFullYear()-(kind==='newyear'&&date.getMonth()===0?1:0);
+  const season=kind+year;
+  try{
+   const previous=JSON.parse(localStorage.getItem(key)||'{}')||{};
+   const choices=puns.filter(line=>line!==previous.line);
+   const line=previous.season===season?choices[Math.floor(Math.random()*choices.length)]:messages[kind];
+   localStorage.setItem(key,JSON.stringify({season,line}));
+   return line;
+  }catch{return puns[Math.floor(Math.random()*puns.length)]}
  }
  function label(){
   const active=root.dataset.season;
-  invite.textContent=active?'Back to plain cheese.':messages[offered];
-  invite.setAttribute('aria-label',invite.textContent+(active?' Restore the original theme':' Turn on the '+offered+' theme'));
+  invite.textContent=active?'Back to plain cheese.':pun;
+  invite.setAttribute('aria-label',invite.textContent+(active?' Restore the original theme':' Turn on the '+lastSeason+' theme'));
   invite.hidden=false;
-  schedulePun();
  }
  function apply(kind,continuous=false){
   stopFireworks?.();stopFireworks=undefined;
   clearTimeout(fadeTimer);
   $('parmSnow')?.remove();
-  if(!kind&&root.dataset.season)advance();
   if(kind)root.dataset.season=kind;
   else delete root.dataset.season;
   theme.content=kind?getComputedStyle(root).getPropertyValue('--sky').trim()||original:original;
@@ -1671,23 +1672,23 @@ function setupSeasons(){
  const requested=query.get('theme');
  const preview=['winter','spring','birthday','summer','fall','christmas','newyear','original'].includes(requested)?requested:null;
  function refresh(){
-  const next=preview&&preview!=='original'?preview:seasonFor(new Date());
+  const today=new Date();
+  const next=preview&&preview!=='original'?preview:seasonFor(today);
   if(next===lastSeason)return;
   const first=!lastSeason;
-  lastSeason=offered=next;
+  lastSeason=next;
+  pun=pickPun(next,today);
   if(first&&preview&&preview!=='original')apply(next,true);
   else label();
  }
  invite.onclick=()=>{
   clearTimeout(noteTimer);
   note.hidden=true;
-  apply(root.dataset.season?null:offered,!!preview&&preview!=='original');
+  refresh();
+  apply(root.dataset.season?null:lastSeason,!!preview&&preview!=='original');
  };
  refresh();
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();schedulePun()});
- for(const page of [$('authorPage'),$('cheesePage')]){
-  page.addEventListener('close',schedulePun);
- }
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
  setInterval(refresh,60000);
  window.addEventListener('pageshow',refresh);
 
