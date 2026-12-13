@@ -478,6 +478,15 @@ h2{letter-spacing:-.022em}
 }
 @media print,(prefers-reduced-motion:reduce){#parmSnow{display:none}}
 .punOpen #parmSnow{display:none}
+@media screen{
+ body>header{position:relative}
+ #seasonInvite{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;padding:0 8px;font:italic 500 1.14rem/1.25 var(--serif);color:var(--accent)}
+ #seasonInvite:hover,#seasonInvite:focus-visible{text-decoration:underline;text-underline-offset:4px}
+ @media(max-width:599px){
+  body>header:has(#seasonInvite:not([hidden])){height:98px;padding-bottom:38px}
+  #seasonInvite{bottom:0;font-size:1.05rem}
+ }
+}
 </style>
 <style id="starterStyles">
 #advanced #feedBox{grid-column:1/-1}
@@ -511,7 +520,7 @@ h2{letter-spacing:-.022em}
 @media(max-width:370px){#ingredients .starterName{font-size:1rem}}
 @media print{.starterWord select{display:none}}
 </style></head><body>
-<header><a class="brand" href="#" aria-label="Doughgesh home">dough<span class="gesh">gesh</span><i>.</i></a><div class="stylePicker"><select id="preset" aria-label="Dough style">
+<header><a class="brand" href="#" aria-label="Doughgesh home">dough<span class="gesh">gesh</span><i>.</i></a><button type="button" id="seasonInvite" hidden></button><div class="stylePicker"><select id="preset" aria-label="Dough style">
 <option value="artisan">Artisan</option><option value="basic">Basic</option><option value="tavern">Tavern</option><option value="detroit">Detroit</option><option value="grandma">Grandma</option>
 </select><span id="styleLabel" aria-hidden="true">Artisan</span></div><div id="shareBox"><button class="action" id="share" aria-expanded="false" aria-controls="shareOptions" aria-label="Share recipe"><svg width="19" height="22" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 15V2m-5 5 5-5 5 5M5 10H2v12h16V10h-3"/></svg></button>
 <div id="shareOptions" role="group" aria-label="Recipe actions" hidden>
@@ -1453,7 +1462,19 @@ function setupSeasons(){
   winter:['#f2faff','#adddff'],spring:['#ffaac6','#fff0e4','#ffcddc'],
   summer:['#83cd61','#a5df77','#57b773'],fall:['#ce5633','#efa744','#ff8150']
  };
- let fadeTimer,noteTimer,manual=false,lastSeason;
+ const invite=$('seasonInvite');
+ const messages={
+  winter:'Let it snow.',spring:'Let it bloom.',birthday:'Cue the birthday confetti.',
+  summer:'Sprinkle some basil.',fall:'Let the leaves fall.',
+  christmas:'Make it snow Parmesan.',newyear:'Ring in the new year.'
+ };
+ let fadeTimer,noteTimer,lastSeason;
+ function label(){
+  const active=root.dataset.season;
+  invite.textContent=active?'Back to classic.':messages[lastSeason];
+  invite.setAttribute('aria-label',invite.textContent+(active?' Restore the original theme':' Turn on the '+lastSeason+' theme'));
+  invite.hidden=false;
+ }
  function apply(kind,continuous=false){
   clearTimeout(fadeTimer);
   $('parmSnow')?.remove();
@@ -1461,6 +1482,7 @@ function setupSeasons(){
   else delete root.dataset.season;
   theme.content=kind?getComputedStyle(root).getPropertyValue('--sky').trim()||original:original;
   button.setAttribute('aria-pressed',String(kind==='christmas'));
+  label();
   if(!kind||motion.matches)return;
   const snow=document.createElement('div');
   snow.id='parmSnow';
@@ -1489,7 +1511,6 @@ function setupSeasons(){
   if(!continuous)fadeTimer=setTimeout(()=>snow.remove(),16500);
  }
  function toggle(){
-  manual=true;
   const on=root.dataset.season!=='christmas';
   apply(on?'christmas':null,on);
   clearTimeout(noteTimer);
@@ -1500,9 +1521,18 @@ function setupSeasons(){
  const requested=query.get('theme');
  const preview=['winter','spring','birthday','summer','fall','christmas','newyear','original'].includes(requested)?requested:null;
  function refresh(){
-  const next=preview || seasonFor(new Date());
-  if(!manual&&lastSeason!==next){lastSeason=next;apply(next==='original'?null:next,!!preview)}
+  const next=preview&&preview!=='original'?preview:seasonFor(new Date());
+  if(next===lastSeason)return;
+  const first=!lastSeason;
+  lastSeason=next;
+  if(first&&preview&&preview!=='original')apply(next,true);
+  else label();
  }
+ invite.onclick=()=>{
+  clearTimeout(noteTimer);
+  note.hidden=true;
+  apply(root.dataset.season?null:lastSeason,!!preview&&preview!=='original');
+ };
  refresh();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
  setInterval(refresh,60000);
