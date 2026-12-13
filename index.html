@@ -33,7 +33,7 @@
  --serif:Newsreader,Georgia,"Times New Roman",serif;
  --display:2rem;
  color-scheme:dark;--accent:#ffb475;--card:#202020;--muted:#b8b5af;--line:#373737;--bottom:calc(0px + env(safe-area-inset-bottom));background:#0b0b0b;color:var(--flour);font:450 100%/1.5 var(--sans);font-variant-numeric:tabular-nums}
-body,.authorWrap{margin:auto;max-width:920px;padding:env(safe-area-inset-top) max(18px,env(safe-area-inset-right)) calc(var(--bottom) + 16px) max(18px,env(safe-area-inset-left))}
+body,.extraWrap{margin:auto;max-width:920px;padding:env(safe-area-inset-top) max(18px,env(safe-area-inset-right)) calc(var(--bottom) + 16px) max(18px,env(safe-area-inset-left))}
 [hidden]{display:none!important}
 input,button{font:inherit;color:inherit;min-width:0;padding:0;background:none;border:none;touch-action:manipulation}
 button,summary{cursor:pointer;font-weight:600;min-height:44px}
@@ -130,8 +130,8 @@ input[type=checkbox]{width:21px;height:21px;accent-color:var(--accent);flex:none
 
 footer{margin-top:14px}
 #toast{position:fixed;bottom:calc(var(--bottom) + 10px);background:white;color:black;border-radius:14px;padding:10px 18px;left:50%;transform:translateX(-50%)}
-@media(max-width:759px){body,.authorWrap{max-width:590px}header{height:68px;border-bottom:1px solid #292929}.metrics{margin-top:12px}}
-@media(max-width:370px){body,.authorWrap{padding-inline:12px}article{padding:12px}.controls{gap:10px}}
+@media(max-width:759px){body,.extraWrap{max-width:590px}header{height:68px;border-bottom:1px solid #292929}.metrics{margin-top:12px}}
+@media(max-width:370px){body,.extraWrap{padding-inline:12px}article{padding:12px}.controls{gap:10px}}
 @media(min-width:760px){header{height:84px;margin-bottom:16px;border-bottom:1px solid #292929}.brand{font-size:2.25rem}#calc,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:24px;margin-top:0}article{padding:24px}}
 @media print{*{background:white!important;color:black!important;filter:none!important}header button,nav,.action,.track,.hero img,footer,.step button{display:none!important}body{padding:0}section[hidden],.grid,#calc,#list,#method{display:block!important;margin:0}article{padding:4px}.item{min-height:30px}.item,.event{break-inside:avoid}#plan{break-before:page}.readout{font-size:20px}.size label{font-size:var(--body)}}
 main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;min-width:0}
@@ -222,10 +222,10 @@ html{scroll-padding-top:calc(100px + env(safe-area-inset-top))}
 html.punOpen{overflow:hidden}
 :is(#cheesePage,#authorPage){margin:0;border:none;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:#0b0b0b;color:var(--flour);overscroll-behavior:contain}
 :is(#cheesePage,#authorPage)::backdrop{background:#0b0b0b}
-.punWrap{max-width:590px;margin:auto;padding:env(safe-area-inset-top) 22px calc(30px + env(safe-area-inset-bottom))}
-.punBar{position:sticky;top:0;background:#0b0b0b;display:flex;align-items:center;justify-content:space-between;height:65px;border-bottom:1px solid #35322e}
-.punBar .brand{font-size:1.55rem}
 :is(#cheesePage,#authorPage) a:not(.brand){display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--accent);font:600 .94rem var(--sans)}
+@media(min-width:760px){
+ .punWrap ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:26px}
+}
 .punIntro{text-align:center;padding:32px 0 22px}
 .punIntro svg{color:var(--accent);transform:rotate(12deg)}
 :is(#cheesePage,#authorPage) h2{margin:10px 0 2px;font:700 clamp(2rem,9vw,3rem)/1.1 var(--serif);letter-spacing:-.03em}
@@ -410,10 +410,10 @@ h2{letter-spacing:-.022em}
 #authorLink{position:relative;color:inherit;font:inherit;text-decoration:none;white-space:nowrap}
 #authorLink:after{content:"";position:absolute;inset:-6px -2px}
 #authorLink:focus-visible,#portrait:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
-.authorWrap header{position:sticky;top:0;z-index:2;background:#0b0b0b}
+.extraWrap header{position:sticky;top:0;z-index:2;background:#0b0b0b}
 .authorCopy{display:grid;justify-items:center}
 @media(min-width:760px){
- .authorWrap .bio{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:26px;padding:clamp(48px,10svh,104px) 16px;text-align:left}
+ .extraWrap .bio{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:26px;padding:clamp(48px,10svh,104px) 16px;text-align:left}
  .authorCopy{justify-items:start}
  #authorPage .authorCopy h2{margin:0 0 16px}
  .authorCopy p{font-size:1.18rem;text-wrap:pretty}
@@ -537,8 +537,8 @@ h2{letter-spacing:-.022em}
 </footer><div id="toast" role="status" hidden></div>
 
 <dialog id="cheesePage" aria-labelledby="punTitle">
-<div class="punWrap">
-<div class="punBar"><a class="brand" href="#" aria-label="Doughgesh home">dough<span class="gesh">gesh</span><i>.</i></a><a href="#" autofocus>← Back to recipe</a></div>
+<div class="extraWrap punWrap">
+<header><a class="brand" href="#" aria-label="Doughgesh home">dough<span class="gesh">gesh</span><i>.</i></a><a href="#" autofocus>← Back to recipe</a></header>
 <div class="punIntro">
 <svg width="56" height="56" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 14Q30 -1 52 14Q56 20 49 21Q30 9 11 21Q4 20 8 14ZM11 21L30 55L49 21M23 43V51M39 39v7"/><circle cx="24" cy="25" r="3"/><circle cx="33" cy="35" r="3"/><path d="M34 24q3-5 6-1q-2 4-6 1Z"/></svg>
 <h2 id="punTitle">extra cheese<b>.</b></h2>
@@ -555,7 +555,7 @@ h2{letter-spacing:-.022em}
 </ol><a href="#">← Back to recipe</a>
 </div></dialog>
 <dialog id="authorPage" aria-labelledby="authorTitle">
-<div class="authorWrap">
+<div class="extraWrap">
 <header><a class="brand" href="#" aria-label="Doughgesh home">dough<span class="gesh">gesh</span><i>.</i></a><a href="#" autofocus>← Back to recipe</a></header>
 <div class="bio">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
