@@ -619,8 +619,9 @@ $('bake').value=(shared?query.get('bake'):saved.bake)||defaultDate();
 $('percent').checked=!!saved.percent;
 $('shareTime').checked=query.has('bake');
 const starterNames={new:'New',dry:'Dried',wet:'Refrigerated',active:'Active'};
-let starterMode=shared?query.get('starter'):saved.starterMode||(saved.scratchStarter?'new':'wet');
-if(!['new','dry','wet','active'].includes(starterMode))starterMode='wet';
+const defaultStarter='dry';
+let starterMode=shared?query.get('starter'):saved.starterMode||(saved.scratchStarter?'new':defaultStarter);
+if(!['new','dry','wet','active'].includes(starterMode))starterMode=defaultStarter;
 let checks=new Set(shared?[]:saved.checks||[]),valid=false;
 for(const k of flours){
  $('use'+k).checked=$(k).valueAsNumber>0;
@@ -970,7 +971,7 @@ function loadRecipe(name,resetRecipe=false){
   delete previousShare[k];
  }
  if(resetRecipe){
-  starterMode='wet';
+  starterMode=defaultStarter;
   mixerMode=false;
   if(!$('bake').value)$('bake').value=defaultDate();
  }
