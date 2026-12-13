@@ -218,24 +218,24 @@ html{scroll-padding-top:calc(100px + env(safe-area-inset-top))}
 .signoff::before,.signoff::after{content:"";height:1px;flex:1;background:var(--line)}
 .signoff a{padding-top:.12em;color:inherit;text-decoration:none;position:relative}
 .signoff a::after{content:"";position:absolute;inset:-9px}
-.signoff a:focus-visible,#cheesePage a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.signoff a:focus-visible,:is(#cheesePage,#authorPage) a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 html.punOpen{overflow:hidden}
-#cheesePage{margin:0;border:none;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:#0b0b0b;color:var(--flour);overscroll-behavior:contain}
-#cheesePage::backdrop{background:#0b0b0b}
+:is(#cheesePage,#authorPage){margin:0;border:none;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:#0b0b0b;color:var(--flour);overscroll-behavior:contain}
+:is(#cheesePage,#authorPage)::backdrop{background:#0b0b0b}
 .punWrap{max-width:590px;margin:auto;padding:env(safe-area-inset-top) 22px calc(30px + env(safe-area-inset-bottom))}
 .punBar{position:sticky;top:0;background:#0b0b0b;display:flex;align-items:center;justify-content:space-between;height:65px;border-bottom:1px solid #35322e}
 .punBar .brand{font-size:1.55rem}
-#cheesePage a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--accent);font:600 .94rem var(--sans)}
+:is(#cheesePage,#authorPage) a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--accent);font:600 .94rem var(--sans)}
 .punIntro{text-align:center;padding:32px 0 22px}
 .punIntro svg{color:var(--accent);transform:rotate(12deg)}
-#cheesePage h2{margin:10px 0 2px;font:700 clamp(2rem,9vw,3rem)/1.1 var(--serif);letter-spacing:-.03em}
+:is(#cheesePage,#authorPage) h2{margin:10px 0 2px;font:700 clamp(2rem,9vw,3rem)/1.1 var(--serif);letter-spacing:-.03em}
 .punIntro b{color:#ff873c}
 .punIntro p{margin:0;color:#c9b69d}
 .punWrap ol{padding:0;list-style:none;counter-reset:slice;margin:0 0 12px}
 .punWrap li{counter-increment:slice;padding:20px 0 20px 36px;border-top:1px solid var(--line);font:450 1rem/1.45 var(--sans);color:#d7cfc3;text-wrap:pretty}
 .punWrap li::before{content:counter(slice,decimal-leading-zero);float:left;margin-left:-36px;font:650 .81rem/1.8 var(--sans);letter-spacing:.06em;color:var(--accent)}
 .punWrap strong{display:block;margin-top:6px;font:700 1.35rem/1.2 var(--serif);color:var(--flour)}
-@media print{#cheesePage{display:none}}
+@media print{:is(#cheesePage,#authorPage){display:none}}
 .signoff em{font-style:normal;color:var(--accent)}
 .signoff b{color:#ff873c}
 .credit small{display:block;font:italic 300 .8125rem/1.32 var(--serif);letter-spacing:.006em;color:#bbb2a7}
@@ -407,6 +407,24 @@ h2{letter-spacing:-.022em}
 
 
 .methodLink>small{display:block;color:var(--muted);margin-top:6px}
+#authorLink{position:relative;color:inherit;font:inherit;text-decoration:none;white-space:nowrap}
+#authorLink:after{content:"";position:absolute;inset:-6px -2px}
+#authorLink:focus-visible,#portrait:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+#authorPage .punBar{z-index:2}
+.bio{display:grid;justify-items:center;text-align:center;padding:clamp(28px,6svh,68px) 0 12px}
+#portrait{display:block;position:relative;width:min(78%,36svh,300px);padding:0;border:0;background:none;cursor:pointer;transform:rotate(-3deg);transition:transform .28s ease}
+#portrait[aria-pressed=true]{transform:rotate(3deg)}
+#portrait img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:center 29%;filter:url(#emberInk)}
+#portrait img[hidden]{display:none}
+#portrait img+img{object-position:center 54%}
+#portrait .print{display:block;border:7px solid var(--flour);background:var(--flour);box-shadow:0 10px 28px #0008}
+#portrait .caption{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:10px 4px 3px;color:#29170f;font:italic 550 clamp(.94rem,4.2vw,1.1rem)/1.15 var(--serif)}
+#portrait .caption svg{color:#ae4716;flex:none}
+#authorPage h2{margin:clamp(34px,5svh,50px) 0 12px}
+#authorPage h2 b{color:var(--ember)}
+.bio p{max-width:33ch;margin:0;color:#d7cfc3;text-wrap:balance;font:450 1.06rem/1.45 var(--sans)}
+.bio em{font:italic 450 1.16rem/1.3 var(--serif);color:var(--accent);margin-top:20px}
+@media(prefers-reduced-motion:reduce){#portrait{transform:none!important;transition:none}}
 </style>
 <style id="starterStyles">
 #advanced #feedBox{grid-column:1/-1}
@@ -503,7 +521,7 @@ h2{letter-spacing:-.022em}
 </section></main>
 <footer class="credit">
 <div class="signoff"><a id="secretLink" href="#extra-cheese">in <em>crust</em> we trust<b>.</b></a></div>
-<small>Recipes developed by Yogesh Patel for home use. <span>Results may vary.</span></small>
+<small>Recipes developed by <a id="authorLink" href="#yogesh" aria-label="About Yogesh Patel">Yogesh Patel</a> for home use. <span>Results may vary.</span></small>
 </footer><div id="toast" role="status" hidden></div>
 
 <dialog id="cheesePage" aria-labelledby="punTitle">
@@ -524,6 +542,29 @@ h2{letter-spacing:-.022em}
 <li>I had one more pizza joke.<strong>But I don’t think I can top that.</strong></li>
 </ol><a href="#">← Back to recipe</a>
 </div></dialog>
+<dialog id="authorPage" aria-labelledby="authorTitle">
+<div class="punWrap">
+<div class="punBar"><div class="brand">dough<span class="gesh">gesh</span><i>.</i></div><a href="#" autofocus>← Back to recipe</a></div>
+<div class="bio">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="emberInk" color-interpolation-filters="sRGB">
+<feColorMatrix type="saturate" values="0"/>
+<feComponentTransfer>
+<feFuncR type="table" tableValues=".04 .22 .75 1 1"/>
+<feFuncG type="table" tableValues=".04 .105 .30 .655 .953"/>
+<feFuncB type="table" tableValues=".04 .055 .08 .36 .875"/>
+</feComponentTransfer></filter></defs></svg>
+<button id="portrait" aria-label="Flip photo" aria-pressed="false" aria-describedby="photoCaption">
+<span class="print">
+<img loading="lazy" src="yogesh-baking.webp" alt="Yogesh holding a pizza on a peel in his kitchen">
+<img loading="lazy" src="yogesh-tasting.webp" alt="Yogesh at a picnic table with three pizzas" hidden>
+<span class="caption"><span id="photoCaption" aria-live="polite">recipe development.</span>
+<svg width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 0 1 15-6l3 3m0-5v5h-5M21 13a9 9 0 0 1-15 6l-3-3m0 5v-5h5"/></svg></span>
+</span></button>
+<h2 id="authorTitle">hi, i’m yogesh<b>.</b></h2>
+<p>I like making pizza at home. Somewhere between two 14″ pies and one very detailed spreadsheet, I made this site.</p>
+<em>Yes, I weigh the water.</em>
+</div></div></dialog>
 <script>
 const $=id=>document.getElementById(id);
 // Values taken from the five source tabs. Pan depth identifies the pan, not the dough multiplier.
@@ -1226,31 +1267,43 @@ $('backToBatch').onclick=()=>{
 updateHero();
 
 // Keep the recipe mounted so the batch, tab and scroll position survive the detour.
-const cheese=$('cheesePage');
-function syncCheese(){
- const open=location.hash==='#extra-cheese';
- if(open===cheese.open)return;
- document.documentElement.classList.toggle('punOpen',open);
- if(open){cheese.showModal();cheese.scrollTop=0}
- else{cheese.close();$('secretLink').focus({preventScroll:true})}
+const portrait=$('portrait');
+portrait.onclick=()=>{
+ const tasting=portrait.getAttribute('aria-pressed')!=='true';
+ portrait.setAttribute('aria-pressed',String(tasting));
+ portrait.querySelectorAll('img').forEach((img,i)=>img.hidden=i!==Number(tasting));
+ $('photoCaption').textContent=tasting?'quality control.':'recipe development.';
+};
+const extras=[
+ {link:$('secretLink'),page:$('cheesePage')},
+ {link:$('authorLink'),page:$('authorPage')}
+];
+function syncExtra(){
+ const current=extras.find(item=>item.link.hash===location.hash);
+ document.documentElement.classList.toggle('punOpen',!!current);
+ for(const item of extras){
+  if(item.page.open&&item!==current){
+   item.page.close();
+   if(!current)item.link.focus({preventScroll:true});
+  }
+ }
+ if(current&&!current.page.open){current.page.showModal();current.page.scrollTop=0}
 }
-function leaveCheese(e){
+function leaveExtra(e){
  e.preventDefault();
  if(history.state?.fromRecipe)history.back();
- else{history.replaceState(null,'',location.pathname+location.search);syncCheese()}
+ else{history.replaceState(null,'',location.pathname+location.search);syncExtra()}
 }
-$('secretLink').onclick=e=>{
- if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
- e.preventDefault();
- history.pushState({fromRecipe:true},'','#extra-cheese');syncCheese()
-};
-cheese.querySelectorAll('a').forEach(a=>a.onclick=leaveCheese);
-cheese.oncancel=leaveCheese;
-window.addEventListener('popstate',syncCheese);
-window.addEventListener('hashchange',syncCheese);
-syncCheese();
+for(const {link,page} of extras){
+ link.onclick=e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();
+  history.pushState({fromRecipe:true},'',link.hash);syncExtra()
+ };
+ page.querySelectorAll('a').forEach(a=>a.onclick=leaveExtra);
+ page.oncancel=leaveExtra;
+}
+window.addEventListener('popstate',syncExtra);
+window.addEventListener('hashchange',syncExtra);
+syncExtra();
 </script></body></html>
-
-
-
-
