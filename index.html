@@ -297,7 +297,7 @@ nav{padding:2px;border-radius:13px}
 .mixGroup+.mixGroup+.topGroup{grid-column:1;grid-row:2}
 #ingredients:has(.mixGroup+.mixGroup){grid-template-rows:auto 1fr}
 #plan{gap:16px}
-#method article{padding:18px 22px}
+#method article,#plan article{padding:18px 22px}
 }
 @media(max-width:759px){
 header{height:60px;margin:0}
@@ -328,12 +328,12 @@ article{padding:12px}
 #mixPicker button:hover{color:var(--flour)}
 #mixPicker button[aria-pressed=true]{color:var(--accent);background:#37281f;box-shadow:inset 0 0 0 1px #785235}
 @media print{#mixPicker button[aria-pressed=false],#mixPicker svg{display:none}#mixPicker button[aria-pressed=true]{width:auto;box-shadow:none}#mixPicker button:after{content:attr(aria-label)}}
-#method .methodPart{padding:17px 0;break-inside:avoid}
+#method .methodPart,.event{padding:17px 0;break-inside:avoid}
 #method .methodPart+.methodPart{border-top:1px solid var(--line)}
 #method .methodPart h3{margin:0}
 #method .methodPart:last-child{padding-bottom:0}
 #method .stepAmounts{padding-left:1.25em;list-style:disc;font-size:var(--caption);color:var(--muted);font-weight:400;line-height:1.55;margin:4px 0 6px;font-variant-numeric:tabular-nums}
-#method .methodPart p{max-width:64ch}
+#method .methodPart p,.event p{max-width:64ch}
 
 body{font-kerning:normal;font-optical-sizing:auto}
 h2,h3,h4,.event strong,#mini .recipeName,.hero .arcTitle{font-family:var(--serif);font-weight:700;letter-spacing:-.012em;font-variant-numeric:proportional-nums}
@@ -346,10 +346,10 @@ h3,h4,.event strong{font-size:1.25rem;line-height:1.28;letter-spacing:-.006em;te
 #method .stepAmounts li::marker{font-size:.78em;color:#cb9265}
 #method .methodPart h3{display:flex;align-items:baseline;gap:.55em;color:var(--flour)}
 .stepIndex{font:650 .8125rem/1.3 var(--sans);color:var(--accent);letter-spacing:.075em;font-variant-numeric:tabular-nums}
-.event{padding:14px 0}
+.event strong{color:var(--flour)}
 .event strong{margin-top:4px}
 .event p,#method article p:not(.note){margin-top:6px}
-#method article p:not(.note){line-height:1.45}
+#method article p:not(.note),.event p{line-height:1.45}
 .event time small,nav button,.switch,#batchReset{letter-spacing:.018em}
 h2{letter-spacing:-.022em}
 .item b{letter-spacing:-.008em}
@@ -649,7 +649,7 @@ function render(){
  $('ratioNote').textContent=!ready?'The recipe updates at 100%.':r?'Estimated blend protein is '+r.protein.toFixed(2)+'%.'+(recipe.starter?' Use '+flourNames[r.starter].toLowerCase()+' in the starter.':''):'Select at least one flour with a positive amount.';
  $('ingredients').innerHTML=$('events').innerHTML=$('summary').textContent=$('warning').textContent='';
  $('share').disabled=$('copy').disabled=!valid;
- $('mixSection').hidden=!valid||style==='grandma';
+ $('mixSection').hidden=!valid;
  if(!valid){
  $('otherMethod').textContent='Check your batch settings.';
  const error=bad?fields[bad][0]+' must be '+(['n','mix'].includes(bad)?'a whole number ':'')+'between '+fields[bad][2]+' and '+fields[bad][3]+'.':'Bring the flour blend to 100% in Dough settings.';
@@ -712,7 +712,7 @@ function method(x,r,weights){
  }
  const amounts=(...ids)=>ids.map(id=>weights[id]).filter(Boolean);
  const flour=amounts(6,7,8,9,10);
- const grandma=style==='grandma',machine=mixerMode&&!grandma;
+ const grandma=style==='grandma',machine=mixerMode;
  const starter=recipe.starter;
  if(starter){
   step('Make the poolish',amounts('pool0','pool1','pool2','pool3',1,2),
@@ -723,23 +723,19 @@ function method(x,r,weights){
  'Dissolve the ripe sourdough starter (100% hydration) in cold water, then stir in all the poolish.'):
  (grandma?'Chill the water to about <b>60°F</b>. ':'')+(machine?'Use the dough hook on low to combine the cold water and instant dry yeast.':'Stir the instant dry yeast into the cold water.');
  step(starter?'Combine the poolish and starter':'Mix the water and yeast',liquids,wet);
- if(grandma){
-  step('Mix and rest',flour,'Stir in the dry ingredients listed above until the dough looks shaggy. Cover and rest for <b>20 minutes</b>.');
-  step('Knead in the oil',amounts(11),'Add the oil and knead for <b>2–3 minutes</b>.');
-  step('Add salt and sugar',amounts(12,13),'Knead for another <b>2–3 minutes</b>.');
-  step('Fold and rest','','Do 4–5 sets of stretch and folds over <b>30 minutes</b>, then rest for <b>45 minutes</b>.');
- }else if(machine){
-  step('Mix and rest',flour,'Slowly add the dry ingredients listed above. Rest for <b>20 minutes</b>. Mix on low for <b>3–5 minutes</b>, then rest for <b>15 minutes</b>.');
-  step('Add salt and sugar',amounts(12,13),'Mix on low-medium for <b>3–5 minutes</b>. Rest for <b>15 minutes</b>.');
-  step('Add the oil',amounts(11),'Mix on medium for <b>3–5 minutes</b>, then rest for <b>15 minutes</b>. Keep the dough at or below <b>75°F</b> throughout mixing.');
+ if(machine){
+  step('Mix and rest',flour,'With the dough hook on low, gradually add the flour mixture. Mix until shaggy. Cover and rest for <b>20 minutes</b>.'+(grandma?'':' Mix on low for <b>3–5 minutes</b>, then rest for <b>15 minutes</b>.'));
+  step('Add salt and sugar',amounts(12,13),grandma?'Mix on low for <b>2–3 minutes</b> until evenly combined.':'Mix on medium-low for <b>3–5 minutes</b>. Rest for <b>15 minutes</b>.');
+  step('Add the oil',amounts(11),(grandma?'Drizzle in the oil on low. Mix for <b>2–3 minutes</b> until absorbed.':'Mix on medium for <b>3–5 minutes</b>, then rest for <b>15 minutes</b>.')+' Keep the dough at or below <b>75°F</b> throughout mixing.');
  }else{
-  step('Weigh the flour',flour,'Measure the dry ingredients listed above into a separate bowl.'); 
-  step('Mix by hand',amounts(12,13,11),'Add the flour mixture, salt, sugar and oil to the wet mixture. Mix until shaggy and rest for <b>20 minutes</b>.');
-  step('Develop the dough','','Mix for <b>3–5 minutes</b>, then rest for <b>15–20 minutes</b>. Repeat until smooth and stretchy.');
+  step('Weigh the flour',flour,'Measure the dry ingredients listed above into a separate bowl.');
+  step('Mix by hand',amounts(12,13,11),'Add the flour mixture, salt, sugar and oil to the wet mixture. Mix until shaggy. Cover and rest for <b>20 minutes</b>.');
+  step('Develop the dough','',grandma?'Knead for <b>2–3 minutes</b> until the dough holds together.':'Mix for <b>3–5 minutes</b>, then rest for <b>15–20 minutes</b>. Repeat until smooth and stretchy.');
  }
+ if(grandma)step('Fold and rest','','By hand, do 4–5 sets of stretch and folds over <b>30 minutes</b>. Cover and rest for <b>45 minutes</b>.');
  const portions=[x.n+' × '+Math.round(r.ball)+' g',Math.round(r.total).toLocaleString('en-US')+' g total'];
- step('Divide and proof',portions,(x.n===1?'Shape the dough into a ball.':'Divide the dough into '+x.n+' equal portions and shape each into a ball.')+(grandma?' Cover in lightly oiled containers.':'')+' Refrigerate for <b>'+x.cold+' hours</b>.'+(grandma?'':' The usual range is 42–48 hours.'));
- step('Bring the dough out','', 'Take the dough out of the refrigerator <b>'+x.warm+' hour'+(x.warm===1?'':'s')+'</b> before baking.');
+ step('Divide and proof',portions,(x.n===1?'Shape the dough into a ball.':'Divide the dough into '+x.n+' equal portions and shape each into a ball.')+(grandma?' Place in lightly oiled containers.':'')+' Cover and refrigerate for <b>'+x.cold+' hours</b>. The usual range is 42–48 hours.');
+ step('Take the dough out','', 'Take the dough out of the refrigerator <b>'+x.warm+' hour'+(x.warm===1?'':'s')+'</b> before baking.');
  step(recipe.depth?'Preheat the oven':'Preheat the steel','',preheat());
  step('Shape and top',[r.sauce+' g Sauce',r.cheese+' g Cheese'],shaping(x),'Suggested per pizza');
  step('Bake','',baking());
@@ -759,8 +755,8 @@ function schedule(x,r){
   events.push([mix-24*hr,'Make the poolish','Mix '+fl+', '+r.grams[1].toFixed(1)+' g water and '+r.grams[2].toFixed(2)+' g active dry yeast. Cover and refrigerate for 24 hours.'],
    [mix-x.feed*hr,'Prepare the sourdough starter','Feed your starter with equal weights of flour and water to maintain 100% hydration. Let it rise until bubbly and at its peak.']);
  }
- const how=style==='grandma'?'':mixerMode?' with a stand mixer':' by hand';
- events.push([mix,'Mix the dough','Follow the Method steps for mixing'+how+'. Allow '+x.mix+' minutes for mixing, rests and balling.'],
+ const how=mixerMode?' with a stand mixer':' by hand';
+ events.push([mix,'Mix the dough','Mix'+how+' as shown in Method. Allow '+x.mix+' minutes for mixing, '+(style==='grandma'?'folds, ':'')+'rests and balling.'],
  [ball,'Start the cold proof','Refrigerate '+x.n+' × '+Math.round(r.ball)+' g for '+x.cold+' hours.'],
  [bake-x.warm*hr,'Take the dough out','Let the dough relax at room temperature for '+x.warm+' hour'+(x.warm===1?'':'s')+'.'],
  [bake-hr,recipe.depth?'Preheat the oven':'Preheat the steel',preheat()],
@@ -849,7 +845,7 @@ $('printRecipe').onclick=()=>{shareOpen(false);$('share').focus({preventScroll:t
 $('sendRecipe').onclick=async()=>{
  shareOpen(false);$('share').focus({preventScroll:true});
  const url=new URL(location.href);url.search=new URLSearchParams(state());
- if(mixerMode && style!=='grandma')url.searchParams.set('mode','mixer');
+ if(mixerMode)url.searchParams.set('mode','mixer');
  url.hash='';if($('bake').value&&$('shareTime').checked)url.searchParams.set('bake',$('bake').value)
  if(navigator.share)try{await navigator.share({title:'Doughgesh · '+recipe.title,url:url.href});return}catch(e){if(e.name==='AbortError')return}
  copyText(url.href)
