@@ -1849,13 +1849,25 @@ setupSeasons();
    if(art.classList.contains('diagram')){art.classList.remove('diagram');return}
    clearTimeout(restore);
    taps++;
-   if(taps>12){resetPie();return}
+   const grid=style==='detroit'?[2,3]:style==='grandma'?[3,3]:null;
+   const pieces=grid?grid[0]*grid[1]:8,lastTap=pieces+4;
+   if(taps>lastTap){resetPie();return}
    if(taps>=5){
-     const mask='conic-gradient(transparent '+(taps-4)*45+'deg,black 0)';
+     const eaten=taps-4;
+     let mask;
+     if(grid){
+       const [columns,rows]=grid;
+       const cells=Array.from({length:pieces-eaten},(_,i)=>{
+         const cell=eaten+i;
+         return '<rect x="'+(cell%columns)+'" y="'+Math.floor(cell/columns)+'" width="1" height="1" fill="white"/>';
+       }).join('');
+       const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+columns+' '+rows+'" preserveAspectRatio="none">'+cells+'</svg>';
+       mask='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+     }else mask='conic-gradient(transparent '+eaten*45+'deg,black 0)';
      pie.style.webkitMaskImage=mask;pie.style.maskImage=mask;
-     if(taps===12){art.classList.add('crumbs');note('Who ate the last slice?')}
+     if(taps===lastTap){art.classList.add('crumbs');note('Who ate the last slice?')}
    }
-   restore=setTimeout(resetPie,taps===12?3000:taps>=5?8000:1700);
+   restore=setTimeout(resetPie,taps===lastTap?3000:taps>=5?8000:1700);
  };
  $('preset').addEventListener('change',resetPie);
  $('batchReset').addEventListener('click',resetPie);
