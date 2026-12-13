@@ -1411,10 +1411,9 @@ function updateHero(){
  title.style.transform='translate3d('+(tx-200*widthScale)+'px,'+(ty-42*fontScale)+'px,0) scale('+widthScale+','+fontScale+')';
  dot.style.transitionDuration=settle===1&&!reduced?'140ms':'0ms';
  dot.style.opacity=settle===1?'1':'0';
- // Hand off to the actual layout text once docked, avoiding SVG/HTML font metric differences in Safari.
- const handoff=reduced?t:ease(clamp((p-.94)/.06));
- title.style.opacity=1-handoff;
- titleDock.parentElement.style.opacity=handoff;
+ // Keep one rendered title throughout: switching SVG and HTML text changes kerning in WebKit.
+ title.style.opacity=1;
+ titleDock.parentElement.style.opacity=0;
  const batchLine=$('shortBatch'),weightLine=$('shortWeights');
  if(fade>0){
   revealLine(batchLine,reduced?t:clamp((p-.67)/.16));
