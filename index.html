@@ -368,6 +368,19 @@ h2{letter-spacing:-.022em}
 #ratios .step span{font-size:.92rem;color:var(--flour)}
 #ratios .step button:disabled{opacity:.4}
 #ratios .switch{overflow-wrap:anywhere}
+.blendSummary{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:6px;flex-wrap:wrap}
+.blendSummary strong{font-weight:600;font-size:1rem}
+#blendTotal{margin-left:4px;color:var(--accent);font-variant-numeric:tabular-nums}
+#blendTotal[data-ready="true"]{color:var(--flour)}
+#blendHint{display:block;font-size:.8125rem}
+#balance{color:var(--accent);border:1px solid #72503a;background:#31231b;padding:0 12px;border-radius:12px;font-size:.9rem;font-weight:600;min-height:44px}
+#balance:disabled{opacity:.52;cursor:default}
+#balance:active:not(:disabled){background:#4b3324}
+.proteinGuide{width:100%;border-spacing:0;font:450 .9375rem/1.4 var(--sans);color:#c9c4bb;margin:14px 0 0;padding-bottom:14px}
+.proteinGuide caption{text-align:left;color:var(--flour);font:700 1.125rem/1.3 var(--serif);padding:14px 0 5px;border-top:1px solid var(--line)}
+.proteinGuide th{text-align:left;font-weight:inherit}
+.proteinGuide td,.proteinGuide th{padding:3px 0}
+.proteinGuide td{text-align:right;font-variant-numeric:tabular-nums;color:var(--flour)}
 </style></head><body>
 <header><div class="brand">dough<span class="gesh">gesh</span><i>.</i></div><div class="stylePicker"><select id="preset" aria-label="Dough style">
 <option value="artisan">Artisan</option><option value="basic">Basic</option><option value="tavern">Tavern</option><option value="detroit">Detroit</option><option value="grandma">Grandma</option>
@@ -389,10 +402,17 @@ h2{letter-spacing:-.022em}
 <div><div class="batchHeading"><h2 id="batchTitle">your batch<i aria-hidden="true">.</i></h2><button id="batchReset" class="action">Reset</button></div>
 <p id="panInfo" hidden></p><div id="panFields" class="controls" hidden></div><div id="batch"></div><div id="metrics" aria-live="polite"></div>
 <details id="settings"><summary><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 5h4m5 0h11M2 12h11m5 0h4M2 19h5m5 0h10"/><circle cx="8.5" cy="5" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><circle cx="9.5" cy="19" r="2.5"/></svg>Dough settings</summary>
-<div id="advanced" class="controls"></div><div id="blend"><h3>Flour blend</h3><p class="note">Change one percentage and the others adjust to keep the blend at 100%.</p><div id="ratios"></div>
-<label class="switch"><input id="boost" type="checkbox">Add vital wheat gluten to reach target protein</label><p class="note" id="ratioNote"></p><p class="note">Protein assumptions by flour are 12.7% bread, 11.7% all-purpose, 11.5% 00, 12.9% semolina and 75% vital wheat gluten.</p></div>
+<div id="advanced" class="controls"></div><div id="blend"><h3>Flour blend</h3><p class="note">Set each flour yourself, or use Auto-balance to scale the blend to 100%.</p><div id="ratios"></div>
+<div class="blendSummary"><div role="status"><strong>Total <output id="blendTotal"></output></strong><small id="blendHint"></small></div><button type="button" id="balance">Auto-balance</button></div>
+<label class="switch"><input id="boost" type="checkbox">Add vital wheat gluten to reach target protein</label><p class="note" id="ratioNote"></p><table class="proteinGuide"><caption>Protein estimates</caption><tbody>
+<tr><th scope="row">Bread Flour</th><td>12.7%</td></tr>
+<tr><th scope="row">All-Purpose Flour</th><td>11.7%</td></tr>
+<tr><th scope="row">'00' Flour</th><td>11.5%</td></tr>
+<tr><th scope="row">Semolina Flour</th><td>12.9%</td></tr>
+<tr><th scope="row">Vital Wheat Gluten</th><td>75%</td></tr>
+</tbody></table></div>
 
-<button class="action" id="reset">Reset recipe</button></details></div></section>
+</details></div></section>
 <nav role="tablist" aria-label="Recipe details">
 <button type="button" id="listTab" role="tab" aria-controls="list" aria-selected="true">Ingredients</button>
 <button type="button" id="methodTab" role="tab" aria-controls="method" aria-selected="false" tabindex="-1">Method</button>
@@ -564,29 +584,22 @@ for(const k of flours){
 
 }
 $('boost').checked=Number((shared?query.get('boost'):saved.boost)??1)===1;
-// Allocate exactly 1,000 tenths, assigning rounding leftovers by largest remainder.
 const previousShare={};
-function balanceFlours(fixed,base){
+// Distribute rounding remainders in tenths of a percentage point only on request.
+$('balance').onclick=()=>{
  const active=flours.filter(k=>$('use'+k).checked);
- if(!active.length){$('useb').checked=true;active.push('b')}
- const others=active.filter(k=>k!==fixed);
- const units=k=>Math.max(0,Math.min(1000,Math.round(10*($(k).valueAsNumber||0))));
- const assign=(k,u)=>{if($(k).valueAsNumber!==u/10||$(k).value==='')$(k).value=u/10};
- for(const k of flours)if(!active.includes(k))assign(k,0);
- if(active.length===1){assign(active[0],1000);return}
- const reserved=fixed?units(fixed):0;
- if(fixed)assign(fixed,reserved);
- const weights=others.map(k=>base?.[k]??units(k));
+ if(!active.length)return;
+ const weights=active.map(k=>Math.max(0,$(k).valueAsNumber||0));
  let total=weights.reduce((a,b)=>a+b,0);
- if(!total){weights.fill(1);total=others.length}
- const shares=others.map((k,i)=>{
-  const scaled=(1000-reserved)*weights[i];
-  return {k,u:Math.floor(scaled/total),rem:scaled%total}
+ if(!total){weights.fill(1);total=active.length}
+ const shares=active.map((k,i)=>{
+  const value=1000*weights[i]/total;
+  return {k,u:Math.floor(value),rem:value%1}
  }).sort((a,b)=>b.rem-a.rem);
- const extra=1000-reserved-shares.reduce((n,v)=>n+v.u,0);
- shares.forEach(({k,u},i)=>assign(k,u+Number(i<extra)));
-}
-balanceFlours();
+ const extra=1000-shares.reduce((n,v)=>n+v.u,0);
+ shares.forEach(({k,u},i)=>$(k).value=(u+Number(i<extra))/10);
+ change(active[0])
+};
 function state(){
  return {style,...Object.fromEntries(keys.map(k=>[k,flours.includes(k)&&!$('use'+k).checked?0:$(k).valueAsNumber])),boost:Number($('boost').checked)}
 }
@@ -604,12 +617,21 @@ function syncSliders(){
  slider.style.setProperty('--fill',100*(slider.value-slider.min)/(slider.max-slider.min)+'%');
  }
 }
+function weightSummary(ball,total){
+ return '<div class="metrics"><div><span class="big">'+Math.round(ball)+' g</span>'+(recipe.depth?'Per pan':'Per ball')+'</div><div><span class="big">'+Math.round(total).toLocaleString('en-US')+' g</span>Total dough</div></div>'
+}
 function render(){
  syncSliders();
  const x=state(),r=calculate(x);
  $('panInfo').textContent=pan(x);
  const bad=keys.find(k=>!Number.isFinite(x[k])||x[k]<fields[k][2]||x[k]>fields[k][3]||(['n','mix'].includes(k)&&!Number.isInteger(x[k])));
- valid=!bad&&!!r;
+ const totalPct=Number(flours.reduce((n,k)=>n+(x[k]||0),0).toFixed(8));
+ const ready=totalPct===100&&!flours.some(k=>!Number.isFinite(x[k])||x[k]<0||x[k]>100);
+ $('blendTotal').textContent=totalPct+'%';
+ $('blendTotal').setAttribute('data-ready',String(ready));
+ $('blendHint').textContent=ready?'':bad&&flours.includes(bad)?'Enter 0–100%':totalPct===0?'Add flour or split evenly':(totalPct<100?'Add ':'Remove ')+Number(Math.abs(100-totalPct).toFixed(8))+'%';
+ $('balance').disabled=ready||flours.some(k=>x[k]<0||x[k]>100);
+ valid=!bad&&!!r&&ready;
  $('shortBatch').textContent=valid?batch(x):'Check dough settings';
  $('shortWeights').textContent=valid?Math.round(r.ball)+' g each · '+Math.round(r.total).toLocaleString('en-US')+' g total':'Tap to edit';
  $('backToBatch').setAttribute('aria-label',recipe.title+', '+$('shortBatch').textContent+', '+$('shortWeights').textContent+'. Back to top');
@@ -618,26 +640,31 @@ function render(){
    const solo=!off&&flours.every(f=>f===k||!$('use'+f).checked);
    $('use'+k).disabled=solo;
    $(k).disabled=off;
-   $(k).readOnly=solo;
-   for(const btn of document.querySelectorAll('[data-key="'+k+'"]'))btn.disabled=off||solo;
+
+   for(const btn of document.querySelectorAll('[data-key="'+k+'"]'))btn.disabled=off;
 
  }
  $('p').disabled=!x.boost;
  for(const btn of document.querySelectorAll('[data-key="p"]'))btn.disabled=!x.boost;
- $('ratioNote').textContent=r?'Estimated protein '+r.protein.toFixed(2)+'%.'+(recipe.starter?' Use '+flourNames[r.starter].toLowerCase()+' in the starter.':''):'Select at least one flour with a positive amount.';
+ $('ratioNote').textContent=!ready?'The recipe updates at 100%.':r?'Estimated blend protein is '+r.protein.toFixed(2)+'%.'+(recipe.starter?' Use '+flourNames[r.starter].toLowerCase()+' in the starter.':''):'Select at least one flour with a positive amount.';
  $('ingredients').innerHTML=$('events').innerHTML=$('summary').textContent=$('warning').textContent='';
  $('share').disabled=$('copy').disabled=!valid;
  $('mixSection').hidden=!valid||style==='grandma';
  if(!valid){
  $('otherMethod').textContent='Check your batch settings.';
- const error=bad?fields[bad][0]+' must be '+(['n','mix'].includes(bad)?'a whole number ':'')+'between '+fields[bad][2]+' and '+fields[bad][3]+'.':'Select at least one flour with a positive amount.';
- $('ingredients').innerHTML=$('metrics').innerHTML=$('warning').innerHTML='<p class="error">'+error+'</p>';
+ const error=bad?fields[bad][0]+' must be '+(['n','mix'].includes(bad)?'a whole number ':'')+'between '+fields[bad][2]+' and '+fields[bad][3]+'.':'Bring the flour blend to 100% in Dough settings.';
+ $('ingredients').innerHTML=$('warning').innerHTML='<p class="error">'+error+'</p>';
+ if(bad&&!flours.includes(bad))$('metrics').innerHTML=$('warning').innerHTML;
+ else {
+  const weight=recipe.factor*(recipe.w?x.length*x.width:x.d*x.d);
+  $('metrics').innerHTML=weightSummary(weight,weight*x.n);
+ }
  if(!bad||keys.slice(2,8).includes(bad))$('settings').open=true;
 
  return
  }
  const {ball,total,grams:g,ratios,sauce,cheese}=r;
- $('metrics').innerHTML='<div class="metrics"><div><span class="big">'+Math.round(ball)+' g</span>'+(recipe.depth?'Per pan':'Per ball')+'</div><div><span class="big">'+Math.round(total).toLocaleString('en-US')+' g</span>Total dough</div></div>'+(x.boost&&r.protein>x.p+.05?'<small>Blend already exceeds target at '+r.protein.toFixed(2)+'% protein.</small>':'');
+ $('metrics').innerHTML=weightSummary(ball,total)+(x.boost&&r.protein>x.p+.05?'<small>Blend already exceeds target at '+r.protein.toFixed(2)+'% protein.</small>':'');
  const names=['Bread Flour','Water','Active Dry Yeast','Active Sourdough Starter','Cold Water','Active Dry Yeast','Bread Flour','All-Purpose Flour',"'00' Flour",'Semolina Flour' ,'Vital Wheat Gluten','Oil','Salt','Sugar'];
  if(!recipe.pool){names[4]='Cold Water';names[5]='Instant Dry Yeast'}
  const pct=$('percent').checked;
@@ -760,7 +787,7 @@ document.addEventListener('click',e=>{
  const {key:k,delta}=e.target.dataset;
  if(!k)return;
  const [,v,min,max,step]=fields[k];
- $(k).value=Number(Math.max(min,Math.min(max,(Number.isFinite($(k).valueAsNumber)?$(k).valueAsNumber:v)+step*delta)).toFixed(3));if(flours.includes(k))balanceFlours(k);change(k)
+ $(k).value=Number(Math.max(min,Math.min(max,(Number.isFinite($(k).valueAsNumber)?$(k).valueAsNumber:v)+step*delta)).toFixed(3));change(k)
 });
 document.addEventListener('input',e=>{
  const el=e.target,i=el.dataset.check;
@@ -768,30 +795,16 @@ document.addEventListener('input',e=>{
    const k=el.dataset.flour;
    if(el.checked)$(k).value=previousShare[k]||fields[k][1];
    else previousShare[k]=$(k).valueAsNumber;
-   balanceFlours(el.checked?k:null);
+   if(!el.checked)$(k).value=0;
    change(k);return
  }
  if(el.dataset.slider){const k=el.dataset.slider;$(k).value=el.value;change(k);return}
  if(i!=null){if(el.checked)checks.add(i);else checks.delete(i);save();return}
- if(flours.includes(el.id)){
-  if(!Number.isFinite(el.valueAsNumber)||el.value==='')return;
-  balanceFlours(el.id,editing?.key===el.id?editing.base:null)
- }
  if(el.tagName==='INPUT')change(el.id)
-});
-let editing=null;
-document.addEventListener('focusin',e=>{
- const key=e.target.id;
- if(flours.includes(key))editing={key,base:Object.fromEntries(flours.map(k=>[k,Math.round($(k).valueAsNumber*10)]))};
 });
 document.addEventListener('focusout',e=>{
  const k=e.target.id;
- if(!flours.includes(k))return;
- if(!Number.isFinite($(k).valueAsNumber)||$(k).value===''){
-  $(k).value=editing?.base[k]/10||0;
-  balanceFlours(k,editing?.base);change(k);
- }
- editing=null;
+ if(flours.includes(k)&&!Number.isFinite($(k).valueAsNumber)){$(k).value=0;change(k)}
 });
 function loadRecipe(name,resetRecipe=false){
  const defaults=configure(name);
@@ -811,7 +824,7 @@ function loadRecipe(name,resetRecipe=false){
  checks.clear();render()
 }
 $('preset').onchange=()=>loadRecipe($('preset').value);
-$('batchReset').onclick=$('reset').onclick=()=>loadRecipe(style,true);
+$('batchReset').onclick=()=>loadRecipe(style,true);
 $('clear').onclick=()=>{checks.clear();render()};
 
 async function copyText(t){
