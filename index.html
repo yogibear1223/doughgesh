@@ -599,9 +599,14 @@ function configure(name){
  $('methodDuration').textContent=methodDuration();
  return {d:recipe.w?14:recipe.d,length:recipe.w?recipe.d:8,width:recipe.w||10,n:recipe.n,h:recipe.h,p:13,b:recipe.pool?83:100,a:recipe.pool?3:0,z:recipe.pool?9:0,s:recipe.pool?5:0}
 }
-function defaultDate(){
- const date=new Date();date.setDate(date.getDate()+4);date.setHours(18,0,0,0);
+function localInput(date){
  return new Date(+date-date.getTimezoneOffset()*60000).toISOString().slice(0,16)
+}
+function earliestDinner(readyAt){
+ const date=new Date(readyAt);
+ date.setHours(18,0,0,0);
+ if(+date<readyAt)date.setDate(date.getDate()+1);
+ return date
 }
 let saved={};try{saved=JSON.parse(localStorage.getItem('doughgesh')||'{}')}catch{}
 const query=new URLSearchParams(location.search), shared=query.has('d');
@@ -613,7 +618,10 @@ if(!shared && saved.style==='tavern' && !saved.recipeRevision){
 let mixerMode=shared?query.get('mode')==='mixer':!!saved.mixerMode;
 const initialDefaults=configure(shared?query.get('style'):saved.style);
 for(const k of keys)$(k).value=(shared?query.get(k):saved[k])??initialDefaults[k]??fields[k][1];
-$('bake').value=(shared?query.get('bake'):saved.bake)||defaultDate();
+// Earlier versions saved the automatic 6 PM date without marking it.
+const priorBake=shared?query.get('bake'):saved.bake;
+let autoBake=!priorBake||(!shared&&(saved.autoBake??priorBake.endsWith('T18:00')));
+$('bake').value=priorBake||'';
 $('percent').checked=!!saved.percent;
 $('shareTime').checked=query.has('bake');
 const starterNames={new:'New',dry:'Dried',wet:'Refrigerated',active:'Active'};
@@ -647,7 +655,7 @@ function state(){
 }
 function save(){
  if(!valid)return;
- try{localStorage.setItem('doughgesh',JSON.stringify({...state(),recipeRevision:2,mixerMode,starterMode,parts:Object.fromEntries(flours.map(k=>[k,$(k).valueAsNumber])),bake:$('bake').value,percent:$('percent').checked,checks:[...checks]}))}catch{}
+ try{localStorage.setItem('doughgesh',JSON.stringify({...state(),recipeRevision:2,mixerMode,starterMode,parts:Object.fromEntries(flours.map(k=>[k,$(k).valueAsNumber])),autoBake,bake:$('bake').value,percent:$('percent').checked,checks:[...checks]}))}catch{}
 }
 function syncSliders(){
  for(const k of ['d','n']){
@@ -877,13 +885,18 @@ function starterPlan(x,r){
  const note=(fresh?'Allow at least two weeks. ':dry?'Start with 2 g of dried flakes. ':'Start with 5 g of refrigerated starter. ')+'The final feed makes '+3*seed+' g. Use '+need+' g for the dough and dry about '+extra+' g for next time.';
  return {steps,supplies,note};
 }
-$('moveBake').onclick=()=>{$('bake').value=$('moveBake').value;render()};
+$('moveBake').onclick=()=>{autoBake=true;render()};
 function schedule(x,r,prep){
+ const now=Date.now(),hr=3600000;
+ const mixLead=hr*(x.warm+x.cold)+methodMinutes()*60000;
+ // Poolish and starter can be prepared in parallel before mixing.
+ const prepHours=recipe.starter?Math.max(24,...prep.steps.map(e=>-e.offset)):0;
+ const earliest=earliestDinner(now+mixLead+prepHours*hr);
+ if(autoBake)$('bake').value=localInput(earliest);
  const bake=+new Date($('bake').value);
  if(!Number.isFinite(bake)){$('warning').textContent='Choose a bake time.';return}
- const hr=3600000,ball=bake-hr*(x.warm+x.cold),mix=ball-methodMinutes()*60000;
+ const ball=bake-hr*(x.warm+x.cold),mix=bake-mixLead;
  const events=[];
- let starterStart;
  if(recipe.starter){
   for(const e of prep.steps){
    const ms=mix+e.offset*hr;
@@ -894,7 +907,6 @@ function schedule(x,r,prep){
    }
    events.push([ms,e.title,(e.amounts.length&&e.title!=='Prepare the sourdough starter'&&e.title!=='Build up the starter'&&!e.repeat?e.amounts.join(' · ')+'<br>':'')+e.desc,more]);
   }
-  if(starterMode!=='active')starterStart=Math.min(events[0][0],mix-24*hr);
   const fl=r.pool.map((v,i)=>v>0?(v*r.flour).toFixed(1)+' g '+flourNames[i].toLowerCase():'').filter(Boolean).join(', ');
   events.push([mix-24*hr,'Make the poolish','Mix '+fl+', '+r.grams[1].toFixed(1)+' g water and '+r.grams[2].toFixed(2)+' g active dry yeast. Cover and refrigerate for 24 hours.']);
  }
@@ -906,14 +918,9 @@ function schedule(x,r,prep){
  [bake-10*60000,'Shape and top',shaping(x)+' Use '+r.sauce+' g sauce and '+r.cheese+' g cheese per pizza.'],
  [bake,'Bake the first pizza',baking()]);
  events.sort((a,b)=>a[0]-b[0]);
- $('warning').textContent=bake<Date.now()?'This bake time has passed.':events[0][0]<Date.now()?'Some prep times have passed. Choose a later bake if you haven’t started.':'';
- if(starterStart<Date.now()){
-  const later=new Date(bake);
-  later.setDate(later.getDate()+Math.ceil((Date.now()-starterStart)/86400000));
-  if(+later-bake+starterStart<Date.now())later.setDate(later.getDate()+1);
+ if(events[0][0]<now){
   $('warning').textContent='This plan starts in the past. If you’re starting today, choose a later bake.';
-  $('moveBake').value=new Date(+later-later.getTimezoneOffset()*60000).toISOString().slice(0,16);
-  $('moveBake').textContent='Move first bake to '+later.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  $('moveBake').textContent='Move first bake to '+earliest.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
   $('moveBake').hidden=false;
  }
  let lastDay='';
@@ -939,6 +946,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{
  const el=e.target,i=el.dataset.check;
  if(el.id==='shareTime')return;
+ if(el.id==='bake')autoBake=false;
  if(el.dataset.flour){
    const k=el.dataset.flour;
    if(el.checked)$(k).value=previousShare[k]||fields[k][1];
@@ -968,7 +976,7 @@ function loadRecipe(name,resetRecipe=false){
  if(resetRecipe){
   starterMode=defaultStarter;
   mixerMode=false;
-  if(!$('bake').value)$('bake').value=defaultDate();
+  autoBake=true;
  }
  checks.clear();render()
 }
