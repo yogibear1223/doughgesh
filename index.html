@@ -488,7 +488,7 @@ h2{letter-spacing:-.022em}
 @media screen{
  body>header{position:relative}
  #seasonInvite{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;padding:0 8px;font:italic 500 1.14rem/1.25 var(--serif);color:var(--accent)}
- #seasonInvite:hover,#seasonInvite:focus-visible{text-decoration:underline;text-underline-offset:4px}
+ #seasonInvite:hover,#seasonInvite:focus-visible{text-decoration:none;color:var(--flour)}
  @media(max-width:599px){
   body>header:has(#seasonInvite:not([hidden])){height:98px;padding-bottom:38px}
   #seasonInvite{bottom:0;font-size:1.05rem}
@@ -1593,14 +1593,14 @@ function setupSeasons(){
  };
  const invite=$('seasonInvite');
  const messages={
-  winter:'Let it snow.',spring:'Let it bloom.',birthday:'Cue the birthday confetti.',
-  summer:'Sprinkle some basil.',fall:'Let the leaves fall.',
-  christmas:'Make it snow Parmesan.',newyear:'Ring in the new year.'
+  winter:'Let it dough.',spring:'Flour power.',birthday:'Hap-pie birthday.',
+  summer:'Hot pie summer.',fall:'Fall in love at first slice.',
+  christmas:'Season’s gratings.',newyear:'Happy New Yeast.'
  };
  let fadeTimer,noteTimer,lastSeason,stopFireworks;
  function label(){
   const active=root.dataset.season;
-  invite.textContent=active?'Back to classic.':messages[lastSeason];
+  invite.textContent=active?'Back to plain cheese.':messages[lastSeason];
   invite.setAttribute('aria-label',invite.textContent+(active?' Restore the original theme':' Turn on the '+lastSeason+' theme'));
   invite.hidden=false;
  }
