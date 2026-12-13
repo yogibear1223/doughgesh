@@ -628,7 +628,9 @@ if(!shared && saved.style==='tavern' && !saved.recipeRevision){
  if(saved.b===83 && saved.a===3 && saved.z===9 && saved.s===5)Object.assign(saved,{b:100,a:0,z:0,s:0});
  saved.checks=[];
 }
-let mixerMode=shared?query.get('mode')==='mixer':!!saved.mixerMode;
+// Older saves recorded By hand even when the user never selected a method.
+let mixerMode=(shared?query.get('mode'):saved.mixingMethod)!=='hand';
+const mixingMethod=()=>mixerMode?'mixer':'hand';
 const initialDefaults=configure(shared?query.get('style'):saved.style);
 for(const k of keys)$(k).value=(shared?query.get(k):saved[k])??initialDefaults[k]??fields[k][1];
 // Earlier versions saved the automatic 6 PM date without marking it.
@@ -668,7 +670,7 @@ function state(){
 }
 function save(){
  if(!valid)return;
- try{localStorage.setItem('doughgesh',JSON.stringify({...state(),recipeRevision:2,mixerMode,starterMode,parts:Object.fromEntries(flours.map(k=>[k,$(k).valueAsNumber])),autoBake,bake:$('bake').value,percent:$('percent').checked,checks:[...checks]}))}catch{}
+ try{localStorage.setItem('doughgesh',JSON.stringify({...state(),recipeRevision:2,mixingMethod:mixingMethod(),starterMode,parts:Object.fromEntries(flours.map(k=>[k,$(k).valueAsNumber])),autoBake,bake:$('bake').value,percent:$('percent').checked,checks:[...checks]}))}catch{}
 }
 function syncSliders(){
  for(const k of ['d','n']){
@@ -1001,9 +1003,9 @@ function loadRecipe(name,resetRecipe=false){
   $('use'+k).checked=defaults[k]>0;
   delete previousShare[k];
  }
+ mixerMode=true;
  if(resetRecipe){
   starterMode=defaultStarter;
-  mixerMode=false;
   autoBake=true;
  }
  checks.clear();render()
@@ -1034,7 +1036,7 @@ $('sendRecipe').onclick=async()=>{
  shareOpen(false);$('share').focus({preventScroll:true});
  const url=new URL(location.href);url.search=new URLSearchParams(state());
  if(recipe.starter)url.searchParams.set('starter',starterMode);
- if(mixerMode)url.searchParams.set('mode','mixer');
+ url.searchParams.set('mode',mixingMethod());
  url.hash='';if($('bake').value&&$('shareTime').checked)url.searchParams.set('bake',$('bake').value)
  if(navigator.share)try{await navigator.share({title:'Doughgesh · '+recipe.title,url:url.href});return}catch(e){if(e.name==='AbortError')return}
  copyText(url.href)
