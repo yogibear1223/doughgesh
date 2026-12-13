@@ -379,7 +379,7 @@ h2{letter-spacing:-.022em}
 <defs><path id="crown" d="M42 200 A158 158 0 0 1 358 200"/></defs>
 <text class="arcTitle" text-anchor="middle"><textPath id="titleArc" href="#crown" startOffset="50%">Artisan NY-Style Pizza</textPath></text><text id="endDot" class="arcTitle" y="42" aria-hidden="true">.</text>
 </svg></h1></div>
-<div><div class="batchHeading"><h2 id="batchTitle">your batch<i aria-hidden="true">.</i></h2><button id="batchReset" class="action">Reset size</button></div>
+<div><div class="batchHeading"><h2 id="batchTitle">your batch<i aria-hidden="true">.</i></h2><button id="batchReset" class="action">Reset</button></div>
 <p id="panInfo" hidden></p><div id="panFields" class="controls" hidden></div><div id="batch"></div><div id="metrics" aria-live="polite"></div>
 <details id="settings"><summary><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 5h4m5 0h11M2 12h11m5 0h4M2 19h5m5 0h10"/><circle cx="8.5" cy="5" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><circle cx="9.5" cy="19" r="2.5"/></svg>Dough settings</summary>
 <div class="row note"><span id="metricDiameter"></span><span id="area"></span></div>
@@ -751,23 +751,25 @@ document.addEventListener('input',e=>{
  if(i!=null){if(el.checked)checks.add(i);else checks.delete(i);save();return}
  if(el.tagName==='INPUT')change(el.id)
 });
-function loadRecipe(name,onlySize=false){
+function loadRecipe(name,resetRecipe=false){
  const defaults=configure(name);
- for(const k of onlySize?['d','n','length','width']:Object.keys(defaults)){
-  $(k).value=defaults[k];
+ // Style changes keep personal timing. An explicit reset restores all recipe durations.
+ for(const k of resetRecipe?keys:Object.keys(defaults)){
+  $(k).value=defaults[k]??fields[k][1];
  }
- if(!onlySize){
-  $('boost').checked=true;
-  for(const k of flours){
-   $('use'+k).checked=defaults[k]>0;
-   if(!defaults[k])$(k).value=fields[k][1];
-  }
+ $('boost').checked=true;
+ for(const k of flours){
+  $('use'+k).checked=defaults[k]>0;
+  if(!defaults[k])$(k).value=fields[k][1];
+ }
+ if(resetRecipe){
+  mixerMode=false;
+  if(!$('bake').value)$('bake').value=defaultDate();
  }
  checks.clear();render()
 }
 $('preset').onchange=()=>loadRecipe($('preset').value);
-$('batchReset').onclick=()=>loadRecipe(style,true);
-$('reset').onclick=()=>loadRecipe(style);
+$('batchReset').onclick=$('reset').onclick=()=>loadRecipe(style,true);
 $('clear').onclick=()=>{checks.clear();render()};
 
 async function copyText(t){
