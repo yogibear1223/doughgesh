@@ -91,7 +91,7 @@ article{min-width:0}
 .item,.switch{cursor:pointer;font-size:var(--body);min-height:50px}
 .switch{display:flex;align-items:center;gap:5px;font-size:var(--caption)}
 .item{border-bottom:1px solid var(--line)}
-.item span{flex:1;color:#e9e1d6}.item:has(:checked) span{color:inherit}
+.item span{flex:1;color:#e9e1d6}.item:has(input:checked) span{color:inherit}
 .item b{font-size:var(--lead);font-weight:650;letter-spacing:normal;white-space:nowrap;min-width:7ch;text-align:right}
 .item small{text-align:right}
 #list .row .switch{min-height:34px}
@@ -109,7 +109,7 @@ article{min-width:0}
 @media(max-width:370px){.item{gap:5px}.item b{min-width:6.6ch}}
 @media(min-width:760px){#plan>article:first-child{position:sticky;top:calc(96px + env(safe-area-inset-top))}#plan{align-items:start}}
 @media print{#plan>article:first-child{position:static}}
-.item:has(:checked){text-decoration:line-through;color:#aaa}
+.item:has(input:checked){text-decoration:line-through;color:#aaa}
 input[type=checkbox]{width:21px;height:21px;accent-color:var(--accent);flex:none;margin:0}
 
 
@@ -291,7 +291,7 @@ nav{padding:2px;border-radius:13px}
 #calc>.hero+div{grid-area:1/2}
 #mini button{padding-inline:34px}
 #ingredients{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:26px;align-items:start}
-#ingredients:has(#plan{gap:16px}
+#plan{gap:16px}
 #method article,#plan article{padding:18px 22px}
 }
 @media(max-width:759px){
@@ -390,23 +390,29 @@ h2{letter-spacing:-.022em}
 #events .feedDays{background:none;padding:0;border-radius:0;color:var(--muted);font-size:.94rem}
 #events .feedDays summary{font-size:.94rem;color:var(--accent)}
 #events .feedDays div{padding:6px 0;border-bottom:1px solid var(--line)}
-label.starterPick{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;margin:12px 0;font:600 1rem var(--sans)}
-label.starterPick select{min-width:0;max-width:100%;min-height:44px;border-radius:10px;border:1px solid #48413a;background:#302923;color:var(--accent);font:550 1rem var(--sans);padding:0 8px}
 #starterSupplies dl{margin:8px 0}
 #starterSupplies dl div{display:flex;gap:12px;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
 #starterSupplies dd{margin:0;white-space:nowrap;font-weight:600}
 #starterSupplies dt{color:#e9e1d6}
-@media print{label.starterPick{display:none}}
 #ingredients .prepRow button{display:flex;align-items:center;gap:8px;flex:1;min-width:0;text-align:left;font-weight:450}
 #ingredients .prepRow button span::after{content:"";display:inline-block;width:7px;height:7px;border:solid var(--accent);border-width:0 1.8px 1.8px 0;transform:rotate(45deg);margin:0 3px .19em 9px}
 #ingredients .prepRow button[aria-expanded=true] span::after{transform:rotate(225deg);margin-bottom:0}
-#ingredients .prepRow:has(:checked){text-decoration:none}
-#ingredients .prepRow:has(:checked) button{text-decoration:line-through;color:#aaa}
+#ingredients .prepRow:has(input:checked){text-decoration:none}
+#ingredients .prepRow:has(input:checked) button{text-decoration:line-through;color:#aaa}
 #ingredients .prepBody{padding:3px 10px 4px 12px;margin:5px 0 8px 9px;border-left:2px solid #96653d;background:#191817;border-radius:0 9px 9px 0}
 #ingredients .prepBody .item span,#ingredients .prepBody .item b,#starterSupplies .note,#starterSupplies dl{font-size:.94rem}
 #ingredients .prepBody .item:last-child,#starterSupplies dl div:last-child{border:0}
 @media print{#ingredients .prepBody[hidden]{display:block!important}#ingredients .prepRow button span::after{display:none}}
 
+#ingredients .starterName{flex:1;min-width:0;line-height:1.38;font-size:1.0625rem;padding:8px 0;color:#e9e1d6}
+#ingredients .starterWord{display:inline-block;position:relative;color:var(--accent);font-weight:600;white-space:nowrap;border-bottom:1px dotted currentColor;line-height:1.16}
+.starterWord select{position:absolute;inset:50% 0 auto;transform:translateY(-50%);width:100%;height:44px;opacity:0;font-size:16px;cursor:pointer}
+.starterWord:focus-within{outline:1px solid var(--accent);outline-offset:2px;border-radius:2px}
+#ingredients .starterRow button{display:inline;min-height:0;font:inherit;color:inherit}
+#ingredients .starterRow button span{padding:0;font:inherit}
+#ingredients .starterRow:has(input:checked) .starterName,#ingredients .starterRow:has(input:checked) b{text-decoration:line-through;color:#aaa}
+@media(max-width:370px){#ingredients .starterName{font-size:1rem}}
+@media print{.starterWord select{display:none}}
 </style></head><body>
 <header><div class="brand">dough<span class="gesh">gesh</span><i>.</i></div><div class="stylePicker"><select id="preset" aria-label="Dough style">
 <option value="artisan">Artisan</option><option value="basic">Basic</option><option value="tavern">Tavern</option><option value="detroit">Detroit</option><option value="grandma">Grandma</option>
@@ -446,11 +452,9 @@ label.starterPick select{min-width:0;max-width:100%;min-height:44px;border-radiu
 <button type="button" id="planTab" role="tab" aria-controls="plan" aria-selected="false" tabindex="-1">Timeline</button>
 </nav>
 <section id="list" role="tabpanel" aria-labelledby="listTab" tabindex="0"><article><div class="row"><h2>ingredients<i aria-hidden="true">.</i></h2><label class="switch"><input id="percent" type="checkbox">Baker’s %</label></div>
-<label class="starterPick" id="listStarterBox" hidden>Starter<select id="listStarter" aria-label="Starter preparation">
-<option value="new">Make from scratch</option><option value="dry">Revive dried starter</option><option value="wet">Feed refrigerated starter</option><option value="active">Already active</option></select></label><div id="ingredients"></div><button class="action" id="clear">Clear checkmarks</button></article></section><section id="plan" role="tabpanel" aria-labelledby="planTab" tabindex="0" hidden class="grid"><article><h2>timeline<i aria-hidden="true">.</i></h2><p class="note">Choose when the first pizza goes into the oven. All times are local.</p>
+<div id="ingredients"></div><button class="action" id="clear">Clear checkmarks</button></article></section><section id="plan" role="tabpanel" aria-labelledby="planTab" tabindex="0" hidden class="grid"><article><h2>timeline<i aria-hidden="true">.</i></h2><p class="note">Choose when the first pizza goes into the oven. All times are local.</p>
 <label class="field">First pizza in the oven<input type="datetime-local" id="bake"></label>
-<label class="starterPick" id="planStarterBox" hidden>Starter<select id="planStarter" aria-label="Starter preparation">
-<option value="new">Make from scratch</option><option value="dry">Revive dried starter</option><option value="wet">Feed refrigerated starter</option><option value="active">Already active</option></select></label><div class="controls" id="timings"></div>
+<div class="controls" id="timings"></div>
 <p id="timeNote" class="note">Hours from feeding until your starter peaks.</p>
 <p class="note" id="starterInfo" hidden></p>
 <div id="warning" role="status"></div><button id="moveBake" class="action" hidden></button>
@@ -469,8 +473,7 @@ label.starterPick select{min-width:0;max-width:100%;min-height:44px;border-radiu
 <path d="M13 16h16l-1.4 6a5 5 0 0 1-4.9 4H19a5 5 0 0 1-4.8-4L13 16Zm6-5v2q0 1 2 1t2 2m-6 3 .6 2M8 7.5h2"/>
 <circle cx="23" cy="7.5" r="1.3" stroke-width="1.4"/></svg></button>
 </div></div></div>
-<label class="starterPick" id="methodStarterBox" hidden>Starter<select id="methodStarter" aria-label="Starter preparation">
-<option value="new">Make from scratch</option><option value="dry">Revive dried starter</option><option value="wet">Feed refrigerated starter</option><option value="active">Already active</option></select></label><p class="note" id="methodDuration"></p><div id="otherMethod"></div></article>
+<p class="note" id="methodDuration"></p><div id="otherMethod"></div></article>
 </section></main>
 <footer class="credit">
 <div class="signoff"><a id="secretLink" href="#extra-cheese">in <em>crust</em> we trust<b>.</b></a></div>
@@ -615,10 +618,9 @@ for(const k of keys)$(k).value=(shared?query.get(k):saved[k])??initialDefaults[k
 $('bake').value=(shared?query.get('bake'):saved.bake)||defaultDate();
 $('percent').checked=!!saved.percent;
 $('shareTime').checked=query.has('bake');
-const starterPickers=['listStarter','methodStarter','planStarter'];
+const starterNames={new:'New',dry:'Dried',wet:'Refrigerated',active:'Active'};
 let starterMode=shared?query.get('starter'):saved.starterMode||(saved.scratchStarter?'new':'wet');
 if(!['new','dry','wet','active'].includes(starterMode))starterMode='wet';
-for(const id of starterPickers)$(id).onchange=()=>{starterMode=$(id).value;render()};
 let checks=new Set(shared?[]:saved.checks||[]),valid=false;
 for(const k of flours){
  $('use'+k).checked=$(k).valueAsNumber>0;
@@ -663,7 +665,6 @@ function weightSummary(ball,total){
 }
 const expandedPrep=new Set();
 function render(){
- for(const id of starterPickers){$(id+'Box').hidden=!recipe.starter;$(id).value=starterMode}
  $('feedBox').hidden=$('timeNote').hidden=!recipe.starter||starterMode==='active';
 
  syncSliders();
@@ -729,6 +730,13 @@ function render(){
  const prep=recipe.starter?starterPlan(x,r):null;
  function group(id,label,line,inside){
   const open=expandedPrep.has(id);
+  if(id==='starterSupplies'){
+   const picker='<label class="starterWord">'+starterNames[starterMode]+'<select aria-label="Starter preparation" id="listStarter">'+Object.entries(starterNames).map(([key,name])=>'<option value="'+key+'"'+(starterMode===key?' selected':'')+'>'+name+'</option>').join('')+'</select></label>';
+   return line.replace('<label class="item">','<div class="item prepRow starterRow">')
+    .replace('<input ','<input aria-label="Active Sourdough Starter" ')
+    .replace('<span>Active Sourdough Starter</span>','<div class="starterName">'+picker+' <button type="button" data-prep="starterSupplies" aria-controls="starterSupplies" aria-expanded="'+open+'"><span>Sourdough Starter</span></button></div>')
+    .replace(/<\/label>$/,'</div>')+'<div class="prepBody" id="starterSupplies"'+(open?'':' hidden')+'>'+inside+'</div>';
+  }
   return line.replace('<label class="item">','<div class="item prepRow">')
    .replace('<input ','<input aria-label="'+label+'" ')
    .replace('<span>','<button type="button" data-prep="'+id+'" aria-controls="'+id+'" aria-expanded="'+open+'"><span>')
@@ -746,6 +754,12 @@ function render(){
  }
  dough+=items(4,11)+items(12,14)+items(11,12);
  $('ingredients').innerHTML='<div class="mixGroup"><h4>Dough</h4>'+dough+'</div><div class="topGroup"><h4>Suggested Topping Amounts</h4>'+row('sauce','Sauce',sauce*x.n,sauce+' g each')+row('cheese','Cheese',cheese*x.n,cheese+' g each')+'</div>';
+ if(prep)$('listStarter').onchange=()=>{
+  starterMode=$('listStarter').value;
+  checks.delete('3');
+  render();
+  $('listStarter')?.focus?.({preventScroll:true})
+ };
  for(const btn of document.querySelectorAll('[data-prep]')){
   btn.onclick=()=>{
    const id=btn.dataset.prep,open=$(id).hidden;
