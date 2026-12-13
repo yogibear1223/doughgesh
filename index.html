@@ -382,7 +382,11 @@ h2{letter-spacing:-.022em}
 #events h4 span:last-child{font:700 .94rem/1.3 var(--sans);letter-spacing:.065em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
 #events .event:has(+h4){border-bottom:0}
 @media print{#events h4{border:1px solid #888;border-left:3px solid black}}
-.methodLink{font:700 1.16em/1 var(--serif);letter-spacing:-.025em;color:var(--flour);text-decoration:underline dotted var(--accent) 1px;text-underline-offset:3px;white-space:nowrap}
+.methodLink,.timelineBack{display:inline-block;color:var(--accent);font:600 .875rem/1.5 var(--sans);white-space:nowrap;text-decoration:none;padding:3px 0}
+.methodLink b{font:700 1.12rem/1 var(--serif);letter-spacing:-.025em;color:var(--flour)}
+.timelineBack{margin-bottom:8px}
+.timelineBack:hover,.methodLink:hover b{text-decoration:underline;text-underline-offset:3px}
+@media print{.timelineBack,.methodLink{display:none}}
 .methodLink i{font-style:normal;color:var(--ember)}
 .methodLink:hover,.methodLink:focus-visible{color:var(--accent)}
 .event>small{display:block;color:var(--muted);margin-top:6px}
@@ -776,7 +780,7 @@ function render(){
    $(id).hidden=!open;btn.setAttribute('aria-expanded',String(open))
   };
  }
- schedule(x,r,prep,weights);method(x,r,weights,prep);save()
+ const parts=method(x,r,weights,prep);schedule(x,r,prep,parts);save()
 }
 for(const button of [$('hand'),$('mixer')]){
  button.onpointerenter=button.onpointermove=e=>{if(e.pointerType!=='touch')button.setAttribute('data-over','')};
@@ -804,25 +808,29 @@ function method(x,r,weights,prep){
  $('hand').setAttribute('aria-pressed',String(!mixerMode));
  $('mixer').setAttribute('aria-pressed',String(mixerMode));
  const steps=[];
- function step(title,amounts,body,caption=''){
+ const parts={};
+ function step(title,amounts,body,caption='',key=''){
+  if(key)parts[key]={amounts,caption};
+  const anchor=key?' id="step-'+key+'" tabindex="-1"':'';
   const line=ingredientList(amounts,caption);
-  steps.push('<div class="methodPart"><h3><span class="stepIndex">'+String(steps.length+1).padStart(2,'0')+'</span>'+title+'</h3>'+line+'<p>'+body+'</p></div>');
+  steps.push('<div class="methodPart"'+anchor+'><h3><span class="stepIndex">'+String(steps.length+1).padStart(2,'0')+'</span>'+title+'</h3>'+line+'<p>'+body+'</p></div>');
  }
  const amounts=(...ids)=>ids.map(id=>weights[id]).filter(Boolean);
  const flour=amounts(6,7,8,9,10);
  const grandma=style==='grandma',machine=mixerMode;
  const starter=recipe.starter;
  if(starter){
-  for(const event of prep.steps.filter(e=>e.offset<=-24))step(event.title,event.amounts,event.desc);
+  for(const event of prep.steps.filter(e=>e.offset<=-24))step(event.title,event.amounts,event.desc,event.repeat?'Per feeding':'',event.key);
   step('Make the poolish',amounts('pool0','pool1','pool2','pool3',1,2),
-    'Stir the flour, water and yeast together. Cover and refrigerate for <b>24 hours</b>.');
+    'Stir the flour, water and yeast together. Cover and refrigerate for <b>24 hours</b>.','','poolish');
  }
- if(prep)for(const event of prep.steps.filter(e=>e.offset>-24))step(event.title,event.amounts,event.desc);
+ if(prep)for(const event of prep.steps.filter(e=>e.offset>-24))step(event.title,event.amounts,event.desc,event.repeat?'Per feeding':'',event.key);
  const liquids=starter?amounts('pool',3,4):amounts(4,5);
  const wet=starter?(machine?'Use the dough hook on low to combine all the poolish, cold water and ripe sourdough starter (100% hydration).':
  'Dissolve the ripe sourdough starter (100% hydration) in cold water, then stir in all the poolish.'):
  (grandma?'Chill the water to about <b>60°F</b>. ':'')+(machine?'Use the dough hook on low to combine the cold water and instant dry yeast.':'Stir the instant dry yeast into the cold water.');
- step(starter?'Combine the poolish and starter':'Mix the water and yeast',liquids,wet);
+ step(starter?'Combine the poolish and starter':'Mix the water and yeast',liquids,wet,'','mix');
+ parts.mix.amounts=[...liquids,...flour,...amounts(12,13,11)];
  if(machine){
   step('Mix and rest',flour,'With the dough hook on low, gradually add the flour mixture. Mix until shaggy. Cover and rest for <b>20 minutes</b>.'+(grandma?'':' Mix on low for <b>3–5 minutes</b>, then rest for <b>15 minutes</b>.'));
   step('Add salt and sugar',amounts(12,13),grandma?'Mix on low for <b>2–3 minutes</b> until evenly combined.':'Mix on medium-low for <b>3–5 minutes</b>. Rest for <b>15 minutes</b>.');
@@ -834,12 +842,13 @@ function method(x,r,weights,prep){
  }
  if(grandma)step('Fold and rest','','By hand, do 4–5 sets of stretch and folds over <b>30 minutes</b>. Cover and rest for <b>45 minutes</b>.');
  const portions=[x.n+' × '+Math.round(r.ball)+' g',Math.round(r.total).toLocaleString('en-US')+' g total'];
- step('Divide and proof',portions,(x.n===1?'Shape the dough into a ball.':'Divide the dough into '+x.n+' equal portions and shape each into a ball.')+(grandma?' Place in lightly oiled containers.':'')+' Cover and refrigerate for <b>'+x.cold+' hours</b>. The usual range is 42–48 hours.');
- step('Take the dough out','', 'Take the dough out of the refrigerator <b>'+x.warm+' hour'+(x.warm===1?'':'s')+'</b> before baking.');
- step(recipe.depth?'Preheat the oven':'Preheat the steel','',preheat());
- step('Shape and top',[r.sauce+' g Sauce',r.cheese+' g Cheese'],shaping(x),'Suggested per pizza');
- step('Bake','',baking());
+ step('Divide and proof',portions,(x.n===1?'Shape the dough into a ball.':'Divide the dough into '+x.n+' equal portions and shape each into a ball.')+(grandma?' Place in lightly oiled containers.':'')+' Cover and refrigerate for <b>'+x.cold+' hours</b>. The usual range is 42–48 hours.','','proof');
+ step('Take the dough out','', 'Take the dough out of the refrigerator <b>'+x.warm+' hour'+(x.warm===1?'':'s')+'</b> before baking.','','warm');
+ step(recipe.depth?'Preheat the oven':'Preheat the steel','',preheat(),'','preheat');
+ step('Shape and top',[r.sauce+' g Sauce',r.cheese+' g Cheese'],shaping(x),'Suggested per pizza','shape');
+ step('Bake','',baking(),'','bake');
  $('otherMethod').innerHTML=steps.join('');
+ return parts;
 }
 function preheat(){
  if(style==='detroit')return 'Preheat to 450°F with the rack in the middle. Preheat a steel if you want a crisper finish.';
@@ -847,10 +856,10 @@ function preheat(){
 }
 function starterPlan(x,r){
  const need=Number(r.grams[3].toFixed(1)),steps=[],supplies=[];
- const add=(offset,title,desc,amounts=[],repeat=0)=>steps.push({offset,title,desc,amounts,repeat});
+ const add=(offset,title,brief,desc,amounts=[],repeat=0)=>steps.push({key:'starter-'+steps.length,offset,title,brief,desc,amounts,repeat});
  if(starterMode==='active'){
   const note='Have '+need+' g of active, 100% hydration starter at peak rise when you mix. No extra feeds are scheduled.';
-  add(0,'Check your starter','Use a 100% hydration starter at peak rise when you mix.',[need+' g Active Sourdough Starter']);
+  add(0,'Check your starter','Use your starter at peak rise.','Use a 100% hydration starter at peak rise when you mix.',[need+' g Active Sourdough Starter']);
   return {steps,supplies,note};
  }
  const flour=flourNames[r.starter],seed=Math.ceil((need+10)/3),extra=Number((3*seed-need).toFixed(1));
@@ -869,33 +878,33 @@ function starterPlan(x,r){
   const start=first-336,count=24+cycles;
   supplies.push(['Whole Wheat Flour',2],['Unbleached All-Purpose Flour',2*(count+1)]);
   water+=4+2*count;
-  add(start,'Start a small sourdough starter','Use a scale accurate to 0.1 g. Stir together and leave at room temperature for 24 hours.'+safe,['2 g Whole Wheat Flour','2 g Water']);
-  add(start+24,'First feeding','Keep 2 g of starter and discard the rest. Mix in the flour and water. Wait 24 hours.',['2 g Starter','2 g Unbleached All-Purpose Flour','2 g Water']);
-  add(start+48,'Feed every 12 hours','At each feed, keep the listed amount of starter, discard the rest and stir in the flour and water. Repeat until the scheduled build.',['2 g Starter','2 g Unbleached All-Purpose Flour','2 g Water'],count);
-  add(check,'Check the rise before continuing','An early burst of bubbles can be misleading. '+ready);
+  add(start,'Start a small sourdough starter','Mix and leave at room temperature for 24 hours.','Use a scale accurate to 0.1 g. Stir together and leave at room temperature for 24 hours.'+safe,['2 g Whole Wheat Flour','2 g Water']);
+  add(start+24,'First feeding','Keep 2 g of starter, feed it and wait 24 hours.','Keep 2 g of starter and discard the rest. Mix in the flour and water. Wait 24 hours.',['2 g Starter','2 g Unbleached All-Purpose Flour','2 g Water']);
+  add(start+48,'Feed every 12 hours','Keep 2 g at each feeding until the starter doubles reliably.','At each feed, keep the listed amount of starter, discard the rest and stir in the flour and water. Repeat until the scheduled build.',['2 g Starter','2 g Unbleached All-Purpose Flour','2 g Water'],count);
+  add(check,'Check the rise before continuing','Continue only if the starter consistently doubles in 6–8 hours.','An early burst of bubbles can be misleading. '+ready);
  }else if(dry){
   supplies.push(['Dried Starter',2]);water+=8;finalFlour+=6;
-  add(first-51,'Soften the dried starter','Soak the flakes in lukewarm water for about 3 hours. Stir occasionally until soft.'+safe,['2 g Dried Starter','4 g Water']);
-  add(first-48,'Feed the softened starter','Stir in the flour. Keep warm and loosely covered until bubbles appear, about 24 hours or longer.',['2 g '+flour]);
-  for(const offset of [first-24,first-12])add(offset,'Refresh the starter','Once bubbly, stir in the flour and water without discarding. Allow about 12 hours for activity to return.',['2 g '+flour,'2 g Water']);
+  add(first-51,'Soften the dried starter','Soak the flakes in lukewarm water for about 3 hours.','Soak the flakes in lukewarm water for about 3 hours. Stir occasionally until soft.'+safe,['2 g Dried Starter','4 g Water']);
+  add(first-48,'Feed the softened starter','Stir in the flour and wait for bubbles, usually 24 hours or longer.','Stir in the flour. Keep warm and loosely covered until bubbles appear, about 24 hours or longer.',['2 g '+flour]);
+  for(const offset of [first-24,first-12])add(offset,'Refresh the starter','Once bubbly, feed without discarding and wait about 12 hours.','Once bubbly, stir in the flour and water without discarding. Allow about 12 hours for activity to return.',['2 g '+flour,'2 g Water']);
  }else{
   supplies.push(['Refrigerated Starter',5]);water+=5;finalFlour+=5;
-  add(first-12,'Refresh the refrigerated starter','Mix the cold starter with flour and water. Leave at room temperature for about 12 hours.'+safe,['5 g Refrigerated Starter','5 g '+flour,'5 g Water']);
+  add(first-12,'Refresh the refrigerated starter','Feed and leave at room temperature for about 12 hours.','Mix the cold starter with flour and water. Leave at room temperature for about 12 hours.'+safe,['5 g Refrigerated Starter','5 g '+flour,'5 g Water']);
  }
- if(!fresh)add(first,'Check the rise',ready);
+ if(!fresh)add(first,'Check the rise','Continue only if the starter consistently doubles in 6–8 hours.',ready);
  const existing=supplies.find(([name])=>name===flour);
  if(existing)existing[1]+=finalFlour;else supplies.push([flour,finalFlour]);
  supplies.push(['Water',water]);
  sizes.forEach((g,i)=>{
   const last=i===sizes.length-1;
-  add(build+i*12,last?'Prepare the sourdough starter':'Build up the starter','Mix the measured starter with the flour and water to make '+3*g+' g. '+(last?'Allow about '+x.feed+' hours. Use at peak rise.':'Wait until risen before feeding again.'),[g+' g Starter',g+' g '+flour,g+' g Water']);
+  add(build+i*12,last?'Prepare the sourdough starter':'Build up the starter',(last?'Feed about '+x.feed+' hours before mixing and use at peak rise.':'Feed and let rise for about 12 hours.'),'Mix the measured starter with the flour and water to make '+3*g+' g. '+(last?'Allow about '+x.feed+' hours. Use at peak rise.':'Wait until risen before feeding again.'),[g+' g Starter',g+' g '+flour,g+' g Water']);
  });
- add(0,'Save some for next time','Set aside <b>'+need+' g</b> of ripe starter for the dough. Spread the remaining <b>about '+extra+' g</b> paper-thin on parchment. Air-dry at room temperature until completely brittle. Break into flakes and store airtight in a dated jar in a cool, dark place.');
+ add(0,'Save some for next time','Reserve '+need+' g for the dough and dry the remaining '+extra+' g.','Set aside <b>'+need+' g</b> of ripe starter for the dough. Spread the remaining <b>about '+extra+' g</b> paper-thin on parchment. Air-dry at room temperature until completely brittle. Break into flakes and store airtight in a dated jar in a cool, dark place.');
  const note=(fresh?'Allow at least two weeks. ':dry?'Start with 2 g of dried flakes. ':'Start with 5 g of refrigerated starter. ')+'The final feed makes '+3*seed+' g. Use '+need+' g for the dough and dry about '+extra+' g for next time.';
  return {steps,supplies,note};
 }
 $('bakeReset').onclick=$('moveBake').onclick=()=>{autoBake=true;render()};
-function schedule(x,r,prep,weights){
+function schedule(x,r,prep,parts){
  const now=Date.now(),hr=3600000;
  const mixLead=hr*(x.warm+x.cold)+methodMinutes()*60000;
  // Poolish and starter can be prepared in parallel before mixing.
@@ -914,18 +923,23 @@ function schedule(x,r,prep,weights){
     const stamps=Array.from({length:e.repeat},(_,i)=>new Date(ms+i*12*hr).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}));
     more='<details class="feedDays"><summary>All '+e.repeat+' feeding times</summary>'+stamps.map(t=>'<div>'+t+'</div>').join('')+'</details>';
    }
-   events.push([ms,e.title,e.desc,more,e.amounts,e.repeat?'Per feeding':'']);
+   events.push([ms,e.title,e.brief,e.key,more]);
   }
-  const poolItems=['pool0','pool1','pool2','pool3',1,2].map(id=>weights[id]).filter(Boolean);
-  events.push([mix-24*hr,'Make the poolish','Stir the flour, water and yeast together. Cover and refrigerate for 24 hours.','',poolItems]);
+  events.push([mix-24*hr,'Make the poolish','Mix, cover and refrigerate for 24 hours.','poolish']);
  }
- const how=mixerMode?' with a stand mixer':' by hand';
- events.push([mix,'Mix the dough','Mix'+how+' as shown in <a class="methodLink" href="#method">method<i>.</i></a> '+methodDuration()],
- [ball,'Start the cold proof','Refrigerate '+x.n+' × '+Math.round(r.ball)+' g for '+x.cold+' hours.'],
- [bake-x.warm*hr,'Take the dough out','Let the dough relax at room temperature for '+x.warm+' hour'+(x.warm===1?'':'s')+'.'],
- [bake-hr,recipe.depth?'Preheat the oven':'Preheat the steel',preheat()],
- [bake-10*60000,'Shape and top',shaping(x),'',[r.sauce+' g Sauce',r.cheese+' g Cheese'],'Suggested per pizza'],
- [bake,'Bake the first pizza',baking()]);
+ const shape=style==='tavern'?'Roll thin, score and top in the round pan.':
+  style==='detroit'?'Press into the oiled pan and add cheese to the edges.':
+  style==='grandma'?'Press into the lightly oiled pan and top.':shaping(x);
+ const heat=style==='detroit'?'Preheat to 450°F with the rack in the middle.':
+  recipe.depth?'Preheat the oven within your pan’s temperature limits.':'Preheat the steel at 550°F for one hour.';
+ const finish=style==='detroit'?'Bake on the middle rack at 450°F for 15–20 minutes, until cooked through.':
+  recipe.depth?'Bake until the center is cooked and the bottom is crisp.':'Bake at 550°F for 7–8 minutes, then rest for 1–2 minutes.';
+ events.push([mix,'Mix the dough',(mixerMode?'Mix with a stand mixer':'Mix by hand')+' and allow '+methodMinutes()+' minutes including rests and balling.','mix'],
+ [ball,'Start the cold proof','Divide, cover and refrigerate for '+x.cold+' hours.','proof'],
+ [bake-x.warm*hr,'Take the dough out','Rest at room temperature for '+x.warm+' hour'+(x.warm===1?'':'s')+'.','warm'],
+ [bake-hr,recipe.depth?'Preheat the oven':'Preheat the steel',heat,'preheat'],
+ [bake-10*60000,'Shape and top',shape,'shape'],
+ [bake,'Bake the first pizza',finish,'bake']);
  events.sort((a,b)=>a[0]-b[0]);
  if(events[0][0]<now){
   $('warning').textContent='This plan starts in the past. If you’re starting today, choose a later bake.';
@@ -933,7 +947,9 @@ function schedule(x,r,prep,weights){
   $('moveBake').hidden=false;
  }
  let lastDay='';
- $('events').innerHTML=events.map(([ms,title,desc,more="",items,caption])=>{
+ $('events').innerHTML=events.map(([ms,title,desc,key,more=""])=>{
+ const {amounts:items,caption}=parts[key];
+ const shortcut='<a class="methodLink" href="#step-'+key+'">View <b>method<i>.</i></b> <span aria-hidden="true">↗</span></a>';
  const date=new Date(ms);
  const day=date.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
  const weekday=date.toLocaleDateString('en-US',{weekday:'long'});
@@ -942,7 +958,7 @@ function schedule(x,r,prep,weights){
  lastDay=day;
  const clock=date.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
  const zone=new Intl.DateTimeFormat('en-US',{timeZoneName:'short'}).formatToParts(date).find(p=>p.type==='timeZoneName')?.value||'';
- return heading+'<div class="event"><time datetime="'+date.toISOString()+'">'+clock+'<small>'+zone+'</small></time><strong>'+title+'</strong>'+ingredientList(items,caption)+'<p>'+desc+'</p>'+more+'</div>'
+ return heading+'<div class="event" id="event-'+key+'"><time datetime="'+date.toISOString()+'">'+clock+'<small>'+zone+'</small></time><strong>'+title+'</strong>'+ingredientList(items,caption)+'<p>'+desc+' '+shortcut+'</p>'+more+'</div>'
  }).join('')
 }
 function change(k){if(['boost','length','width'].includes(k)||keys.slice(0,8).includes(k))checks.clear();render()}
@@ -1021,16 +1037,32 @@ $('sendRecipe').onclick=async()=>{
  copyText(url.href)
 };
 render();
+function jumpToStep(target,focus){
+ focus.focus({preventScroll:true});
+ window.scrollBy(0,target.getBoundingClientRect().top-$('mini').offsetHeight-12);
+}
 $('events').onclick=e=>{
- if(!e.target.closest('a.methodLink')||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ const link=e.target.closest('a.methodLink');
+ if(!link||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
  e.preventDefault();
+ const target=$(link.hash.slice(1));
  activatePanel('method');
- const tab=$('methodTab');
- tab.focus({preventScroll:true});
- window.scrollBy(0,tab.parentElement.getBoundingClientRect().top-$('mini').offsetHeight-12);
+ const back=document.createElement('a');
+ back.className='timelineBack';
+ back.id='timelineReturn';
+ back.href='#'+link.closest('.event').id;
+ back.textContent='← Back to timeline';
+ back.onclick=ev=>{
+  ev.preventDefault();
+  activatePanel('plan');
+  jumpToStep(link.closest('.event'),link);
+ };
+ target.prepend(back);
+ jumpToStep(target,back);
 };
 const panels=['list','method','plan'];
 function activatePanel(id){
+ $('timelineReturn')?.remove?.();
  for(const key of panels){
   const active=key===id, tab=$(key+'Tab');
   tab.setAttribute('aria-selected',String(active));
@@ -1051,7 +1083,7 @@ panels.forEach((id,i)=>{
 });
 const legacy=location.hash.slice(1);
 const initial=query.get('view')||legacy;
-activatePanel(panels.includes(initial)?initial:'list');
+activatePanel(panels.includes(initial)?initial:legacy.startsWith('step-')?'method':legacy.startsWith('event-')?'plan':'list');
 if(panels.includes(legacy))try{history.replaceState(null,'',location.pathname+location.search)}catch{}
 if(shared)try{history.replaceState(null,'',location.pathname)}catch{}
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
