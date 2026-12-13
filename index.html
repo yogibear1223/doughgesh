@@ -446,8 +446,6 @@ h2{letter-spacing:-.022em}
 @media(prefers-reduced-motion:reduce){#portrait{transform:none!important;transition:none}}
 
 
-/* The hit area stays in the recipe layout while the art docks. */
-#grater{position:absolute;inset:12%;width:76%;height:76%;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:50%}
 @media screen{
  html[data-season]{background:var(--sky);--line:color-mix(in srgb,var(--accent) 22%,var(--sky));--card:color-mix(in srgb,var(--accent) 8%,var(--sky))}
  [data-season=christmas]{--sky:#071b15;--accent:#99dfaa;--ember:#ff7068}
@@ -464,7 +462,6 @@ h2{letter-spacing:-.022em}
  [data-season] #events h4,[data-season] #balance,[data-season] #mixPicker button.tilted{background:var(--card);border-color:var(--accent);box-shadow:none}
  [data-season=christmas] nav button[aria-selected=true]{background:#bb303b;color:#fff9ee}
  [data-season] nav{background:var(--card);border-color:var(--line)}
- #seasonNote{position:fixed;bottom:calc(var(--bottom) + 14px);left:50%;transform:translateX(-50%);background:#fff3df;color:#173427;white-space:nowrap;z-index:55;padding:9px 16px;border-radius:16px;pointer-events:none}
 }
 #parmSnow[data-kind] i:nth-child(n){clip-path:none;background:var(--tone)}
 #parmSnow[data-kind=winter] i{border-radius:50%}
@@ -473,7 +470,6 @@ h2{letter-spacing:-.022em}
 #parmSnow[data-kind=fall] i:nth-child(n){clip-path:polygon(48% 0,62% 31%,91% 12%,83% 47%,100% 55%,56% 83%,51% 100%,45% 83%,0 57%,17% 47%,9% 12%,35% 31%)}
 #fireworks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
 #parmSnow[data-kind=birthday] i{border-radius:1px}
-@media print{#grater,#seasonNote{display:none}}
 #parmSnow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:45;contain:strict;perspective:650px}
 #parmSnow i{position:absolute;top:-32px;background:linear-gradient(165deg,#fffce4 25%,#eac982 52%,#fff6cc 68%);clip-path:polygon(0 5%,38% 32%,76% 28%,100% 0,91% 64%,58% 100%,15% 78%);animation:grate var(--duration) linear var(--delay) infinite}
 #parmSnow i:nth-child(3n){clip-path:polygon(0 45%,17% 0,54% 32%,92% 20%,100% 90%,60% 100%,26% 63%,4% 95%)}
@@ -545,7 +541,7 @@ h2{letter-spacing:-.022em}
 <svg viewBox="0 0 400 400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs><path id="crown" d="M42 200 A158 158 0 0 1 358 200"/></defs>
 <text class="arcTitle" text-anchor="middle"><textPath id="titleArc" href="#crown" startOffset="50%">Artisan NY-Style Pizza</textPath></text><text id="endDot" class="arcTitle" y="42" aria-hidden="true">.</text>
-</svg></h1></div><button type="button" id="grater" aria-label="Toggle Christmas colors and Parmesan snow" aria-pressed="false"></button></div>
+</svg></h1></div></div>
 <div><div class="batchHeading"><h2 id="batchTitle">your batch<i aria-hidden="true">.</i></h2><button id="batchReset" class="action">Reset</button></div>
 <p id="panInfo" hidden></p><div id="panFields" class="controls" hidden></div><div id="batch"></div><div id="metrics" aria-live="polite"></div>
 <details id="settings"><summary><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 5h4m5 0h11M2 12h11m5 0h4M2 19h5m5 0h10"/><circle cx="8.5" cy="5" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><circle cx="9.5" cy="19" r="2.5"/></svg>Dough settings</summary>
@@ -591,7 +587,7 @@ h2{letter-spacing:-.022em}
 <footer class="credit">
 <div class="signoff"><a id="secretLink" href="#extra-cheese">in <em>crust</em> we trust<b>.</b></a></div>
 <small>Recipes developed by <a id="authorLink" href="#yogesh" aria-label="About Yogesh Patel">Yogesh Patel</a> for home use. <span>Results may vary.</span></small>
-</footer><div id="seasonNote" role="status" hidden></div><div id="toast" role="status" hidden></div>
+</footer><div id="toast" role="status" hidden></div>
 
 <dialog id="cheesePage" aria-labelledby="punTitle">
 <div class="extraWrap punWrap">
@@ -1584,7 +1580,7 @@ function launchFireworks(loop){
  return stop;
 }
 function setupSeasons(){
- const root=document.documentElement,button=$('grater'),note=$('seasonNote');
+ const root=document.documentElement;
  const theme=document.querySelector('meta[name="theme-color"]'),original=theme.content;
  const colors={
   birthday:['#ff8ac7','#ffd375','#85e6cd','#c8a2ff','#ff9165'],
@@ -1604,7 +1600,7 @@ function setupSeasons(){
   'Crust me on this.', 'Nice to dough you.', 'A slice of heaven.',
   'Cheese the day.', 'I knead pizza.', 'A pizza the action.'
  ];
- let fadeTimer,noteTimer,lastSeason,stopFireworks,pun;
+ let fadeTimer,lastSeason,stopFireworks,pun;
  function pickPun(kind,date){
   if(preview)return messages[kind];
   const key='doughgesh.headerPun';
@@ -1631,7 +1627,6 @@ function setupSeasons(){
   if(kind)root.dataset.season=kind;
   else delete root.dataset.season;
   theme.content=kind?getComputedStyle(root).getPropertyValue('--sky').trim()||original:original;
-  button.setAttribute('aria-pressed',String(kind==='christmas'));
   label();
   if(!kind||motion.matches)return;
   if(kind==='newyear'){stopFireworks=launchFireworks(continuous);return;}
@@ -1661,14 +1656,6 @@ function setupSeasons(){
   document.body.append(snow);
   if(!continuous)fadeTimer=setTimeout(()=>snow.remove(),16500);
  }
- function toggle(){
-  const on=root.dataset.season!=='christmas';
-  apply(on?'christmas':null,on);
-  clearTimeout(noteTimer);
-  note.textContent=on?'Let it snow. Extra Parmesan.':'Back to the dough.';
-  note.hidden=false;
-  noteTimer=setTimeout(()=>note.hidden=true,2200);
- }
  const requested=query.get('theme');
  const preview=['winter','spring','birthday','summer','fall','christmas','newyear','original'].includes(requested)?requested:null;
  function refresh(){
@@ -1682,8 +1669,6 @@ function setupSeasons(){
   else label();
  }
  invite.onclick=()=>{
-  clearTimeout(noteTimer);
-  note.hidden=true;
   refresh();
   apply(root.dataset.season?null:lastSeason,!!preview&&preview!=='original');
  };
@@ -1691,29 +1676,6 @@ function setupSeasons(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
  setInterval(refresh,60000);
  window.addEventListener('pageshow',refresh);
-
- // Count alternating horizontal strokes, in one drag or with brief lifts.
- let id=null,edge=0,y=0,dir=0,strokes=0,last=-Infinity,threshold;
- button.onpointerdown=e=>{
-  if(!e.isPrimary||e.button!==0)return;
-  if(e.timeStamp-last>1100){dir=0;strokes=0}
-  id=e.pointerId;edge=e.clientX;y=e.clientY;
-  threshold=Math.max(32,button.clientWidth*.22);
-  button.setPointerCapture(id);
- };
- button.onpointermove=e=>{
-  if(id!==e.pointerId)return;
-  const dx=e.clientX-edge;
-  if(Math.abs(e.clientY-y)>threshold*1.35){id=null;strokes=dir=0;return}
-  if(dir*dx>0){edge=e.clientX;return}
-  if(Math.abs(dx)<threshold)return;
-  if(e.timeStamp-last>1100)strokes=0;
-  dir=Math.sign(dx);edge=e.clientX;last=e.timeStamp;y=e.clientY;
-  if(++strokes===3){id=null;dir=strokes=0;toggle()}
- };
- button.onpointerup=e=>{if(id===e.pointerId)id=null};
- button.onpointercancel=()=>{id=null;dir=strokes=0};
- button.onclick=e=>{if(e.detail===0)toggle()};
 }
 setupSeasons();
 </script></body></html>
