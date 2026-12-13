@@ -1432,6 +1432,7 @@ const portrait=$('portrait');
 // Load the next print only while the diary is open.
 const diary=[
  ['yogesh-baking','recipe development.','Yogesh holding a pizza on a peel in his kitchen',29],
+ ['diary/company','my favorite taste tester.','Yogesh and his dining companion sharing a pizza',50],
  ['diary/rise','personal growth.','Dough rising in a covered bowl'],
  ['diary/twins','the twins.','Two dough balls resting side by side'],
  ['diary/cheese','precision engineering.','Yogesh sprinkling cheese on a pizza',13],
@@ -1446,8 +1447,7 @@ const diary=[
  ['diary/pan','thinking inside the box.','A square pan of unbaked pizza'],
  ['diary/mushroom','a pretty fun guy.','Mushroom pizza sprinkled with chives'],
  ['diary/paneer','a little desi detour.','Paneer pizza with purple cabbage and herbs'],
- ['yogesh-tasting','quality control.','Yogesh at a picnic table with three pizzas',54],
- ['diary/company','my favorite taste tester.','Yogesh and his dining companion sharing a pizza',50]
+ ['yogesh-tasting','quality control.','Yogesh at a picnic table with three pizzas',54]
 ];
 // Paths use the same square crop as the print, in a 300-unit viewBox.
 const foodPaths={
@@ -1773,17 +1773,17 @@ setupSeasons();
     print('white','a perfect circle. from certain angles.','An oblong white pizza')+
     print('mushroom','the crust had other plans.','A free-form mushroom pizza')+
     print('tavern','rise and… never mind.','A very thin tavern crust seen from the side')));
- const glasses={0:[.39,.20],3:[.53,.26],7:[.46,.25],15:[.50,.24],16:[.625,.25]};
+ const glasses={'yogesh-baking':[.39,.20],'diary/cheese':[.53,.26],'diary/research':[.46,.25],'yogesh-tasting':[.50,.24],'diary/company':[.625,.25]};
  portrait.addEventListener('click',e=>{
    if(!e.target.closest('.exposure'))return;
-   if(photoIndex===10){
+   if(diary[photoIndex][0]==='diary/boxes'){
      e.stopImmediatePropagation();
      show('the original doughgesh',"<p>A bear, a dinner menu, and a spreadsheet. Every obsession starts somewhere.</p><div class=\"originGallery\"><figure><img src=\"diary/origin-logo.svg\" loading=\"lazy\" decoding=\"async\" alt=\"Original Yogi Bear Pizza logo with a bear holding a slice\"><figcaption>before the orange dot.</figcaption></figure><figure><img src=\"diary/origin-menu.svg\" loading=\"lazy\" decoding=\"async\" alt=\"Scalpels & Supper dinner menu covered in handwritten pizza preparation notes\"><figcaption>clinical trials.</figcaption></figure><figure><img src=\"diary/origin-spreadsheet.svg\" loading=\"lazy\" decoding=\"async\" alt=\"Original pizza calculator spreadsheet showing dough weights, hydration and flour ratios\"><figcaption>it started with a spreadsheet. obviously.</figcaption></figure><figure><img src=\"diary/boxes.webp\" loading=\"lazy\" decoding=\"async\" alt=\"Hand-drawn Yogi Bear Pizza boxes\"><figcaption>special delivery.</figcaption></figure></div>");
-     card.addEventListener('close',()=>{if(photoIndex===10)portrait.click()},{once:true});
+     card.addEventListener('close',()=>{if(diary[photoIndex][0]==='diary/boxes')portrait.click()},{once:true});
      return;
    }
-   if(!glasses[photoIndex])return;
-   const r=portrait.querySelector('.exposure').getBoundingClientRect(),[x,y]=glasses[photoIndex];
+   if(!glasses[diary[photoIndex][0]])return;
+   const r=portrait.querySelector('.exposure').getBoundingClientRect(),[x,y]=glasses[diary[photoIndex][0]];
    if(Math.abs((e.clientX-r.left)/r.width-x)<.16&&Math.abs((e.clientY-r.top)/r.height-y)<.115){
      e.stopImmediatePropagation();
      show('clinical assessment','<p><strong>History</strong></p><p>Patient reports making “just one more pizza” for the past several pizzas.</p><p><strong>Exam</strong></p><p>Flour on glasses. Pulse regular until the oven beeps.</p><p><strong>Impression</strong></p><p>Pizza dependence with excellent insight and no desire to change.</p><em>Follow up in 48 hours, after the cold proof.</em>');
