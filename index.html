@@ -1841,6 +1841,26 @@ setupSeasons();
    lastMode=mode;lastTime=now;
    if(switches===4){note('Having trouble committing?');switches=0}
  });
+ const pizzaBounds=new Map();
+ function crustBounds(){
+   const key=pie.currentSrc||pie.src;
+   if(pizzaBounds.has(key))return pizzaBounds.get(key);
+   const width=pie.naturalWidth,height=pie.naturalHeight;
+   const canvas=document.createElement('canvas');
+   canvas.width=width;canvas.height=height;
+   const context=canvas.getContext('2d',{willReadFrequently:true});
+   context.drawImage(pie,0,0);
+   const pixels=context.getImageData(0,0,width,height).data;
+   let left=width,top=height,right=0,bottom=0;
+   for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+     if(pixels[(y*width+x)*4+3]<32)continue;
+     left=Math.min(left,x);right=Math.max(right,x+1);
+     top=Math.min(top,y);bottom=Math.max(bottom,y+1);
+   }
+   const bounds={width,height,left,top,right,bottom};
+   pizzaBounds.set(key,bounds);
+   return bounds;
+ }
  let taps=0,restore;
  function resetPie(){
    taps=0;clearTimeout(restore);
@@ -1849,9 +1869,10 @@ setupSeasons();
  }
  $('bite').onclick=()=>{
    if(art.classList.contains('diagram')){art.classList.remove('diagram');return}
+   if(!pie.complete||!pie.naturalWidth)return;
    clearTimeout(restore);
    taps++;
-   const grid=style==='detroit'?[2,3]:style==='grandma'?[3,3]:null;
+   const grid=style==='detroit'?[3,2]:style==='grandma'?[3,3]:style==='tavern'?[4,4]:null;
    const pieces=grid?grid[0]*grid[1]:8,lastTap=pieces+4;
    if(taps>lastTap){resetPie();return}
    if(taps>=5){
@@ -1859,11 +1880,16 @@ setupSeasons();
      let mask;
      if(grid){
        const [columns,rows]=grid;
+       const b=crustBounds(),cellWidth=(b.right-b.left)/columns,cellHeight=(b.bottom-b.top)/rows;
        const cells=Array.from({length:pieces-eaten},(_,i)=>{
-         const cell=eaten+i;
-         return '<rect x="'+(cell%columns)+'" y="'+Math.floor(cell/columns)+'" width="1" height="1" fill="white"/>';
+         const cell=eaten+i,col=cell%columns,row=Math.floor(cell/columns);
+         const x=col===0?0:b.left+col*cellWidth;
+         const y=row===0?0:b.top+row*cellHeight;
+         const right=col===columns-1?b.width:b.left+(col+1)*cellWidth;
+         const bottom=row===rows-1?b.height:b.top+(row+1)*cellHeight;
+         return '<rect x="'+x+'" y="'+y+'" width="'+(right-x)+'" height="'+(bottom-y)+'" fill="white"/>';
        }).join('');
-       const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+columns+' '+rows+'" preserveAspectRatio="none">'+cells+'</svg>';
+       const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+b.width+' '+b.height+'" preserveAspectRatio="none" shape-rendering="crispEdges">'+cells+'</svg>';
        mask='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
      }else mask='conic-gradient(transparent '+eaten*45+'deg,black 0)';
      pie.style.webkitMaskImage=mask;pie.style.maskImage=mask;
