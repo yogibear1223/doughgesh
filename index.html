@@ -425,7 +425,7 @@ h2{letter-spacing:-.022em}
 <p id="timeNote" class="note">Allow enough time after feeding for your starter to peak. Mixing time includes rests and balling. Adjust both to your routine.</p>
 <div id="warning" role="status"></div>
 <label class="switch"><input type="checkbox" id="shareTime">Include bake time in shared links</label><button id="copy" class="primary">Copy timeline</button></article>
-<article><h2>kitchen schedule<i aria-hidden="true">.</i></h2><p class="note" id="summary"></p><div id="events"></div></article></section>
+<article><h2>kitchen schedule<i aria-hidden="true">.</i></h2><div id="events"></div></article></section>
 
 <section id="method" role="tabpanel" aria-labelledby="methodTab" tabindex="0" hidden><article><div class="methodHead"><h2>method<i aria-hidden="true">.</i></h2><div id="mixSection">
 <div id="mixPicker" role="group" aria-label="Mixing method">
@@ -647,7 +647,7 @@ function render(){
  $('p').disabled=!x.boost;
  for(const btn of document.querySelectorAll('[data-key="p"]'))btn.disabled=!x.boost;
  $('ratioNote').textContent=!ready?'The recipe updates at 100%.':r?'Estimated blend protein is '+r.protein.toFixed(2)+'%.'+(recipe.starter?' Use '+flourNames[r.starter].toLowerCase()+' in the starter.':''):'Select at least one flour with a positive amount.';
- $('ingredients').innerHTML=$('events').innerHTML=$('summary').textContent=$('warning').textContent='';
+ $('ingredients').innerHTML=$('events').innerHTML=$('warning').textContent='';
  $('share').disabled=$('copy').disabled=!valid;
  $('mixSection').hidden=!valid;
  if(!valid){
@@ -763,9 +763,9 @@ function schedule(x,r){
  [bake-10*60000,'Shape and top',shaping(x)+' Use '+r.sauce+' g sauce and '+r.cheese+' g cheese per pizza.'],
  [bake,'Bake the first pizza',baking()]);
  events.sort((a,b)=>a[0]-b[0]);
- $('summary').textContent=recipe.title+' · '+batch(x)+' · '+x.cold+' h cold proof · '+x.h+'% hydration';
+ const copiedSummary=recipe.title+' · '+batch(x)+' · '+x.cold+' h cold proof · '+x.h+'% hydration';
  $('warning').textContent=bake<Date.now()?'This bake time has passed.':events[0][0]<Date.now()?'Some prep times have passed. Choose a later bake if you haven’t started.':'';
- timeline='Doughgesh · '+$('summary').textContent+'\n';
+ timeline='Doughgesh · '+copiedSummary+'\n';
  let lastDay='';
  $('events').innerHTML=events.map(([ms,title,desc])=>{
  const date=new Date(ms),label=date.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
