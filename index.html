@@ -222,7 +222,7 @@ html{scroll-padding-top:calc(100px + env(safe-area-inset-top))}
 html.punOpen{overflow:hidden}
 :is(#cheesePage,#authorPage){margin:0;border:none;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:#0b0b0b;color:var(--flour);overscroll-behavior:contain}
 :is(#cheesePage,#authorPage)::backdrop{background:#0b0b0b}
-:is(#cheesePage,#authorPage) a:not(.brand){display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--accent);font:600 .94rem var(--sans)}
+:is(#cheesePage,#authorPage) a[href="#"]:not(.brand){display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--accent);font:600 .94rem var(--sans)}
 @media(min-width:760px){
  .punWrap ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:26px}
 }
@@ -407,9 +407,13 @@ h2{letter-spacing:-.022em}
 
 
 .methodLink>small{display:block;color:var(--muted);margin-top:6px}
-#authorLink{position:relative;color:inherit;font:inherit;text-decoration:none;white-space:nowrap}
-#authorLink:after{content:"";position:absolute;inset:-6px -2px}
-#authorLink:focus-visible,#portrait:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+.credit small a{position:relative;color:inherit;font:inherit;text-decoration:none;white-space:nowrap}
+.credit small a:after{content:"";position:absolute;inset:-6px -2px}
+.credit small a:focus-visible,#portrait:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+.extraWrap{display:flex;flex-direction:column;min-height:100%}
+.extraWrap>*{flex-shrink:0}
+.extraWrap>.credit{width:100%;margin-top:auto;padding-top:28px}
+.extraWrap>a{align-self:flex-start}
 .extraWrap header{position:sticky;top:0;z-index:2;background:#0b0b0b}
 .authorCopy{display:grid;justify-items:center}
 @media(min-width:760px){
@@ -1488,7 +1492,25 @@ for(const {link,page} of extras){
   e.preventDefault();
   history.pushState({fromRecipe:true},'',link.hash);syncExtra()
  };
- page.querySelectorAll('a').forEach(a=>a.onclick=leaveExtra);
+ page.querySelectorAll('a[href="#"]').forEach(a=>a.onclick=leaveExtra);
+ const footer=document.querySelector('body > footer.credit').cloneNode(true);
+ for(const a of footer.querySelectorAll('a')){
+  a.removeAttribute('id');
+  if(a.hash===link.hash)a.setAttribute('aria-current','page');
+  a.onclick=e=>{
+   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+   e.preventDefault();
+   if(a.hash===location.hash){
+    page.scrollTop=0;
+    page.querySelector('header .brand').focus({preventScroll:true});
+    return;
+   }
+   // Keep both hidden pages in one history slot so Back returns to the recipe.
+   history.replaceState(history.state,'',a.hash);
+   syncExtra();
+  };
+ }
+ page.querySelector('.extraWrap').append(footer);
  page.oncancel=leaveExtra;
 }
 window.addEventListener('popstate',syncExtra);
