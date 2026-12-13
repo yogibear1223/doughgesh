@@ -29,9 +29,7 @@ button:active{opacity:.65}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .row,header,.track,.item,.step,.metrics,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
 header{height:68px}
-#preset{flex:none;margin-left:auto;font-size:var(--caption);background:#2b211a;border:1px solid #62452e;padding:0 13px;border-radius:24px;white-space:nowrap}
-@media(max-width:374px){#preset span{display:none}}
-@media(max-width:420px){header .brand{font-size:clamp(24px,7.4vw,32px)}#preset{font-size:var(--caption);padding-inline:8px}body header{gap:8px}}
+@media(max-width:420px){header .brand{font-size:clamp(24px,7.4vw,32px)}body header{gap:8px}}
 .brand{font:700 2rem/1 var(--serif);letter-spacing:-.032em;font-variation-settings:"opsz" 34;padding-top:.1em;margin:0}
 
 
@@ -204,9 +202,14 @@ html{scroll-padding-top:calc(100px + env(safe-area-inset-top))}
 }
 .credit{font-size:.8125rem;line-height:1.55;color:var(--muted);text-align:center;text-wrap:balance;margin:24px auto 6px;padding-top:16px;border-top:1px solid var(--line)}
 @media print{.hero h1.flying{visibility:visible!important;transform:none!important}}
-.stylePicker{position:relative;margin-left:auto;flex:none}
-.stylePicker:after{content:"";position:absolute;right:16px;top:17px;width:7px;height:7px;transform:rotate(45deg);border:solid var(--accent);border-width:0 2px 2px 0;pointer-events:none}
-.stylePicker #preset{appearance:none;-webkit-appearance:none;padding:0 34px 0 16px;height:44px;color:var(--accent);cursor:pointer;font:600 16px var(--sans)}
+.stylePicker{position:relative;margin-left:auto;flex:none;height:44px;display:flex;align-items:center}
+.stylePicker #preset{appearance:none;-webkit-appearance:none;position:absolute;inset:0;width:100%;height:100%;font:400 16px var(--sans);cursor:pointer;opacity:0;margin:0}
+#styleLabel{display:flex;align-items:center;gap:8px;padding:6px 9px;color:#ded2c1;font:500 14px/1.25 var(--sans);border-radius:8px;pointer-events:none}
+#styleLabel:after{content:"";width:6px;height:6px;border:solid #c9b69d;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+#preset:focus-visible+#styleLabel{outline:1px solid var(--accent);outline-offset:1px}
+@media(hover:hover){.stylePicker:hover #styleLabel{background:#211e1b;color:var(--flour)}}
+header #share{background:radial-gradient(circle,#222 16px,transparent 17px)}
+header #share svg{width:16px;height:18px}
 .stylePicker option{color:var(--flour);background:#202020}
 .batchHeading{display:flex;align-items:center;justify-content:space-between;gap:6px}
 #batchReset{font-size:var(--caption);padding:0 3px}
@@ -215,7 +218,7 @@ html{scroll-padding-top:calc(100px + env(safe-area-inset-top))}
 #panFields{margin:0 0 8px}
 #batch .field{min-width:0}
 #mini .brief{flex-wrap:wrap}
-@media(max-width:370px){.stylePicker #preset{padding:0 23px 0 9px;font-size:15px}.stylePicker:after{right:10px}header .brand{font-size:23px}body header{gap:4px}}
+@media(max-width:370px){header .brand{font-size:23px}body header{gap:4px}}
 @media print{.stylePicker,#batchReset{display:none}}
 @media screen{
 main{gap:14px}
@@ -269,7 +272,7 @@ nav{padding:2px;border-radius:13px}
 }
 @media(max-width:759px){
 header{height:60px;margin:0}
-#calc .hero{min-width:0;width:min(100%,31svh,265px);min-width:min(100%,214px)}
+#calc .hero{width:min(100%,clamp(214px,31svh,265px));min-width:0;aspect-ratio:1 / var(--cropHeight,1)}
 .hero~div{padding-top:2px}
 main{gap:10px}
 article{padding:12px}
@@ -316,7 +319,7 @@ h3,h4,.event strong{font-size:1.22rem;line-height:1.28;letter-spacing:normal}
 </style></head><body>
 <header><div class="brand">dough<span class="gesh">gesh</span><i>.</i></div><div class="stylePicker"><select id="preset" aria-label="Dough style">
 <option value="artisan">Artisan</option><option value="basic">Basic</option><option value="tavern">Tavern</option><option value="detroit">Detroit</option><option value="grandma">Grandma</option>
-</select></div><button class="action" id="share" aria-label="Share recipe"><svg width="19" height="22" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 15V2m-5 5 5-5 5 5M5 10H2v12h16V10h-3"/></svg></button></header>
+</select><span id="styleLabel" aria-hidden="true">Artisan</span></div><button class="action" id="share" aria-label="Share recipe"><svg width="19" height="22" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 15V2m-5 5 5-5 5 5M5 10H2v12h16V10h-3"/></svg></button></header>
 <div id="mini"><button type="button" id="backToBatch" title="Back to pizza settings"><span id="dock" aria-hidden="true"></span><span class="brief"><span class="recipeName"><span id="titleDock">Artisan NY-Style Pizza</span><i aria-hidden="true">.</i></span><strong id="shortBatch"></strong><span id="shortWeights"></span></span><svg aria-label="Back to top" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l7-7 7 7M12 6v14"/></svg></button></div>
 <main>
 <section id="calc">
@@ -435,10 +438,19 @@ function pan(x){
 function batch(x){
  return recipe.depth?x.n+' '+(x.n===1?'pan':'pans')+' · '+(recipe.w?x.length+'″ × '+x.width+'″':x.d+'″ round'):x.n+' × '+x.d+'″ '+(x.n===1?'pizza':'pizzas')
 }
+// Baseline and visible bottom edge, in fractions of the square photo canvas.
+const framing={
+ artisan:[.105,.860],basic:[.105,.843],tavern:[.105,.842],
+ detroit:[.265,.783],grandma:[.210,.834]
+};
 function configure(name){
  style=Object.prototype.hasOwnProperty.call(recipes,name)?name:'artisan';
  recipe=recipes[style];
  $('preset').value=style;
+ $('styleLabel').textContent=style[0].toUpperCase()+style.slice(1);
+ const [baseline,bottom]=framing[style];
+ // Reserve the same optical space above the title and below each crust.
+ $('hero').style.setProperty('--cropHeight',String(bottom-baseline+.16));
  const photo=$('piePhoto');
  photo.src=style==='artisan'?'artisan-basil-6cc9a9.webp':style+'.webp';
  photo.alt=recipe.title+' with '+({artisan:'fresh basil and a blistered golden crust',basic:'golden melted cheese',tavern:'edge-to-edge cheese',detroit:'two stripes of tomato sauce and basil',grandma:'dollops of tomato sauce and shredded basil'})[style];
@@ -741,6 +753,9 @@ function updateHero(){
  const target=titleDock.getBoundingClientRect();
  const y=Math.max(0,window.scrollY);
  const start=rect.top+y;
+ const baseline=framing[style][0];
+ const trim=rect.height<rect.width-1 ? rect.width*(baseline-.11):0;
+ const photoCenter=rect.width/2-trim;
  const finish=Math.max(1,start+rect.height-mini.offsetHeight-12);
  const p=clamp(y/finish);
  const reduced=motion.matches;
@@ -749,7 +764,7 @@ function updateHero(){
  const size=mix(rect.width,dock.width/.75,t);
  const x=mix(rect.left+rect.width/2,dock.left+dock.width/2,reduced?t:ease(clamp(p/.84)));
  const clearance=reduced?0:Math.min(44,rect.width*.115)*ease(clamp(p/.46))*(1-ease(clamp((p-.69)/.31)));
- const centerY=reduced&&t===0?rect.top+rect.height/2:mix(start+rect.height/2,dock.top+dock.height/2,t)+clearance;
+ const centerY=reduced&&t===0?rect.top+photoCenter:mix(start+photoCenter,dock.top+dock.height/2,t)+clearance;
  art.style.transform='translate3d('+(x-size/2)+'px,'+(centerY-size/2)+'px,0) scale('+(size/400)+')';
  art.classList.add('travelling');
  // Gradually unbend an arc of constant length around its midpoint.
@@ -766,7 +781,7 @@ function updateHero(){
  const fontScale=mix(rect.width/400,target.height/(1.15*32),reduced?t:ease(clamp(p/.82)));
  const base=target.top+target.height*.79;
  // Match the baseline to the visible top crust of each cutout.
- const offset=rect.width*(style==='detroit' ? .265 : style==='grandma' ? .21 : .105);
+ const offset=rect.width*baseline-trim;
  const ty=reduced&&t===0?rect.top+offset:mix(start+offset,base,t);
  title.classList.add('flying');
  title.style.transform='translate3d('+(tx-200*fontScale)+'px,'+(ty-42*fontScale)+'px,0) scale('+fontScale+')';
