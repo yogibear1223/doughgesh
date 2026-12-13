@@ -415,7 +415,6 @@ h2{letter-spacing:-.022em}
 #portrait{display:block;position:relative;width:min(78%,36svh,300px);padding:0;border:0;background:none;cursor:pointer;transform:rotate(-3deg);transition:transform .28s ease}
 #portrait[aria-pressed=true]{transform:rotate(3deg)}
 #portrait img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:center 29%;filter:url(#emberInk)}
-#portrait img.natural{filter:sepia(.1) saturate(.96);object-position:center 60%}
 #photoCaption{overflow-wrap:anywhere;text-align:left}
 #portrait .print{display:block;border:7px solid var(--flour);background:var(--flour);box-shadow:0 10px 28px #0008}
 #portrait .caption{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:10px 4px 3px;color:#29170f;font:italic 550 clamp(.94rem,4.2vw,1.1rem)/1.15 var(--serif)}
@@ -1298,8 +1297,7 @@ portrait.onclick=()=>{
  const photo=portrait.querySelector('img');
  photo.src=file+'.webp';
  photo.alt=alt;
- photo.classList.toggle('natural',focus===undefined);
- photo.style.objectPosition=focus===undefined?'':'center '+focus+'%';
+ photo.style.objectPosition='center '+(focus??60)+'%';
  portrait.classList.toggle('tilted',photoIndex%2===1);
  $('photoCaption').textContent=caption;
  preloadPrint();
