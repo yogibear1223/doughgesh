@@ -382,12 +382,13 @@ h2{letter-spacing:-.022em}
 #events h4 span:last-child{font:700 .94rem/1.3 var(--sans);letter-spacing:.065em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
 #events .event:has(+h4){border-bottom:0}
 @media print{#events h4{border:1px solid #888;border-left:3px solid black}}
-.methodLink,.timelineBack{display:inline-block;color:var(--accent);font:600 .875rem/1.5 var(--sans);white-space:nowrap;text-decoration:none;padding:3px 0}
-.methodLink b{font:700 1.12rem/1 var(--serif);letter-spacing:-.025em;color:var(--flour)}
+.timelineBack{display:inline-block;color:var(--accent);font:600 .875rem/1.5 var(--sans);white-space:nowrap;text-decoration:none;padding:3px 0}
+.methodLink{display:inline-block;max-width:100%;color:inherit;text-decoration:none;padding:6px 0;margin:-6px 0}
+.methodLink span{color:#cb9265;font:600 .82rem/1 var(--sans);vertical-align:.12em}
 .timelineBack{margin-bottom:8px}
-.timelineBack:hover,.methodLink:hover b{text-decoration:underline;text-underline-offset:3px}
-@media print{.timelineBack,.methodLink{display:none}}
-.methodLink i{font-style:normal;color:var(--ember)}
+.timelineBack:hover{text-decoration:underline;text-underline-offset:3px}
+@media print{.timelineBack,.methodLink span{display:none}}
+
 .methodLink:hover,.methodLink:focus-visible{color:var(--accent)}
 .event>small{display:block;color:var(--muted);margin-top:6px}
 </style>
@@ -949,7 +950,7 @@ function schedule(x,r,prep,parts){
  let lastDay='';
  $('events').innerHTML=events.map(([ms,title,desc,key,more=""])=>{
  const {amounts:items,caption}=parts[key];
- const shortcut='<a class="methodLink" href="#step-'+key+'">View <b>method<i>.</i></b> <span aria-hidden="true">↗</span></a>';
+ const shortcut='<a class="methodLink" href="#step-'+key+'" aria-label="'+title+' — View method">'+title+'&nbsp;<span aria-hidden="true">↗︎</span></a>';
  const date=new Date(ms);
  const day=date.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
  const weekday=date.toLocaleDateString('en-US',{weekday:'long'});
@@ -958,7 +959,7 @@ function schedule(x,r,prep,parts){
  lastDay=day;
  const clock=date.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
  const zone=new Intl.DateTimeFormat('en-US',{timeZoneName:'short'}).formatToParts(date).find(p=>p.type==='timeZoneName')?.value||'';
- return heading+'<div class="event" id="event-'+key+'"><time datetime="'+date.toISOString()+'">'+clock+'<small>'+zone+'</small></time><strong>'+title+'</strong>'+ingredientList(items,caption)+'<p>'+desc+' '+shortcut+'</p>'+more+'</div>'
+ return heading+'<div class="event" id="event-'+key+'"><time datetime="'+date.toISOString()+'">'+clock+'<small>'+zone+'</small></time><strong>'+shortcut+'</strong>'+ingredientList(items,caption)+'<p>'+desc+'</p>'+more+'</div>'
  }).join('')
 }
 function change(k){if(['boost','length','width'].includes(k)||keys.slice(0,8).includes(k))checks.clear();render()}
