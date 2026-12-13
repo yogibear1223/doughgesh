@@ -327,7 +327,7 @@ article{padding:12px}
 #method .methodPart+.methodPart{border-top:1px solid var(--line)}
 #method .methodPart h3{margin:0}
 #method .methodPart:last-child{padding-bottom:0}
-#method .stepAmounts{padding-left:1.25em;list-style:disc;font-size:var(--caption);color:var(--muted);font-weight:400;line-height:1.55;margin:4px 0 6px;font-variant-numeric:tabular-nums}
+:is(#method,#events) .stepAmounts{padding-left:1.25em;list-style:disc;font-size:var(--caption);color:var(--muted);font-weight:400;line-height:1.55;margin:4px 0 6px;font-variant-numeric:tabular-nums}
 #method .methodPart p,.event p{max-width:64ch}
 
 body{font-kerning:normal;font-optical-sizing:auto}
@@ -337,8 +337,8 @@ h3,h4,.event strong{font-size:1.25rem;line-height:1.28;letter-spacing:-.006em;te
 .item span{line-height:1.38;padding:8px 0;min-width:0;overflow-wrap:anywhere}
 .note{font-size:1rem}
 #method article p b,.event p b{font-weight:650}
-#method .stepAmounts{font-size:.9375rem;line-height:1.48;letter-spacing:.012em;margin:7px 0 10px;padding-left:1.1em}
-#method .stepAmounts li::marker{font-size:.78em;color:#cb9265}
+:is(#method,#events) .stepAmounts{font-size:.9375rem;line-height:1.48;letter-spacing:.012em;margin:7px 0 10px;padding-left:1.1em}
+:is(#method,#events) .stepAmounts li::marker{font-size:.78em;color:#cb9265}
 #method .methodPart h3{display:flex;align-items:baseline;gap:.55em;color:var(--flour)}
 .stepIndex{font:650 .8125rem/1.3 var(--sans);color:var(--accent);letter-spacing:.075em;font-variant-numeric:tabular-nums}
 .event strong{color:var(--flour)}
@@ -382,6 +382,10 @@ h2{letter-spacing:-.022em}
 #events h4 span:last-child{font:700 .94rem/1.3 var(--sans);letter-spacing:.065em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
 #events .event:has(+h4){border-bottom:0}
 @media print{#events h4{border:1px solid #888;border-left:3px solid black}}
+.methodLink{font:700 1.16em/1 var(--serif);letter-spacing:-.025em;color:var(--flour);text-decoration:underline dotted var(--accent) 1px;text-underline-offset:3px;white-space:nowrap}
+.methodLink i{font-style:normal;color:var(--ember)}
+.methodLink:hover,.methodLink:focus-visible{color:var(--accent)}
+.event>small{display:block;color:var(--muted);margin-top:6px}
 </style>
 <style id="starterStyles">
 #advanced #feedBox{grid-column:1/-1}
@@ -772,7 +776,7 @@ function render(){
    $(id).hidden=!open;btn.setAttribute('aria-expanded',String(open))
   };
  }
- schedule(x,r,prep);method(x,r,weights,prep);save()
+ schedule(x,r,prep,weights);method(x,r,weights,prep);save()
 }
 for(const button of [$('hand'),$('mixer')]){
  button.onpointerenter=button.onpointermove=e=>{if(e.pointerType!=='touch')button.setAttribute('data-over','')};
@@ -792,12 +796,16 @@ function baking(){
  if(recipe.depth)return 'Bake in the pan until the center is cooked through and the bottom is crisp.';
  return 'Ideally, bake on a preheated pizza steel at 550°F for 7–8 minutes. Rest on a cooling rack for 1–2 minutes before enjoying.';
 }
+function ingredientList(amounts,caption=''){
+ if(!amounts?.length)return '';
+ return (caption?'<small>'+caption+'</small>':'')+'<ul class="stepAmounts" role="list">'+amounts.map(item=>'<li>'+item+'</li>').join('')+'</ul>';
+}
 function method(x,r,weights,prep){
  $('hand').setAttribute('aria-pressed',String(!mixerMode));
  $('mixer').setAttribute('aria-pressed',String(mixerMode));
  const steps=[];
  function step(title,amounts,body,caption=''){
-  const line=amounts?(caption?'<small>'+caption+'</small>':'')+'<ul class="stepAmounts" role="list">'+amounts.map(item=>'<li>'+item+'</li>').join('')+'</ul>':'';
+  const line=ingredientList(amounts,caption);
   steps.push('<div class="methodPart"><h3><span class="stepIndex">'+String(steps.length+1).padStart(2,'0')+'</span>'+title+'</h3>'+line+'<p>'+body+'</p></div>');
  }
  const amounts=(...ids)=>ids.map(id=>weights[id]).filter(Boolean);
@@ -842,7 +850,7 @@ function starterPlan(x,r){
  const add=(offset,title,desc,amounts=[],repeat=0)=>steps.push({offset,title,desc,amounts,repeat});
  if(starterMode==='active'){
   const note='Have '+need+' g of active, 100% hydration starter at peak rise when you mix. No extra feeds are scheduled.';
-  add(0,'Check your starter',note);
+  add(0,'Check your starter','Use a 100% hydration starter at peak rise when you mix.',[need+' g Active Sourdough Starter']);
   return {steps,supplies,note};
  }
  const flour=flourNames[r.starter],seed=Math.ceil((need+10)/3),extra=Number((3*seed-need).toFixed(1));
@@ -863,7 +871,7 @@ function starterPlan(x,r){
   water+=4+2*count;
   add(start,'Start a small sourdough starter','Use a scale accurate to 0.1 g. Stir together and leave at room temperature for 24 hours.'+safe,['2 g Whole Wheat Flour','2 g Water']);
   add(start+24,'First feeding','Keep 2 g of starter and discard the rest. Mix in the flour and water. Wait 24 hours.',['2 g Starter','2 g Unbleached All-Purpose Flour','2 g Water']);
-  add(start+48,'Feed every 12 hours','At each feed, keep 2 g starter, discard the remaining 4 g and stir in 2 g unbleached all-purpose flour and 2 g water. Repeat until the scheduled build.',['2 g Starter','2 g Unbleached All-Purpose Flour','2 g Water'],count);
+  add(start+48,'Feed every 12 hours','At each feed, keep the listed amount of starter, discard the rest and stir in the flour and water. Repeat until the scheduled build.',['2 g Starter','2 g Unbleached All-Purpose Flour','2 g Water'],count);
   add(check,'Check the rise before continuing','An early burst of bubbles can be misleading. '+ready);
  }else if(dry){
   supplies.push(['Dried Starter',2]);water+=8;finalFlour+=6;
@@ -880,14 +888,14 @@ function starterPlan(x,r){
  supplies.push(['Water',water]);
  sizes.forEach((g,i)=>{
   const last=i===sizes.length-1;
-  add(build+i*12,last?'Prepare the sourdough starter':'Build up the starter','Keep '+g+' g starter. Mix in '+g+' g '+flour+' and '+g+' g water to make '+3*g+' g. '+(last?'Allow about '+x.feed+' hours. Use at peak rise.':'Wait until risen before feeding again.'),[g+' g Starter',g+' g '+flour,g+' g Water']);
+  add(build+i*12,last?'Prepare the sourdough starter':'Build up the starter','Mix the measured starter with the flour and water to make '+3*g+' g. '+(last?'Allow about '+x.feed+' hours. Use at peak rise.':'Wait until risen before feeding again.'),[g+' g Starter',g+' g '+flour,g+' g Water']);
  });
  add(0,'Save some for next time','Set aside <b>'+need+' g</b> of ripe starter for the dough. Spread the remaining <b>about '+extra+' g</b> paper-thin on parchment. Air-dry at room temperature until completely brittle. Break into flakes and store airtight in a dated jar in a cool, dark place.');
  const note=(fresh?'Allow at least two weeks. ':dry?'Start with 2 g of dried flakes. ':'Start with 5 g of refrigerated starter. ')+'The final feed makes '+3*seed+' g. Use '+need+' g for the dough and dry about '+extra+' g for next time.';
  return {steps,supplies,note};
 }
 $('bakeReset').onclick=$('moveBake').onclick=()=>{autoBake=true;render()};
-function schedule(x,r,prep){
+function schedule(x,r,prep,weights){
  const now=Date.now(),hr=3600000;
  const mixLead=hr*(x.warm+x.cold)+methodMinutes()*60000;
  // Poolish and starter can be prepared in parallel before mixing.
@@ -906,17 +914,17 @@ function schedule(x,r,prep){
     const stamps=Array.from({length:e.repeat},(_,i)=>new Date(ms+i*12*hr).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}));
     more='<details class="feedDays"><summary>All '+e.repeat+' feeding times</summary>'+stamps.map(t=>'<div>'+t+'</div>').join('')+'</details>';
    }
-   events.push([ms,e.title,(e.amounts.length&&e.title!=='Prepare the sourdough starter'&&e.title!=='Build up the starter'&&!e.repeat?e.amounts.join(' · ')+'<br>':'')+e.desc,more]);
+   events.push([ms,e.title,e.desc,more,e.amounts,e.repeat?'Per feeding':'']);
   }
-  const fl=r.pool.map((v,i)=>v>0?(v*r.flour).toFixed(1)+' g '+flourNames[i].toLowerCase():'').filter(Boolean).join(', ');
-  events.push([mix-24*hr,'Make the poolish','Mix '+fl+', '+r.grams[1].toFixed(1)+' g water and '+r.grams[2].toFixed(2)+' g active dry yeast. Cover and refrigerate for 24 hours.']);
+  const poolItems=['pool0','pool1','pool2','pool3',1,2].map(id=>weights[id]).filter(Boolean);
+  events.push([mix-24*hr,'Make the poolish','Stir the flour, water and yeast together. Cover and refrigerate for 24 hours.','',poolItems]);
  }
  const how=mixerMode?' with a stand mixer':' by hand';
- events.push([mix,'Mix the dough','Mix'+how+' as shown in Method. '+methodDuration()],
+ events.push([mix,'Mix the dough','Mix'+how+' as shown in <a class="methodLink" href="#method">method<i>.</i></a> '+methodDuration()],
  [ball,'Start the cold proof','Refrigerate '+x.n+' × '+Math.round(r.ball)+' g for '+x.cold+' hours.'],
  [bake-x.warm*hr,'Take the dough out','Let the dough relax at room temperature for '+x.warm+' hour'+(x.warm===1?'':'s')+'.'],
  [bake-hr,recipe.depth?'Preheat the oven':'Preheat the steel',preheat()],
- [bake-10*60000,'Shape and top',shaping(x)+' Use '+r.sauce+' g sauce and '+r.cheese+' g cheese per pizza.'],
+ [bake-10*60000,'Shape and top',shaping(x),'',[r.sauce+' g Sauce',r.cheese+' g Cheese'],'Suggested per pizza'],
  [bake,'Bake the first pizza',baking()]);
  events.sort((a,b)=>a[0]-b[0]);
  if(events[0][0]<now){
@@ -925,7 +933,7 @@ function schedule(x,r,prep){
   $('moveBake').hidden=false;
  }
  let lastDay='';
- $('events').innerHTML=events.map(([ms,title,desc,more=""])=>{
+ $('events').innerHTML=events.map(([ms,title,desc,more="",items,caption])=>{
  const date=new Date(ms);
  const day=date.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
  const weekday=date.toLocaleDateString('en-US',{weekday:'long'});
@@ -934,7 +942,7 @@ function schedule(x,r,prep){
  lastDay=day;
  const clock=date.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
  const zone=new Intl.DateTimeFormat('en-US',{timeZoneName:'short'}).formatToParts(date).find(p=>p.type==='timeZoneName')?.value||'';
- return heading+'<div class="event"><time datetime="'+date.toISOString()+'">'+clock+'<small>'+zone+'</small></time><strong>'+title+'</strong><p>'+desc+'</p>'+more+'</div>'
+ return heading+'<div class="event"><time datetime="'+date.toISOString()+'">'+clock+'<small>'+zone+'</small></time><strong>'+title+'</strong>'+ingredientList(items,caption)+'<p>'+desc+'</p>'+more+'</div>'
  }).join('')
 }
 function change(k){if(['boost','length','width'].includes(k)||keys.slice(0,8).includes(k))checks.clear();render()}
@@ -1013,6 +1021,14 @@ $('sendRecipe').onclick=async()=>{
  copyText(url.href)
 };
 render();
+$('events').onclick=e=>{
+ if(!e.target.closest('a.methodLink')||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();
+ activatePanel('method');
+ const tab=$('methodTab');
+ tab.focus({preventScroll:true});
+ window.scrollBy(0,tab.parentElement.getBoundingClientRect().top-$('mini').offsetHeight-12);
+};
 const panels=['list','method','plan'];
 function activatePanel(id){
  for(const key of panels){
