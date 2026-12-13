@@ -354,7 +354,7 @@ h2{letter-spacing:-.022em}
 #mini .recipeName{padding-top:.08em}
 @media(max-width:370px){.item span{font-size:1rem}}
 #shareBox{position:relative;flex:none}
-#shareOptions{position:absolute;right:0;top:100%;z-index:30;width:182px;padding:4px;border-radius:14px;background:#222;border:1px solid #41403e;box-shadow:0 10px 32px #0009}
+#shareOptions{position:absolute;right:0;top:100%;z-index:30;width:min(220px,85vw);padding:4px;border-radius:14px;background:#222;border:1px solid #41403e;box-shadow:0 10px 32px #0009}
 #shareOptions button{display:flex;align-items:center;gap:11px;width:100%;padding:0 12px;min-height:46px;font-size:.95rem;font-weight:500;cursor:pointer;border-radius:10px;color:var(--flour)}
 #shareOptions svg{width:17px;height:17px;fill:none;stroke:var(--accent);stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 #shareOptions button:is(:hover,:focus-visible){background:#35332f}
@@ -386,11 +386,20 @@ h2{letter-spacing:-.022em}
 #events .event:has(+h4){border-bottom:0}
 @media print{#events h4{border:1px solid #888;border-left:3px solid black}}
 #timings #feedBox{grid-column:1/-1}
+#shareOptions .switch{padding:0 10px;gap:10px;border-bottom:1px solid var(--line);font-weight:500}
+#starterChoice{border-top:1px solid var(--line);margin-top:12px}
+#starterChoice .switch{font-size:1rem;gap:10px;font-weight:600}
+#starterChoice .note{margin-top:0}
+#moveBake{color:var(--accent);font-size:.9375rem;text-align:left}
+#events .feedDays{background:none;padding:0;border-radius:0;color:var(--muted);font-size:.94rem}
+#events .feedDays summary{font-size:.94rem;color:var(--accent)}
+#events .feedDays div{padding:6px 0;border-bottom:1px solid var(--line)}
 </style></head><body>
 <header><div class="brand">dough<span class="gesh">gesh</span><i>.</i></div><div class="stylePicker"><select id="preset" aria-label="Dough style">
 <option value="artisan">Artisan</option><option value="basic">Basic</option><option value="tavern">Tavern</option><option value="detroit">Detroit</option><option value="grandma">Grandma</option>
 </select><span id="styleLabel" aria-hidden="true">Artisan</span></div><div id="shareBox"><button class="action" id="share" aria-expanded="false" aria-controls="shareOptions" aria-label="Share recipe"><svg width="19" height="22" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 15V2m-5 5 5-5 5 5M5 10H2v12h16V10h-3"/></svg></button>
 <div id="shareOptions" role="group" aria-label="Recipe actions" hidden>
+<label class="switch"><input type="checkbox" id="shareTime">Include bake time</label>
 <button id="sendRecipe"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V2M7 7l5-5 5 5M6 10H3v12h18V10h-3"/></svg><span id="sendLabel">Share recipe</span></button>
 <button id="printRecipe"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v7H6zM17 11h1"/></svg>Print recipe</button>
 </div></div></header>
@@ -427,9 +436,11 @@ h2{letter-spacing:-.022em}
 <div id="ingredients"></div><button class="action" id="clear">Clear checkmarks</button></article></section><section id="plan" role="tabpanel" aria-labelledby="planTab" tabindex="0" hidden class="grid"><article><h2>timeline<i aria-hidden="true">.</i></h2><p class="note">Choose when the first pizza goes into the oven. All times are local.</p>
 <label class="field">First pizza in the oven<input type="datetime-local" id="bake"></label>
 <div class="controls" id="timings"></div>
-<p id="timeNote" class="note">Set feed to peak to match your starter.</p>
-<div id="warning" role="status"></div>
-<label class="switch"><input type="checkbox" id="shareTime">Include bake time in shared links</label></article>
+<p id="timeNote" class="note">Hours from feeding until your starter peaks.</p>
+<div id="starterChoice" hidden><label class="switch"><input type="checkbox" id="scratchStarter" aria-controls="starterInfo events">Need a starter?</label>
+<p class="note" id="starterInfo" hidden></p></div>
+<div id="warning" role="status"></div><button id="moveBake" class="action" hidden></button>
+</article>
 <article><h2>kitchen schedule<i aria-hidden="true">.</i></h2><div id="events"></div></article></section>
 
 <section id="method" role="tabpanel" aria-labelledby="methodTab" tabindex="0" hidden><article><div class="methodHead"><h2>method<i aria-hidden="true">.</i></h2><div id="mixSection">
@@ -567,6 +578,7 @@ function configure(name){
  $('panFields').hidden=!recipe.w;
  $('panInfo').hidden=!recipe.depth;
  $('feedBox').hidden=!recipe.starter;
+ $('starterChoice').hidden=!recipe.starter;
  $('timeNote').hidden=!recipe.starter;
  $('methodDuration').textContent=methodDuration();
  return {d:recipe.w?14:recipe.d,length:recipe.w?recipe.d:8,width:recipe.w||10,n:recipe.n,h:recipe.h,p:13,b:recipe.pool?83:100,a:recipe.pool?3:0,z:recipe.pool?9:0,s:recipe.pool?5:0}
@@ -588,6 +600,7 @@ for(const k of keys)$(k).value=(shared?query.get(k):saved[k])??initialDefaults[k
 $('bake').value=(shared?query.get('bake'):saved.bake)||defaultDate();
 $('percent').checked=!!saved.percent;
 $('shareTime').checked=query.has('bake');
+$('scratchStarter').checked=shared?query.get('starter')==='new':!!saved.scratchStarter;
 let checks=new Set(shared?[]:saved.checks||[]),valid=false;
 for(const k of flours){
  $('use'+k).checked=$(k).valueAsNumber>0;
@@ -615,7 +628,7 @@ function state(){
 }
 function save(){
  if(!valid)return;
- try{localStorage.setItem('doughgesh',JSON.stringify({...state(),recipeRevision:2,mixerMode,parts:Object.fromEntries(flours.map(k=>[k,$(k).valueAsNumber])),bake:$('bake').value,percent:$('percent').checked,checks:[...checks]}))}catch{}
+ try{localStorage.setItem('doughgesh',JSON.stringify({...state(),recipeRevision:2,mixerMode,scratchStarter:$('scratchStarter').checked,parts:Object.fromEntries(flours.map(k=>[k,$(k).valueAsNumber])),bake:$('bake').value,percent:$('percent').checked,checks:[...checks]}))}catch{}
 }
 function syncSliders(){
  for(const k of ['d','n']){
@@ -658,6 +671,8 @@ function render(){
  for(const btn of document.querySelectorAll('[data-key="p"]'))btn.disabled=!x.boost;
  $('ratioNote').textContent=!ready?'The recipe updates at 100%.':r?'Estimated blend protein is '+r.protein.toFixed(2)+'%.'+(recipe.starter?' Use '+flourNames[r.starter].toLowerCase()+' in the starter.':''):'Select at least one flour with a positive amount.';
  $('ingredients').innerHTML=$('events').innerHTML=$('warning').textContent='';
+ $('moveBake').hidden=true;
+ $('starterInfo').hidden=true;
  $('share').disabled=!valid;
  $('mixSection').hidden=!valid;
  if(!valid){
@@ -755,15 +770,50 @@ function preheat(){
  if(style==='detroit')return 'Preheat to 450°F with the rack in the middle. Preheat a steel if you want a crisper finish.';
  return recipe.depth?'Prepare the oven for pan baking. Follow the temperature limits for your pan.':'Preheat the pizza steel at 550°F for one hour.';
 }
+function addStarterPlan(events,mix,x,r){
+ const hr=3600000,half=12*hr,finalFeed=mix-x.feed*hr;
+ const need=Number(r.grams[3].toFixed(1)),seed=Math.ceil((need+10)/3);
+ const flour=flourNames[r.starter],extra=Number((3*seed-need).toFixed(1));
+ const sizes=[seed];
+ while(sizes[0]>6)sizes.unshift(Math.ceil(sizes[0]/3));
+ const build=finalFeed-(sizes.length-1)*half;
+ // Finish two weeks of small feeds before the poolish or the first larger feed.
+ const check=Math.min(build,mix-24*hr);
+ const cycles=Math.ceil((build-check)/half);
+ const start=build-(28+cycles)*half;
+ const shortDate=ms=>new Date(ms).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+ const clock=ms=>new Date(ms).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+ $('starterInfo').hidden=false;
+ $('starterInfo').textContent='Start '+shortDate(start)+'. Allow at least two weeks. The final feed makes '+3*seed+' g for '+need+' g in the dough and about '+extra+' g to dry.';
+ events.push([start,'Start a small sourdough starter','Use a scale accurate to 0.1 g. Mix 2 g whole wheat flour and 2 g water in a small, clean jar. Cover loosely, mark the level and leave at room temperature for 24 hours. If you see mold or pink or orange streaks, discard the entire starter and start over with a clean jar.'],
+ [start+24*hr,'First feeding','Keep 2 g of starter and discard the rest. Stir in 2 g unbleached all-purpose flour and 2 g water. Mark the level, cover loosely and wait 24 hours.']);
+ const times=[];
+ for(let ms=start+48*hr;ms<build;ms+=half)times.push(ms);
+ const rows=[];
+ for(let i=0;i<times.length;i+=2)rows.push('<div>'+times.slice(i,i+2).map(ms=>shortDate(ms)+' · '+clock(ms)).join(' &nbsp; / &nbsp; ')+'</div>');
+ events.push([times[0],'Feed every 12 hours','Through '+shortDate(times.at(-1))+' at '+clock(times.at(-1))+', keep 2 g starter at each feed. Discard the rest and add 2 g unbleached all-purpose flour and 2 g water. Cover loosely and mark the level. Each feed leaves just 4 g to discard.','<details class="feedDays"><summary>All '+times.length+' feeding times</summary>'+rows.join('')+'</details>'],
+ [check,'Check the rise before continuing','Look for a bubbly starter that reliably doubles within 6–8 hours after several consecutive feeds. An early burst of bubbles can be misleading. If it’s slow, keep feeding twice daily and move your bake date before starting the poolish.']);
+ sizes.forEach((g,i)=>{
+  const last=i===sizes.length-1;
+  events.push([build+i*half,last?'Feed for the dough and backup':'Build up the starter',
+   'Keep '+g+' g starter. Add '+g+' g '+flour+' and '+g+' g water for '+3*g+' g total. Cover loosely and mark the level. '+(last?'Allow about '+x.feed+' hours. Use at peak rise and delay mixing if needed.':'Let it rise until active before the next feed.')]);
+ });
+ events.push([mix,'Save some for next time','Weigh out <b>'+need+' g</b> of ripe starter for the dough. Spread the remaining <b>about '+extra+' g</b> paper-thin on parchment. Air-dry at room temperature until completely brittle. Break into flakes and store airtight in a dated jar in a cool, dark place.']);
+ return start;
+}
+$('moveBake').onclick=()=>{$('bake').value=$('moveBake').value;render()};
 function schedule(x,r){
  const bake=+new Date($('bake').value);
  if(!Number.isFinite(bake)){$('warning').textContent='Choose a bake time.';return}
  const hr=3600000,ball=bake-hr*(x.warm+x.cold),mix=ball-methodMinutes()*60000;
  const events=[];
+ let starterStart;
  if(recipe.starter){
+  const scratch=$('scratchStarter').checked;
+  if(scratch)starterStart=addStarterPlan(events,mix,x,r);
   const fl=r.pool.map((v,i)=>v>0?(v*r.flour).toFixed(1)+' g '+flourNames[i].toLowerCase():'').filter(Boolean).join(', ');
-  events.push([mix-24*hr,'Make the poolish','Mix '+fl+', '+r.grams[1].toFixed(1)+' g water and '+r.grams[2].toFixed(2)+' g active dry yeast. Cover and refrigerate for 24 hours.'],
-   [mix-x.feed*hr,'Prepare the sourdough starter','Feed your starter with equal weights of flour and water to maintain 100% hydration. Let it rise until bubbly and at its peak.']);
+  events.push([mix-24*hr,'Make the poolish','Mix '+fl+', '+r.grams[1].toFixed(1)+' g water and '+r.grams[2].toFixed(2)+' g active dry yeast. Cover and refrigerate for 24 hours.']);
+  if(!scratch)events.push([mix-x.feed*hr,'Prepare the sourdough starter','Feed your starter with equal weights of flour and water to maintain 100% hydration. Let it rise until bubbly and at its peak.']);
  }
  const how=mixerMode?' with a stand mixer':' by hand';
  events.push([mix,'Mix the dough','Mix'+how+' as shown in Method. '+methodDuration()],
@@ -774,8 +824,17 @@ function schedule(x,r){
  [bake,'Bake the first pizza',baking()]);
  events.sort((a,b)=>a[0]-b[0]);
  $('warning').textContent=bake<Date.now()?'This bake time has passed.':events[0][0]<Date.now()?'Some prep times have passed. Choose a later bake if you haven’t started.':'';
+ if(starterStart<Date.now()){
+  const later=new Date(bake);
+  later.setDate(later.getDate()+Math.ceil((Date.now()-starterStart)/86400000));
+  if(+later-bake+starterStart<Date.now())later.setDate(later.getDate()+1);
+  $('warning').textContent='This plan starts in the past. If you’re starting today, choose a later bake.';
+  $('moveBake').value=new Date(+later-later.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  $('moveBake').textContent='Move first bake to '+later.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  $('moveBake').hidden=false;
+ }
  let lastDay='';
- $('events').innerHTML=events.map(([ms,title,desc])=>{
+ $('events').innerHTML=events.map(([ms,title,desc,more=""])=>{
  const date=new Date(ms);
  const day=date.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
  const weekday=date.toLocaleDateString('en-US',{weekday:'long'});
@@ -784,7 +843,7 @@ function schedule(x,r){
  lastDay=day;
  const clock=date.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
  const zone=new Intl.DateTimeFormat('en-US',{timeZoneName:'short'}).formatToParts(date).find(p=>p.type==='timeZoneName')?.value||'';
- return heading+'<div class="event"><time datetime="'+date.toISOString()+'">'+clock+'<small>'+zone+'</small></time><strong>'+title+'</strong><p>'+desc+'</p></div>'
+ return heading+'<div class="event"><time datetime="'+date.toISOString()+'">'+clock+'<small>'+zone+'</small></time><strong>'+title+'</strong><p>'+desc+'</p>'+more+'</div>'
  }).join('')
 }
 function change(k){if(['boost','length','width'].includes(k)||keys.slice(0,8).includes(k))checks.clear();render()}
@@ -796,6 +855,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
  const el=e.target,i=el.dataset.check;
+ if(el.id==='shareTime')return;
  if(el.dataset.flour){
    const k=el.dataset.flour;
    if(el.checked)$(k).value=previousShare[k]||fields[k][1];
@@ -823,6 +883,7 @@ function loadRecipe(name,resetRecipe=false){
   delete previousShare[k];
  }
  if(resetRecipe){
+  $('scratchStarter').checked=false;
   mixerMode=false;
   if(!$('bake').value)$('bake').value=defaultDate();
  }
@@ -853,6 +914,7 @@ $('printRecipe').onclick=()=>{shareOpen(false);$('share').focus({preventScroll:t
 $('sendRecipe').onclick=async()=>{
  shareOpen(false);$('share').focus({preventScroll:true});
  const url=new URL(location.href);url.search=new URLSearchParams(state());
+ if(recipe.starter&&$('scratchStarter').checked)url.searchParams.set('starter','new');
  if(mixerMode)url.searchParams.set('mode','mixer');
  url.hash='';if($('bake').value&&$('shareTime').checked)url.searchParams.set('bake',$('bake').value)
  if(navigator.share)try{await navigator.share({title:'Doughgesh · '+recipe.title,url:url.href});return}catch(e){if(e.name==='AbortError')return}
