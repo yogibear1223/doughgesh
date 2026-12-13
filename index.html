@@ -565,6 +565,14 @@ h2{letter-spacing:-.022em}
 .sprinkle.spook{width:32px;height:37px;border-radius:50% 50% 0 0;clip-path:polygon(0 0,100% 0,100% 100%,75% 82%,50% 100%,25% 82%,0 100%);background:radial-gradient(circle at 35% 45%,#25190d 2px,transparent 3px),radial-gradient(circle at 65% 45%,#25190d 2px,transparent 3px),#fff5dc}
 @keyframes floatDown{to{transform:translate(var(--drift),115vh) rotate(var(--turn))}}
 @media print{#bite,#bonus,#eggNote,.sprinkle{display:none!important}#art #piePhoto{mask:none!important;visibility:visible!important}}
+</style><style>
+#cutFace{position:absolute;inset:12.5%;width:75%;height:auto;pointer-events:none}
+#art.diagram #cutFace{visibility:hidden}
+@media(min-width:760px){
+ #calc>.hero{top:0;aspect-ratio:1 / var(--cropHeight,1);align-self:center}
+ #calc>.hero[data-shape=pan]{width:min(100%,400px)}
+}
+@media print{#cutFace{display:none!important}}
 </style></head><body>
 <header><div class="logoWrap"><a class="brand" href="#" aria-label="Doughgesh home">dough<span class="gesh">gesh</span><i>.</i></a><button class="dotDoor" type="button" aria-label="Pizza experiments"></button></div><button type="button" id="seasonInvite" hidden></button><div class="stylePicker"><select id="preset" aria-label="Dough style">
 <option value="artisan">Artisan</option><option value="basic">Basic</option><option value="tavern">Tavern</option><option value="detroit">Detroit</option><option value="grandma">Grandma</option>
@@ -815,6 +823,7 @@ function configure(name){
  const [baseline,bottom]=framing[style];
  // Reserve the same optical space above the title and below each crust.
  $('hero').style.setProperty('--cropHeight',String(bottom-baseline+.16));
+ $('hero').dataset.shape=recipe.w?'pan':'round';
  const photo=$('piePhoto');
  photo.src=style==='artisan'?'artisan-basil-6cc9a9.webp':style+'.webp';
  photo.alt=recipe.title+' with '+({artisan:'fresh basil and a blistered golden crust',basic:'golden melted cheese',tavern:'edge-to-edge cheese',detroit:'two stripes of tomato sauce and basil',grandma:'dollops of tomato sauce and shredded basil'})[style];
@@ -1861,11 +1870,59 @@ setupSeasons();
    pizzaBounds.set(key,bounds);
    return bounds;
  }
+
+ const cutFace=document.createElement('canvas');
+ cutFace.id='cutFace';cutFace.hidden=true;cutFace.setAttribute('aria-hidden','true');
+ art.append(cutFace);
+ function drawCutFaces(eaten,grid,pieces,mask){
+   if(eaten>=pieces){cutFace.hidden=true;return}
+   const b=crustBounds(),w=b.width,h=b.height;
+   cutFace.width=w;cutFace.height=h;
+   const c=cutFace.getContext('2d'),segments=[];
+   if(grid){
+     const [cols,rows]=grid,cw=(b.right-b.left)/cols,ch=(b.bottom-b.top)/rows;
+     for(let i=eaten;i<pieces;i++){
+       const col=i%cols,row=Math.floor(i/cols),x=b.left+col*cw,y=b.top+row*ch;
+       if(row>0&&i-cols<eaten)segments.push([x,y,x+cw,y]);
+       if(col>0&&i-1<eaten)segments.push([x,y,x,y+ch]);
+     }
+   }else{
+     const cx=w/2,cy=h/2,r=Math.max(w,h),angle=eaten/pieces*Math.PI*2;
+     segments.push([cx,cy,cx,cy-r],[cx,cy,cx+Math.sin(angle)*r,cy-Math.cos(angle)*r]);
+   }
+   const depth=({detroit:18,grandma:10,artisan:7,basic:6,tavern:2.4}[style]||6)*w/800;
+   c.lineCap='butt';c.lineJoin='round';
+   for(const [x1,y1,x2,y2]of segments){
+     const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),nx=-dy/len,ny=dx/len;
+     const path=new Path2D();path.moveTo(x1,y1);path.lineTo(x2,y2);
+     c.strokeStyle='#44210ec0';c.lineWidth=depth*2+3;c.stroke(path);
+     const crumb=c.createLinearGradient(x1-nx*depth,y1-ny*depth,x1+nx*depth,y1+ny*depth);
+     crumb.addColorStop(0,'#bd7b3b');crumb.addColorStop(.25,'#e4b575');
+     crumb.addColorStop(.5,'#f3d59b');crumb.addColorStop(.75,'#d9a665');crumb.addColorStop(1,'#b77b3b');
+     c.strokeStyle=crumb;c.lineWidth=depth*2;c.stroke(path);
+     // Small, deterministic air pockets keep the exposed crumb from looking like a flat stripe.
+     for(let j=2;j<len;j+=3.8*w/800){
+       const seed=Math.sin(j*12.9898+x1*3.14+y1)*43758.5453,n=seed-Math.floor(seed);
+       const offset=(n-.5)*depth*1.65,x=x1+dx*j/len+nx*offset,y=y1+dy*j/len+ny*offset;
+       c.fillStyle=n>.65?'#fff0c066':'#80522e77';
+       c.beginPath();c.ellipse(x,y,(.4+n*.9)*w/800,(.3+n*.7)*w/800,Math.atan2(dy,dx),0,Math.PI*2);c.fill();
+     }
+     c.strokeStyle='#874321b3';c.lineWidth=2.6*w/800;c.stroke(path);
+     c.strokeStyle='#edc879';c.lineWidth=1.3*w/800;c.stroke(path);
+   }
+   // Keep the face inside the original crust silhouette and the remaining pieces.
+   c.globalCompositeOperation='destination-in';c.drawImage(pie,0,0,w,h);
+   cutFace.style.transform=pie.style.transform;
+   cutFace.style.maskImage=mask;cutFace.style.webkitMaskImage=mask;
+   cutFace.hidden=false;
+ }
+
  let taps=0,restore;
  function resetPie(){
    taps=0;clearTimeout(restore);
    pie.style.removeProperty('mask-image');pie.style.removeProperty('-webkit-mask-image');
    art.classList.remove('crumbs');
+   cutFace.hidden=true;
  }
  $('bite').onclick=()=>{
    if(art.classList.contains('diagram')){art.classList.remove('diagram');return}
@@ -1893,6 +1950,7 @@ setupSeasons();
        mask='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
      }else mask='conic-gradient(transparent '+eaten*45+'deg,black 0)';
      pie.style.webkitMaskImage=mask;pie.style.maskImage=mask;
+     drawCutFaces(eaten,grid,pieces,mask);
      if(taps===lastTap){art.classList.add('crumbs');note('Who ate the last slice?')}
    }
    restore=setTimeout(resetPie,taps===lastTap?3000:taps>=5?8000:1700);
