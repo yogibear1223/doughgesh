@@ -417,7 +417,6 @@ h2{letter-spacing:-.022em}
  .authorCopy{justify-items:start}
  #authorPage .authorCopy h2{margin:0 0 16px}
  .authorCopy p{font-size:1.18rem;text-wrap:pretty}
- .authorCopy em{font-size:1.32rem}
  .bio #portrait{width:min(90%,max(300px,45svh),368px)}
 }
 .bio{display:grid;justify-items:center;text-align:center;padding:clamp(28px,6svh,68px) 0 12px}
@@ -434,7 +433,7 @@ h2{letter-spacing:-.022em}
 #authorPage h2{margin:clamp(34px,5svh,50px) 0 12px}
 #authorPage h2 b{color:var(--ember)}
 .bio p{max-width:33ch;margin:0;color:#d7cfc3;text-wrap:balance;font:450 1.06rem/1.45 var(--sans)}
-.bio em{font:italic 450 1.16rem/1.3 var(--serif);color:var(--accent);margin-top:20px}
+.authorCopy p + p{margin-top:1.45em}
 @media(prefers-reduced-motion:reduce){#portrait{transform:none!important;transition:none}}
 </style>
 <style id="starterStyles">
@@ -573,8 +572,12 @@ h2{letter-spacing:-.022em}
 </span></button>
 <div class="authorCopy">
 <h2 id="authorTitle">hi, i’m yogesh<b>.</b></h2>
-<p>I make pizza. I overthink things. Sometimes those two overlap.</p>
-<em>You’re looking at the overlap.</em></div>
+<p>I make pizza.<br>
+I overthink things.</p>
+<p>I measure the flour,<br>
+I question the heat,<br>
+I spend three days making<br>
+What takes five minutes to eat.</p></div>
 </div></div></dialog>
 <script>
 const $=id=>document.getElementById(id);
