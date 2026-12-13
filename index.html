@@ -78,7 +78,6 @@ details[open]>summary:after{transform:rotate(135deg)}
 .step input{width:42%;height:44px;text-align:center}
 .step button{width:29%;color:var(--accent);font-size:var(--lead)}
 input[type=datetime-local]{appearance:none;padding:0 8px;display:block;text-align:center}
-.primary{border-radius:12px;background:var(--accent);color:#251000;width:100%;padding:12px;margin:12px 0 4px}
 small,.note,footer{font-size:var(--caption);color:var(--muted)}
 h2,h3{margin:0;letter-spacing:-.025em;line-height:1.2}
 h2{font-family:var(--serif);font-weight:700;font-size:var(--heading);letter-spacing:-.015em;color:var(--flour)}
@@ -122,7 +121,7 @@ footer{margin-top:14px}
 @media(max-width:759px){body{max-width:590px}header{height:68px;border-bottom:1px solid #292929}.metrics{margin-top:12px}}
 @media(max-width:370px){body{padding-inline:12px}article{padding:12px}.controls{gap:10px}}
 @media(min-width:760px){header{height:84px;margin-bottom:16px;border-bottom:1px solid #292929}.brand{font-size:2.25rem}#calc,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:24px;margin-top:0}article{padding:24px}}
-@media print{*{background:white!important;color:black!important;filter:none!important}header button,nav,.action,.primary,.track,.hero img,footer,.step button{display:none!important}body{padding:0}section[hidden],.grid,#calc,#list,#method{display:block!important;margin:0}article{padding:4px}.item{min-height:30px}.item,.event{break-inside:avoid}#plan{break-before:page}.readout{font-size:20px}.size label{font-size:var(--body)}}
+@media print{*{background:white!important;color:black!important;filter:none!important}header button,nav,.action,.track,.hero img,footer,.step button{display:none!important}body{padding:0}section[hidden],.grid,#calc,#list,#method{display:block!important;margin:0}article{padding:4px}.item{min-height:30px}.item,.event{break-inside:avoid}#plan{break-before:page}.readout{font-size:20px}.size label{font-size:var(--body)}}
 main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;min-width:0}
 main>*{min-width:0;scroll-margin-top:14px}
 nav{gap:4px;background:#1c1c1c;border:1px solid #343434;border-radius:15px;padding:4px}
@@ -140,7 +139,6 @@ nav button:focus-visible{outline-offset:1px}
 #advanced:has(input:disabled) .field:last-child{opacity:.5}
 #list,#method,nav{width:100%;margin:0 auto;max-width:none}
 #plan{margin-top:0}
-#list .primary{display:none}
 #list #clear{margin-top:6px}
 @media(max-width:400px){#ratios .field{grid-template-columns:1fr 100px 46px;gap:4px}}
 @media(min-width:760px){main{gap:24px}#calc{margin-top:0;align-items:center}}
@@ -431,7 +429,7 @@ h2{letter-spacing:-.022em}
 <div class="controls" id="timings"></div>
 <p id="timeNote" class="note">Set feed to peak to match your starter.</p>
 <div id="warning" role="status"></div>
-<label class="switch"><input type="checkbox" id="shareTime">Include bake time in shared links</label><button id="copy" class="primary">Copy timeline</button></article>
+<label class="switch"><input type="checkbox" id="shareTime">Include bake time in shared links</label></article>
 <article><h2>kitchen schedule<i aria-hidden="true">.</i></h2><div id="events"></div></article></section>
 
 <section id="method" role="tabpanel" aria-labelledby="methodTab" tabindex="0" hidden><article><div class="methodHead"><h2>method<i aria-hidden="true">.</i></h2><div id="mixSection">
@@ -590,7 +588,7 @@ for(const k of keys)$(k).value=(shared?query.get(k):saved[k])??initialDefaults[k
 $('bake').value=(shared?query.get('bake'):saved.bake)||defaultDate();
 $('percent').checked=!!saved.percent;
 $('shareTime').checked=query.has('bake');
-let checks=new Set(shared?[]:saved.checks||[]),timeline='',valid=false;
+let checks=new Set(shared?[]:saved.checks||[]),valid=false;
 for(const k of flours){
  $('use'+k).checked=$(k).valueAsNumber>0;
 
@@ -660,7 +658,7 @@ function render(){
  for(const btn of document.querySelectorAll('[data-key="p"]'))btn.disabled=!x.boost;
  $('ratioNote').textContent=!ready?'The recipe updates at 100%.':r?'Estimated blend protein is '+r.protein.toFixed(2)+'%.'+(recipe.starter?' Use '+flourNames[r.starter].toLowerCase()+' in the starter.':''):'Select at least one flour with a positive amount.';
  $('ingredients').innerHTML=$('events').innerHTML=$('warning').textContent='';
- $('share').disabled=$('copy').disabled=!valid;
+ $('share').disabled=!valid;
  $('mixSection').hidden=!valid;
  if(!valid){
  $('otherMethod').textContent='Check your batch settings.';
@@ -759,7 +757,7 @@ function preheat(){
 }
 function schedule(x,r){
  const bake=+new Date($('bake').value);
- if(!Number.isFinite(bake)){$('warning').textContent='Choose a bake time.';$('copy').disabled=true;return}
+ if(!Number.isFinite(bake)){$('warning').textContent='Choose a bake time.';return}
  const hr=3600000,ball=bake-hr*(x.warm+x.cold),mix=ball-methodMinutes()*60000;
  const events=[];
  if(recipe.starter){
@@ -775,13 +773,10 @@ function schedule(x,r){
  [bake-10*60000,'Shape and top',shaping(x)+' Use '+r.sauce+' g sauce and '+r.cheese+' g cheese per pizza.'],
  [bake,'Bake the first pizza',baking()]);
  events.sort((a,b)=>a[0]-b[0]);
- const copiedSummary=recipe.title+' · '+batch(x)+' · '+x.cold+' h cold proof · '+x.h+'% hydration';
  $('warning').textContent=bake<Date.now()?'This bake time has passed.':events[0][0]<Date.now()?'Some prep times have passed. Choose a later bake if you haven’t started.':'';
- timeline='Doughgesh · '+copiedSummary+'\n';
  let lastDay='';
  $('events').innerHTML=events.map(([ms,title,desc])=>{
- const date=new Date(ms),label=date.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
- timeline+='\n'+label+' — '+title+'\n'+desc+'\n';
+ const date=new Date(ms);
  const day=date.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
  const weekday=date.toLocaleDateString('en-US',{weekday:'long'});
  const stamp=date.toLocaleDateString('en-US',{month:'short',day:'numeric'});
@@ -841,7 +836,6 @@ async function copyText(t){
  try{await navigator.clipboard.writeText(t);$('toast').textContent='Copied';$('toast').hidden=false;setTimeout(()=>$('toast').hidden=true,2000)}
  catch{prompt('Copy this text',t)}
 }
-$('copy').onclick=()=>copyText(timeline);
 function shareOpen(open){
  $('shareOptions').hidden=!open;
  $('share').setAttribute('aria-expanded',String(open));
