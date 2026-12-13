@@ -334,7 +334,7 @@ article{padding:12px}
 @media screen{#mixPicker button[data-over]::after{visibility:visible}}
 @media (any-pointer:coarse){#mixPicker button{width:44px}}
 #mixPicker button:hover{color:var(--flour)}
-#mixPicker button[aria-pressed=true]{color:var(--accent);background:#37281f;box-shadow:inset 0 0 0 1px #785235}
+#mixPicker button.tilted{color:var(--accent);background:#37281f;box-shadow:inset 0 0 0 1px #785235}
 @media print{#mixPicker button[aria-pressed=false],#mixPicker svg{display:none}#mixPicker button[aria-pressed=true]{width:auto;box-shadow:none}#mixPicker button:after{content:attr(aria-label)}}
 #method .methodPart,.event{padding:17px 0;break-inside:avoid}
 #method .methodPart+.methodPart{border-top:1px solid var(--line)}
@@ -415,8 +415,8 @@ h2{letter-spacing:-.022em}
 #portrait{display:block;position:relative;width:min(78%,36svh,300px);padding:0;border:0;background:none;cursor:pointer;transform:rotate(-3deg);transition:transform .28s ease}
 #portrait[aria-pressed=true]{transform:rotate(3deg)}
 #portrait img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:center 29%;filter:url(#emberInk)}
-#portrait img[hidden]{display:none}
-#portrait img+img{object-position:center 54%}
+#portrait img.natural{filter:sepia(.1) saturate(.96);object-position:center 60%}
+#photoCaption{overflow-wrap:anywhere;text-align:left}
 #portrait .print{display:block;border:7px solid var(--flour);background:var(--flour);box-shadow:0 10px 28px #0008}
 #portrait .caption{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:10px 4px 3px;color:#29170f;font:italic 550 clamp(.94rem,4.2vw,1.1rem)/1.15 var(--serif)}
 #portrait .caption svg{color:#ae4716;flex:none}
@@ -550,14 +550,13 @@ h2{letter-spacing:-.022em}
 <filter id="emberInk" color-interpolation-filters="sRGB">
 <feColorMatrix type="saturate" values="0"/>
 <feComponentTransfer>
-<feFuncR type="table" tableValues=".04 .22 .75 1 1"/>
-<feFuncG type="table" tableValues=".04 .105 .30 .655 .953"/>
-<feFuncB type="table" tableValues=".04 .055 .08 .36 .875"/>
+<feFuncR type="table" tableValues=".065 .53 .99 1 1"/>
+<feFuncG type="table" tableValues=".05 .265 .62 .825 .97"/>
+<feFuncB type="table" tableValues=".045 .148 .37 .65 .90"/>
 </feComponentTransfer></filter></defs></svg>
-<button id="portrait" aria-label="Flip photo" aria-pressed="false" aria-describedby="photoCaption">
+<button id="portrait" aria-label="Next photo" aria-describedby="photoCaption">
 <span class="print">
 <img loading="lazy" src="yogesh-baking.webp" alt="Yogesh holding a pizza on a peel in his kitchen">
-<img loading="lazy" src="yogesh-tasting.webp" alt="Yogesh at a picnic table with three pizzas" hidden>
 <span class="caption"><span id="photoCaption" aria-live="polite">recipe development.</span>
 <svg width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 0 1 15-6l3 3m0-5v5h-5M21 13a9 9 0 0 1-15 6l-3-3m0 5v-5h5"/></svg></span>
 </span></button>
@@ -1268,11 +1267,42 @@ updateHero();
 
 // Keep the recipe mounted so the batch, tab and scroll position survive the detour.
 const portrait=$('portrait');
+// Load the next print only while the diary is open.
+const diary=[
+ ['yogesh-baking','recipe development.','Yogesh holding a pizza on a peel in his kitchen',29],
+ ['diary/rise','personal growth.','Dough rising in a covered bowl'],
+ ['diary/twins','the twins.','Two dough balls resting side by side'],
+ ['diary/cheese','precision engineering.','Yogesh sprinkling cheese on a pizza',13],
+ ['diary/olives','olive my favorites.','Mushroom and olive pizza with ricotta'],
+ ['diary/white','sauce on vacation.','White pizza cooling on a rack'],
+ ['diary/basil','a little extra basil.','Fresh basil scattered across a golden crust'],
+ ['diary/research','field research.','Yogesh trying pizza at a restaurant',9],
+ ['diary/ricotta','connect the dots.','A pizza dotted with ricotta'],
+ ['diary/corn','a little corny.','Pizza topped with corn, olives and basil'],
+ ['diary/boxes','the original branding.','Hand-drawn Yogi Bear Pizza boxes'],
+ ['diary/tavern','thinly veiled obsession.','Side view of a thin tavern crust'],
+ ['diary/pan','thinking inside the box.','A square pan of unbaked pizza'],
+ ['diary/mushroom','a pretty fun guy.','Mushroom pizza sprinkled with chives'],
+ ['diary/paneer','a little desi detour.','Paneer pizza with purple cabbage and herbs'],
+ ['yogesh-tasting','quality control.','Yogesh at a picnic table with three pizzas',54],
+ ['diary/company','my favorite taste tester.','Yogesh and his dining companion sharing a pizza',50]
+];
+let photoIndex=0,upcoming;
+function preloadPrint(){
+ upcoming=new Image();
+ upcoming.src=diary[(photoIndex+1)%diary.length][0]+'.webp';
+}
 portrait.onclick=()=>{
- const tasting=portrait.getAttribute('aria-pressed')!=='true';
- portrait.setAttribute('aria-pressed',String(tasting));
- portrait.querySelectorAll('img').forEach((img,i)=>img.hidden=i!==Number(tasting));
- $('photoCaption').textContent=tasting?'quality control.':'recipe development.';
+ photoIndex=(photoIndex+1)%diary.length;
+ const [file,caption,alt,focus]=diary[photoIndex];
+ const photo=portrait.querySelector('img');
+ photo.src=file+'.webp';
+ photo.alt=alt;
+ photo.classList.toggle('natural',focus===undefined);
+ photo.style.objectPosition=focus===undefined?'':'center '+focus+'%';
+ portrait.classList.toggle('tilted',photoIndex%2===1);
+ $('photoCaption').textContent=caption;
+ preloadPrint();
 };
 const extras=[
  {link:$('secretLink'),page:$('cheesePage')},
@@ -1287,7 +1317,7 @@ function syncExtra(){
    if(!current)item.link.focus({preventScroll:true});
   }
  }
- if(current&&!current.page.open){current.page.showModal();current.page.scrollTop=0}
+ if(current&&!current.page.open){current.page.showModal();current.page.scrollTop=0;if(current.page===$('authorPage'))preloadPrint()}
 }
 function leaveExtra(e){
  e.preventDefault();
