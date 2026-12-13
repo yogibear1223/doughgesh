@@ -438,21 +438,35 @@ h2{letter-spacing:-.022em}
 .authorCopy em b{color:var(--ember)}
 @media(prefers-reduced-motion:reduce){#portrait{transform:none!important;transition:none}}
 
-/* A little extra Parmesan, by request. */
-.homeMark{position:relative;display:flex;flex:none}
-#festive{position:absolute;right:-7px;top:50%;transform:translateY(-50%);width:24px;height:44px;border-radius:12px}
-@media(max-width:370px){#festive{right:-4px}}
+
+/* The hit area stays in the recipe layout while the art docks. */
+#grater{position:absolute;inset:12%;width:76%;height:76%;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:50%}
 @media screen{
- html.festive{--accent:#99dfaa;--ember:#ff605c;--card:#142b23;--line:#325244;--muted:#bdcbbf;background:#071b15}
- .festive :is(#mini,#authorPage,#cheesePage,.extraWrap header){background:#071b15}
- .festive .brand .gesh{color:var(--accent)}
- .festive :is(.brand i,.signoff b,.punIntro b,.readout,.action,time){color:#ff8178}
- .festive .homeMark i{color:var(--ember);text-shadow:0 0 10px #ff5245}
- .festive #events h4,.festive #balance,.festive #mixPicker button.tilted{background:#203f31;border-color:var(--accent);box-shadow:none}
- .festive nav button[aria-selected=true]{background:#bb303b;color:#fff9ee}
- .festive nav{background:#10241d;border-color:var(--line)}
- .festive #toast{background:#fff3df;color:#173427;white-space:nowrap;z-index:55}
+ html[data-season]{background:var(--sky);--line:color-mix(in srgb,var(--accent) 22%,var(--sky));--card:color-mix(in srgb,var(--accent) 8%,var(--sky))}
+ [data-season=christmas]{--sky:#071b15;--accent:#99dfaa;--ember:#ff7068}
+ [data-season=winter]{--sky:#101924;--accent:#aedfff;--ember:#d2e8ff}
+ [data-season=newyear]{--sky:#141221;--accent:#ffda86;--ember:#e0caff}
+ [data-season=spring]{--sky:#121e17;--accent:#bde8a3;--ember:#ffa7c3}
+ [data-season=birthday]{--sky:#1e1326;--accent:#ffc495;--ember:#ff8ac7}
+ [data-season=summer]{--sky:#092021;--accent:#ffce77;--ember:#66e3c9}
+ [data-season=fall]{--sky:#20130e;--accent:#ffc27d;--ember:#ff8150}
+ [data-season] :is(#mini,#authorPage,#cheesePage,.extraWrap header){background:var(--sky)}
+ [data-season] .brand .gesh{color:var(--accent)}
+ [data-season] :is(.brand i,.signoff b,.punIntro b){color:var(--ember)}
+ [data-season=christmas] :is(.readout,.action,time){color:#ff8178}
+ [data-season] #events h4,[data-season] #balance,[data-season] #mixPicker button.tilted{background:var(--card);border-color:var(--accent);box-shadow:none}
+ [data-season=christmas] nav button[aria-selected=true]{background:#bb303b;color:#fff9ee}
+ [data-season] nav{background:var(--card);border-color:var(--line)}
+ #seasonNote{position:fixed;bottom:calc(var(--bottom) + 14px);left:50%;transform:translateX(-50%);background:#fff3df;color:#173427;white-space:nowrap;z-index:55;padding:9px 16px;border-radius:16px;pointer-events:none}
 }
+#parmSnow[data-kind] i:nth-child(n){clip-path:none;background:var(--tone)}
+#parmSnow[data-kind=winter] i{border-radius:50%}
+#parmSnow[data-kind=spring] i{border-radius:90% 10% 70% 20%}
+#parmSnow[data-kind=summer] i{border-radius:100% 0 100% 0;box-shadow:inset 0 -2px #163b2244}
+#parmSnow[data-kind=fall] i:nth-child(n){clip-path:polygon(48% 0,62% 31%,91% 12%,83% 47%,100% 55%,56% 83%,51% 100%,45% 83%,0 57%,17% 47%,9% 12%,35% 31%)}
+#parmSnow[data-kind=newyear] i:nth-child(n){clip-path:polygon(50% 0,62% 37%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 37%)}
+#parmSnow[data-kind=birthday] i{border-radius:1px}
+@media print{#grater,#seasonNote{display:none}}
 #parmSnow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:45;contain:strict;perspective:650px}
 #parmSnow i{position:absolute;top:-32px;background:linear-gradient(165deg,#fffce4 25%,#eac982 52%,#fff6cc 68%);clip-path:polygon(0 5%,38% 32%,76% 28%,100% 0,91% 64%,58% 100%,15% 78%);animation:grate var(--duration) linear var(--delay) infinite}
 #parmSnow i:nth-child(3n){clip-path:polygon(0 45%,17% 0,54% 32%,92% 20%,100% 90%,60% 100%,26% 63%,4% 95%)}
@@ -497,7 +511,7 @@ h2{letter-spacing:-.022em}
 @media(max-width:370px){#ingredients .starterName{font-size:1rem}}
 @media print{.starterWord select{display:none}}
 </style></head><body>
-<header><span class="homeMark"><a class="brand" href="#" aria-label="Doughgesh home">dough<span class="gesh">gesh</span><i>.</i></a><button type="button" id="festive" aria-label="Christmas colors and Parmesan snow" aria-pressed="false"></button></span><div class="stylePicker"><select id="preset" aria-label="Dough style">
+<header><a class="brand" href="#" aria-label="Doughgesh home">dough<span class="gesh">gesh</span><i>.</i></a><div class="stylePicker"><select id="preset" aria-label="Dough style">
 <option value="artisan">Artisan</option><option value="basic">Basic</option><option value="tavern">Tavern</option><option value="detroit">Detroit</option><option value="grandma">Grandma</option>
 </select><span id="styleLabel" aria-hidden="true">Artisan</span></div><div id="shareBox"><button class="action" id="share" aria-expanded="false" aria-controls="shareOptions" aria-label="Share recipe"><svg width="19" height="22" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 15V2m-5 5 5-5 5 5M5 10H2v12h16V10h-3"/></svg></button>
 <div id="shareOptions" role="group" aria-label="Recipe actions" hidden>
@@ -515,7 +529,7 @@ h2{letter-spacing:-.022em}
 <svg viewBox="0 0 400 400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs><path id="crown" d="M42 200 A158 158 0 0 1 358 200"/></defs>
 <text class="arcTitle" text-anchor="middle"><textPath id="titleArc" href="#crown" startOffset="50%">Artisan NY-Style Pizza</textPath></text><text id="endDot" class="arcTitle" y="42" aria-hidden="true">.</text>
-</svg></h1></div></div>
+</svg></h1></div><button type="button" id="grater" aria-label="Toggle Christmas colors and Parmesan snow" aria-pressed="false"></button></div>
 <div><div class="batchHeading"><h2 id="batchTitle">your batch<i aria-hidden="true">.</i></h2><button id="batchReset" class="action">Reset</button></div>
 <p id="panInfo" hidden></p><div id="panFields" class="controls" hidden></div><div id="batch"></div><div id="metrics" aria-live="polite"></div>
 <details id="settings"><summary><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 5h4m5 0h11M2 12h11m5 0h4M2 19h5m5 0h10"/><circle cx="8.5" cy="5" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><circle cx="9.5" cy="19" r="2.5"/></svg>Dough settings</summary>
@@ -561,7 +575,7 @@ h2{letter-spacing:-.022em}
 <footer class="credit">
 <div class="signoff"><a id="secretLink" href="#extra-cheese">in <em>crust</em> we trust<b>.</b></a></div>
 <small>Recipes developed by <a id="authorLink" href="#yogesh" aria-label="About Yogesh Patel">Yogesh Patel</a> for home use. <span>Results may vary.</span></small>
-</footer><div id="toast" role="status" hidden></div>
+</footer><div id="seasonNote" role="status" hidden></div><div id="toast" role="status" hidden></div>
 
 <dialog id="cheesePage" aria-labelledby="punTitle">
 <div class="extraWrap punWrap">
@@ -1419,33 +1433,101 @@ window.addEventListener('popstate',syncExtra);
 window.addEventListener('hashchange',syncExtra);
 syncExtra();
 
-function toggleParmesan(){
- const on=document.documentElement.classList.toggle('festive');
- $('festive').setAttribute('aria-pressed',String(on));
- document.querySelector('meta[name="theme-color"]').content=on?'#071b15':'#0b0b0b';
- if(!on){$('parmSnow')?.remove();$('toast').hidden=true;return}
- const snow=document.createElement('div');
- snow.id='parmSnow';
- snow.setAttribute('aria-hidden','true');
- const count=Math.min(82,Math.max(32,Math.round(window.innerWidth/16)));
- for(let i=0;i<count;i++){
-  const curl=document.createElement('i'),size=4+Math.random()*12;
-  const duration=13-size*.4+Math.random()*3;
-  curl.style.left=((i+Math.random())/count*100)+'%';
-  curl.style.width=size+'px';
-  curl.style.height=(size*.36)+'px';
-  curl.style.opacity=.18+size*.035;
-  curl.style.setProperty('--duration',duration+'s');
-  curl.style.setProperty('--delay',(-Math.random()*duration)+'s');
-  curl.style.setProperty('--tilt',Math.random()*360+'deg');
-  curl.style.setProperty('--breeze',(Math.random()-.5)*115+'px');
-  snow.append(curl);
- }
- document.body.append(snow);
- const toast=$('toast');
- toast.textContent='Let it snow. Extra Parmesan.';
- toast.hidden=false;
- setTimeout(()=>{if(snow.isConnected && toast.textContent==='Let it snow. Extra Parmesan.')toast.hidden=true},2400);
+
+// Seasonal greetings follow the visitor's calendar, independently of bake dates.
+function seasonFor(date){
+ const m=date.getMonth()+1,d=date.getDate();
+ if((m===12&&d===31)||(m===1&&d<=3))return 'newyear';
+ if(m===12&&d>=20&&d<=26)return 'christmas';
+ if(m===6)return 'birthday';
+ if(m===12||m<=2)return 'winter';
+ if(m<=5)return 'spring';
+ return m<=8?'summer':'fall';
 }
-$('festive').onclick=toggleParmesan;
+function setupSeasons(){
+ const root=document.documentElement,button=$('grater'),note=$('seasonNote');
+ const theme=document.querySelector('meta[name="theme-color"]'),original=theme.content;
+ const colors={
+  birthday:['#ff8ac7','#ffd375','#85e6cd','#c8a2ff','#ff9165'],
+  newyear:['#fff3df','#ffcf69','#d1bcff'],
+  winter:['#f2faff','#adddff'],spring:['#ffaac6','#fff0e4','#ffcddc'],
+  summer:['#83cd61','#a5df77','#57b773'],fall:['#ce5633','#efa744','#ff8150']
+ };
+ let fadeTimer,noteTimer,manual=false,lastSeason;
+ function apply(kind,continuous=false){
+  clearTimeout(fadeTimer);
+  $('parmSnow')?.remove();
+  if(kind)root.dataset.season=kind;
+  else delete root.dataset.season;
+  theme.content=kind?getComputedStyle(root).getPropertyValue('--sky').trim()||original:original;
+  button.setAttribute('aria-pressed',String(kind==='christmas'));
+  if(!kind||motion.matches)return;
+  const snow=document.createElement('div');
+  snow.id='parmSnow';
+  snow.setAttribute('aria-hidden','true');
+  const tones=colors[kind];
+  if(tones)snow.dataset.kind=kind;
+  const count=Math.min(82,Math.max(32,Math.round(window.innerWidth/16)));
+  for(let i=0;i<count;i++){
+   const curl=document.createElement('i'),size=4+Math.random()*12;
+   const duration=13-size*.4+Math.random()*3;
+   curl.style.left=((i+Math.random())/count*100)+'%';
+   const ratio={birthday:.4,christmas:.36,summer:.55,spring:.68}[kind]||1;
+   const width=kind==='winter'?size*.32:size;
+   curl.style.width=width+'px';
+   curl.style.height=(width*ratio)+'px';
+   curl.style.opacity=.18+size*.035;
+   if(tones)curl.style.setProperty('--tone',tones[i%tones.length]);
+   curl.style.setProperty('--duration',duration+'s');
+   curl.style.setProperty('--delay',(-Math.random()*duration)+'s');
+   curl.style.setProperty('--tilt',Math.random()*360+'deg');
+   curl.style.setProperty('--breeze',(Math.random()-.5)*115+'px');
+   if(!continuous)curl.style.animationIterationCount='1';
+   snow.append(curl);
+  }
+  document.body.append(snow);
+  if(!continuous)fadeTimer=setTimeout(()=>snow.remove(),16500);
+ }
+ function toggle(){
+  manual=true;
+  const on=root.dataset.season!=='christmas';
+  apply(on?'christmas':null,on);
+  clearTimeout(noteTimer);
+  note.textContent=on?'Let it snow. Extra Parmesan.':'Back to the dough.';
+  note.hidden=false;
+  noteTimer=setTimeout(()=>note.hidden=true,2200);
+ }
+ function refresh(){
+  const next=seasonFor(new Date());
+  if(!manual&&lastSeason!==next){lastSeason=next;apply(next)}
+ }
+ refresh();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+ setInterval(refresh,60000);
+ window.addEventListener('pageshow',refresh);
+
+ // Count alternating horizontal strokes, in one drag or with brief lifts.
+ let id=null,edge=0,y=0,dir=0,strokes=0,last=-Infinity,threshold;
+ button.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  if(e.timeStamp-last>1100){dir=0;strokes=0}
+  id=e.pointerId;edge=e.clientX;y=e.clientY;
+  threshold=Math.max(32,button.clientWidth*.22);
+  button.setPointerCapture(id);
+ };
+ button.onpointermove=e=>{
+  if(id!==e.pointerId)return;
+  const dx=e.clientX-edge;
+  if(Math.abs(e.clientY-y)>threshold*1.35){id=null;strokes=dir=0;return}
+  if(dir*dx>0){edge=e.clientX;return}
+  if(Math.abs(dx)<threshold)return;
+  if(e.timeStamp-last>1100)strokes=0;
+  dir=Math.sign(dx);edge=e.clientX;last=e.timeStamp;y=e.clientY;
+  if(++strokes===3){id=null;dir=strokes=0;toggle()}
+ };
+ button.onpointerup=e=>{if(id===e.pointerId)id=null};
+ button.onpointercancel=()=>{id=null;dir=strokes=0};
+ button.onclick=e=>{if(e.detail===0)toggle()};
+}
+setupSeasons();
 </script></body></html>
