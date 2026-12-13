@@ -180,13 +180,15 @@ html{scroll-padding-top:calc(100px + env(safe-area-inset-top))}
 .hero{width:min(100%,40svh,390px);margin:8px auto 12px;position:relative;aspect-ratio:1}
 .hero img{position:absolute;inset:12.5%;width:75%;height:auto;filter:drop-shadow(0 6px 9px #0009)}
 .hero h1{margin:0;position:absolute;inset:0}
-.hero svg{display:block;width:100%;height:100%;overflow:visible}
+.hero h1 svg{display:block;width:100%;height:100%;overflow:visible}
 .hero text{font-family:var(--sans);transform-origin:200px 200px}
 .hero .arcTitle{font-family:var(--serif);fill:var(--flour);font-size:32px;font-weight:700;letter-spacing:-.35px;}
-#mini{position:fixed;z-index:20;top:0;left:0;right:0;padding-top:env(safe-area-inset-top);background:#111111f5;border-bottom:1px solid #393939;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);visibility:hidden;opacity:0}
+html,body{overscroll-behavior-y:none}
+@media screen{#flight{position:fixed;inset:0 0 auto;height:0;z-index:20;pointer-events:none;transform:translateZ(0)}}
+#mini{position:absolute;z-index:20;top:0;left:0;right:0;padding-top:env(safe-area-inset-top);background:#111;border-bottom:1px solid #393939;visibility:hidden;opacity:0}
 #mini.visible{visibility:visible}
 #art{position:absolute;inset:0;pointer-events:none}
-#art.travelling{position:fixed;inset:0 auto auto 0;width:400px;height:400px;transform-origin:0 0;will-change:transform;z-index:21}
+#art.travelling{position:absolute;inset:0 auto auto 0;width:400px;height:400px;transform-origin:0 0;will-change:transform;z-index:21}
 #mini .recipeName{font:700 1.25rem/1.15 var(--serif);letter-spacing:-.012em;color:var(--flour)}
 #mini .recipeName i{color:var(--ember);font-style:normal}
 #mini .brief{min-width:0}
@@ -210,7 +212,7 @@ html{scroll-padding-top:calc(100px + env(safe-area-inset-top))}
 @media(max-width:370px){#mini .recipeName{font-size:1rem}}
 @media(max-width:335px){#mini .recipeName{font-size:.925rem}}
 @media screen{
- .hero h1.flying{position:fixed;inset:0 auto auto 0;width:400px;height:400px;transform-origin:0 0;z-index:22;pointer-events:none;will-change:transform}
+ .hero h1.flying{position:absolute;inset:0 auto auto 0;width:400px;height:400px;transform-origin:0 0;z-index:22;pointer-events:none;will-change:transform}
 }
 .credit{font-size:.8125rem;line-height:1.55;color:var(--muted);text-align:center;text-wrap:balance;margin:28px auto 8px}
 .credit .signoff{display:flex;align-items:center;gap:14px;margin:0 auto 13px;max-width:25rem;font:700 1.32rem/1.2 var(--serif);letter-spacing:-.018em;color:var(--flour)}
@@ -447,16 +449,17 @@ h2{letter-spacing:-.022em}
 <button id="sendRecipe"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V2M7 7l5-5 5 5M6 10H3v12h18V10h-3"/></svg><span id="sendLabel">Share recipe</span></button>
 <button id="printRecipe"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v7H6zM17 11h1"/></svg>Print recipe</button>
 </div></div></header>
-<div id="mini"><button type="button" id="backToBatch" title="Back to pizza settings"><span id="dock" aria-hidden="true"></span><span class="brief"><span class="recipeName"><span id="titleDock">Artisan NY-Style Pizza</span></span><strong id="shortBatch"></strong><span id="shortWeights"></span></span><svg aria-label="Back to top" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l7-7 7 7M12 6v14"/></svg></button></div>
+
 <main>
 <section id="calc">
-<div class="hero" id="hero"><div id="art">
+<div class="hero" id="hero"><div id="flight"><div id="mini"><button type="button" id="backToBatch" title="Back to pizza settings"><span id="dock" aria-hidden="true"></span><span class="brief"><span class="recipeName"><span id="titleDock">Artisan NY-Style Pizza</span></span><strong id="shortBatch"></strong><span id="shortWeights"></span></span><svg aria-label="Back to top" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l7-7 7 7M12 6v14"/></svg></button></div>
+<div id="art">
 <img id="piePhoto" src="artisan-basil-6cc9a9.webp" width="800" height="800" fetchpriority="high" alt="Artisan cheese pizza with fresh basil">
 </div><h1 id="recipeTitle" aria-label="Artisan NY-Style Pizza">
 <svg viewBox="0 0 400 400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs><path id="crown" d="M42 200 A158 158 0 0 1 358 200"/></defs>
 <text class="arcTitle" text-anchor="middle"><textPath id="titleArc" href="#crown" startOffset="50%">Artisan NY-Style Pizza</textPath></text><text id="endDot" class="arcTitle" y="42" aria-hidden="true">.</text>
-</svg></h1></div>
+</svg></h1></div></div>
 <div><div class="batchHeading"><h2 id="batchTitle">your batch<i aria-hidden="true">.</i></h2><button id="batchReset" class="action">Reset</button></div>
 <p id="panInfo" hidden></p><div id="panFields" class="controls" hidden></div><div id="batch"></div><div id="metrics" aria-live="polite"></div>
 <details id="settings"><summary><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 5h4m5 0h11M2 12h11m5 0h4M2 19h5m5 0h10"/><circle cx="8.5" cy="5" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><circle cx="9.5" cy="19" r="2.5"/></svg>Dough settings</summary>
@@ -697,6 +700,7 @@ function weightSummary(ball,total){
  return '<div class="metrics"><div><span class="big">'+Math.round(ball)+' g</span>'+(recipe.depth?'Per pan':'Per ball')+'</div><div><span class="big">'+Math.round(total).toLocaleString('en-US')+' g</span>Total dough</div></div>'
 }
 const expandedPrep=new Set(['poolSupplies','starterSupplies']);
+let onBatchRender;
 function render(){
  $('feedBox').hidden=!recipe.starter||starterMode==='active';
 
@@ -714,6 +718,7 @@ function render(){
  $('shortBatch').textContent=valid?batch(x):'Check dough settings';
  $('shortWeights').textContent=valid?Math.round(r.ball)+' g each · '+Math.round(r.total).toLocaleString('en-US')+' g total':'Tap to edit';
  $('backToBatch').setAttribute('aria-label',recipe.title+', '+$('shortBatch').textContent+', '+$('shortWeights').textContent+'. Back to top');
+ onBatchRender?.();
  for(const k of flours){
    const off=!$('use'+k).checked;
    const solo=!off&&flours.every(f=>f===k||!$('use'+f).checked);
@@ -1105,6 +1110,7 @@ if(shared)try{history.replaceState(null,'',location.pathname)}catch{}
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 
 // Keep the hero in normal flow so the recipe never jumps as the bar appears.
+onBatchRender=refreshHero;
 const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
 let pending=false;
 const art=$('art'), mini=$('mini'), title=$('hero').querySelector('h1');
@@ -1113,7 +1119,9 @@ const clamp=t=>Math.min(1,Math.max(0,t));
 const ease=t=>t*t*(3-2*t);
 const mix=(start,end,t)=>start+(end-start)*t;
 const dot=$('endDot'),arc=$('titleArc');
-let measuredTitle='',arcWidth=0;
+let geometry, lastY, arcWidth=0;
+art.classList.add('travelling');
+title.classList.add('flying');
 function revealLine(el,progress){
  const text=el.textContent;
  if(el.dataset.line!==text||!el.firstElementChild){
@@ -1129,27 +1137,39 @@ function revealLine(el,progress){
  const value=(progress*el.childElementCount).toFixed(3);
  if(el.style.getPropertyValue('--reveal')!==value)el.style.setProperty('--reveal',value);
 }
-function updateHero(){
- pending=false;
- const rect=$('hero').getBoundingClientRect(),dock=$('dock').getBoundingClientRect();
- const target=titleDock.getBoundingClientRect();
- const y=Math.max(0,window.scrollY);
- const start=rect.top+y;
+// Sample layout only after a real geometry change. Safari can report signed
+// scroll offsets during elastic scrolling, even with a fixed overlay.
+function measureHero(){
+ const hero=$('hero'),rect=hero.getBoundingClientRect();
+ const dock=$('dock').getBoundingClientRect(),target=titleDock.getBoundingClientRect();
+ let start=0;
+ for(let node=hero;node;node=node.offsetParent)start+=node.offsetTop;
  const baseline=framing[style][0];
  const trim=rect.height<rect.width-1 ? rect.width*(baseline-.11):0;
  const photoCenter=rect.width/2-trim;
- const finish=Math.max(1,start+rect.height-mini.offsetHeight-12);
- const p=clamp(y/finish);
+ const mobile=window.matchMedia('(max-width:759px)').matches;
+ const finish=Math.max(1,start+rect.height-mini.offsetHeight-(mobile?32:12));
+ arcWidth=arc.parentNode.getComputedTextLength();
+ dot.setAttribute('x',200+arcWidth/2);
+ return {rect,dock,target,start,baseline,trim,photoCenter,finish,mobile};
+}
+function updateHero(){
+ pending=false;
+ const {rect,dock,target,start,baseline,trim,photoCenter,finish,mobile}=geometry??=measureHero();
+ const scroll=Math.max(0,window.scrollY);
+ const y=Math.min(finish,scroll);
+ if(lastY===y)return;
+ lastY=y;
+ const p=y/finish;
  const reduced=motion.matches;
- const t=reduced?Number(p>=1):ease(p);
+ const t=reduced?Number(p>=1):mobile?p:ease(p);
  const fade=reduced?t:ease(clamp((p-.64)/.24));
  const settle=reduced?t:ease(clamp(p/.92));
  const size=mix(rect.width,dock.width/.75,t);
  const x=mix(rect.left+rect.width/2,dock.left+dock.width/2,reduced?t:ease(clamp(p/.84)));
- const clearance=reduced?0:Math.min(44,rect.width*.115)*ease(clamp(p/.46))*(1-ease(clamp((p-.69)/.31)));
- const centerY=reduced&&t===0?rect.top+photoCenter:mix(start+photoCenter,dock.top+dock.height/2,t)+clearance;
+ const clearance=reduced?0:mobile?rect.width*.09*Math.sin(Math.PI*p)**2:Math.min(44,rect.width*.115)*ease(clamp(p/.46))*(1-ease(clamp((p-.69)/.31)));
+ const centerY=reduced&&t===0?start-y+photoCenter:mix(start+photoCenter,dock.top+dock.height/2,t)+clearance;
  art.style.transform='translate3d('+(x-size/2)+'px,'+(centerY-size/2)+'px,0) scale('+(size/400)+')';
- art.classList.add('travelling');
  // Gradually unbend an arc of constant length around its midpoint.
  const flatten=reduced?t:ease(clamp(p/.66));
  const bend=recipe.w?0:1-flatten;
@@ -1161,11 +1181,6 @@ function updateHero(){
  }
  if(crown.getAttribute('d')!==path)crown.setAttribute('d',path);
  // Preserve a single SVG title through docking. The dot never contributes to centering.
- if(!bend && (measuredTitle!==arc.textContent||!arcWidth)){
-  arcWidth=arc.parentNode.getComputedTextLength();
-  measuredTitle=arc.textContent;
-  dot.setAttribute('x',200+arcWidth/2);
- }
  const dockScale=target.height/(1.15*32);
  const fontScale=mix(rect.width/400,dockScale,reduced?t:ease(clamp(p/.82)));
  // Anchor the flat SVG to the summary's left edge using its own advance width.
@@ -1175,8 +1190,7 @@ function updateHero(){
  const base=target.top+target.height*.79;
  // Match the baseline to the visible top crust of each cutout.
  const offset=rect.width*baseline-trim;
- const ty=reduced&&t===0?rect.top+offset:mix(start+offset,base,settle);
- title.classList.add('flying');
+ const ty=reduced&&t===0?start-y+offset:mix(start+offset,base,settle);
  title.style.transform='translate3d('+(tx-200*fontScale)+'px,'+(ty-42*fontScale)+'px,0) scale('+fontScale+')';
  dot.style.transitionDuration=settle===1&&!reduced?'140ms':'0ms';
  dot.style.opacity=settle===1?'1':'0';
@@ -1190,19 +1204,21 @@ function updateHero(){
  mini.style.opacity=fade;
  mini.style.pointerEvents=fade>.5?'auto':'none';
 }
+function refreshHero(){
+ geometry=undefined;lastY=undefined;
+ requestHero();
+}
 function requestHero(){
  if(!pending){pending=true;requestAnimationFrame(updateHero)}
 }
-$('preset').addEventListener('change',requestHero);
 window.addEventListener('scroll',requestHero,{passive:true});
-window.addEventListener('resize',requestHero);
-window.addEventListener('pageshow',requestHero);
-document.fonts?.ready.then(()=>{arcWidth=0;requestHero()});
+window.addEventListener('pageshow',refreshHero);
+document.fonts?.ready.then(refreshHero);
 if('ResizeObserver' in window){
- const watch=new ResizeObserver(requestHero);
- for(const el of [$('calc'),mini,$('hero')])watch.observe(el)
-}
-motion.addEventListener?.('change',requestHero);
+ const watch=new ResizeObserver(refreshHero);
+ for(const el of [document.body,document.querySelector('header'),$('calc'),mini,$('hero'),titleDock])watch.observe(el);
+}else window.addEventListener('resize',refreshHero);
+motion.addEventListener?.('change',refreshHero);
 $('backToBatch').onclick=()=>{
  $('preset').focus({preventScroll:true});
  window.scrollTo({top:0,behavior:motion.matches?'instant':'smooth'});
