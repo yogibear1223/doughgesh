@@ -387,6 +387,7 @@ h2{letter-spacing:-.022em}
 #events h4 span:last-child{font:700 .94rem/1.3 var(--sans);letter-spacing:.065em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
 #events .event:has(+h4){border-bottom:0}
 @media print{#events h4{border:1px solid #888;border-left:3px solid black}}
+#timings #feedBox{grid-column:1/-1}
 </style></head><body>
 <header><div class="brand">dough<span class="gesh">gesh</span><i>.</i></div><div class="stylePicker"><select id="preset" aria-label="Dough style">
 <option value="artisan">Artisan</option><option value="basic">Basic</option><option value="tavern">Tavern</option><option value="detroit">Detroit</option><option value="grandma">Grandma</option>
@@ -428,7 +429,7 @@ h2{letter-spacing:-.022em}
 <div id="ingredients"></div><button class="action" id="clear">Clear checkmarks</button></article></section><section id="plan" role="tabpanel" aria-labelledby="planTab" tabindex="0" hidden class="grid"><article><h2>timeline<i aria-hidden="true">.</i></h2><p class="note">Choose when the first pizza goes into the oven. All times are local.</p>
 <label class="field">First pizza in the oven<input type="datetime-local" id="bake"></label>
 <div class="controls" id="timings"></div>
-<p id="timeNote" class="note">Allow enough time after feeding for your starter to peak. Mixing time includes rests and balling. Adjust both to your routine.</p>
+<p id="timeNote" class="note">Set feed to peak to match your starter.</p>
 <div id="warning" role="status"></div>
 <label class="switch"><input type="checkbox" id="shareTime">Include bake time in shared links</label><button id="copy" class="primary">Copy timeline</button></article>
 <article><h2>kitchen schedule<i aria-hidden="true">.</i></h2><div id="events"></div></article></section>
@@ -445,7 +446,7 @@ h2{letter-spacing:-.022em}
 <path d="M13 16h16l-1.4 6a5 5 0 0 1-4.9 4H19a5 5 0 0 1-4.8-4L13 16Zm6-5v2q0 1 2 1t2 2m-6 3 .6 2M8 7.5h2"/>
 <circle cx="23" cy="7.5" r="1.3" stroke-width="1.4"/></svg></button>
 </div></div></div>
-<div id="otherMethod"></div></article>
+<p class="note" id="methodDuration"></p><div id="otherMethod"></div></article>
 </section></main>
 <footer class="credit">
 <div class="signoff"><a id="secretLink" href="#extra-cheese">in <em>crust</em> we trust<b>.</b></a></div>
@@ -484,7 +485,7 @@ let style='artisan',recipe=recipes.artisan;
 const fields={
  d:['Diameter (in)',14,6,30,.5],n:['Pizzas',2,1,100,1],h:['Hydration (%)',63.5,45,95,.5],p:['Protein (%)',13,10,18,.1],
  b:['Bread (%)',83,0,100,1],a:['All-purpose (%)',3,0,100,1],z:['00 flour (%)',9,0,100,1],s:['Semolina (%)',5,0,100,1],
- cold:['Cold proof (h)',48,42,48,1],feed:['Feed to peak (h)',6,1,24,.5],mix:['Mix & ball (min)',90,15,300,5],warm:['Warm up (h)',2,1,5,.5],length:['Length (in)',8,4,36,.5],width:['Width (in)',10,4,36,.5]
+ cold:['Cold proof (h)',48,42,48,1],feed:['Feed to peak (h)',6,1,24,.5],warm:['Warm up (h)',2,1,5,.5],length:['Length (in)',8,4,36,.5],width:['Width (in)',10,4,36,.5]
 };
 const keys=Object.keys(fields);
 const flours=['b','a','z','s'], flourNames=['Bread Flour','All-Purpose Flour',"'00' Flour",'Semolina Flour' ];
@@ -498,10 +499,10 @@ function controls(id,list){
  <input id="${k}Range" data-slider="${k}" type="range" aria-label="${name}" min="${min}" max="${k==='n'?12:max}" step="${step}" value="${value}">
  <button aria-label="Increase ${name}" data-key="${k}" data-delta="1">+</button></div></div>`
  if(id==='ratios')return `<div class="field"><label class="switch"><input type="checkbox" id="use${k}" data-flour="${k}">${flourNames[flours.indexOf(k)]}</label><div class="step"><button data-key="${k}" data-delta="-1" aria-label="Decrease ${name.split(' (')[0]} percentage">−</button><input type="number" id="${k}" min="0" max="100" step="any" inputmode="decimal" aria-label="${flourNames[flours.indexOf(k)]} percentage"><span aria-hidden="true">%</span><button data-key="${k}" data-delta="1" aria-label="Increase ${name.split(' (')[0]} percentage">+</button></div></div>`;
- return '<div class="field" id="'+k+'Box"><label for="'+k+'">'+name+'</label><div class="step"><button aria-label="Decrease '+name+'" data-key="'+k+'" data-delta="-1">−</button><input type="number" inputmode="'+(k==='n'||k==='mix'?'numeric':'decimal')+'" id="'+k+'" value="'+value+'" min="'+min+'" max="'+max+'" step="any"><button aria-label="Increase '+name+'" data-key="'+k+'" data-delta="1">+</button></div></div>'
+ return '<div class="field" id="'+k+'Box"><label for="'+k+'">'+name+'</label><div class="step"><button aria-label="Decrease '+name+'" data-key="'+k+'" data-delta="-1">−</button><input type="number" inputmode="'+(k==='n'?'numeric':'decimal')+'" id="'+k+'" value="'+value+'" min="'+min+'" max="'+max+'" step="any"><button aria-label="Increase '+name+'" data-key="'+k+'" data-delta="1">+</button></div></div>'
  }).join('')
 }
-controls('batch',keys.slice(0,2));controls('advanced',keys.slice(2,4));controls('ratios',keys.slice(4,8));controls('timings',keys.slice(8,12));controls('panFields',keys.slice(12));
+controls('batch',keys.slice(0,2));controls('advanced',keys.slice(2,4));controls('ratios',keys.slice(4,8));controls('timings',['cold','warm','feed']);controls('panFields',['length','width']);
 function calculate({d,n,h,p,b,a,z,s,boost=1,style='artisan',length,width}){
  const cfg=recipes[style];
  const area=cfg.w?(length??cfg.d)*(width??cfg.w):d*d;
@@ -545,6 +546,10 @@ const framing={
  artisan:[.105,.860],basic:[.105,.843],tavern:[.105,.842],
  detroit:[.265,.783],grandma:[.210,.834]
 };
+function methodMinutes(){return style==='grandma'?120:90}
+function methodDuration(){
+ return 'Allow '+methodMinutes()+' minutes for mixing, '+(style==='grandma'?'folds, ':'')+'rests and balling.';
+}
 function configure(name){
  style=Object.prototype.hasOwnProperty.call(recipes,name)?name:'artisan';
  recipe=recipes[style];
@@ -564,8 +569,9 @@ function configure(name){
  $('panFields').hidden=!recipe.w;
  $('panInfo').hidden=!recipe.depth;
  $('feedBox').hidden=!recipe.starter;
- $('timeNote').textContent=(recipe.starter?'Set feed to peak to match your starter. ':'')+'Mixing time includes rests and balling.';
- return {d:recipe.w?14:recipe.d,length:recipe.w?recipe.d:8,width:recipe.w||10,n:recipe.n,h:recipe.h,p:13,b:recipe.pool?83:100,a:recipe.pool?3:0,z:recipe.pool?9:0,s:recipe.pool?5:0,mix:style==='grandma'?120:90}
+ $('timeNote').hidden=!recipe.starter;
+ $('methodDuration').textContent=methodDuration();
+ return {d:recipe.w?14:recipe.d,length:recipe.w?recipe.d:8,width:recipe.w||10,n:recipe.n,h:recipe.h,p:13,b:recipe.pool?83:100,a:recipe.pool?3:0,z:recipe.pool?9:0,s:recipe.pool?5:0}
 }
 function defaultDate(){
  const date=new Date();date.setDate(date.getDate()+4);date.setHours(18,0,0,0);
@@ -630,7 +636,7 @@ function render(){
  syncSliders();
  const x=state(),r=calculate(x);
  $('panInfo').textContent=pan(x);
- const bad=keys.find(k=>!Number.isFinite(x[k])||x[k]<fields[k][2]||x[k]>fields[k][3]||(['n','mix'].includes(k)&&!Number.isInteger(x[k])));
+ const bad=keys.find(k=>!Number.isFinite(x[k])||x[k]<fields[k][2]||x[k]>fields[k][3]||(k==='n'&&!Number.isInteger(x[k])));
  const totalPct=Number(flours.reduce((n,k)=>n+(x[k]||0),0).toFixed(8));
  const ready=totalPct===100&&!flours.some(k=>!Number.isFinite(x[k])||x[k]<0||x[k]>100);
  $('blendTotal').textContent=totalPct+'%';
@@ -658,7 +664,7 @@ function render(){
  $('mixSection').hidden=!valid;
  if(!valid){
  $('otherMethod').textContent='Check your batch settings.';
- const error=bad?fields[bad][0]+' must be '+(['n','mix'].includes(bad)?'a whole number ':'')+'between '+fields[bad][2]+' and '+fields[bad][3]+'.':'Bring the flour blend to 100% in Dough settings.';
+ const error=bad?fields[bad][0]+' must be '+(bad==='n'?'a whole number ':'')+'between '+fields[bad][2]+' and '+fields[bad][3]+'.':'Bring the flour blend to 100% in Dough settings.';
  $('ingredients').innerHTML=$('warning').innerHTML='<p class="error">'+error+'</p>';
  if(bad&&!flours.includes(bad))$('metrics').innerHTML=$('warning').innerHTML;
  else {
@@ -754,7 +760,7 @@ function preheat(){
 function schedule(x,r){
  const bake=+new Date($('bake').value);
  if(!Number.isFinite(bake)){$('warning').textContent='Choose a bake time.';$('copy').disabled=true;return}
- const hr=3600000,ball=bake-hr*(x.warm+x.cold),mix=ball-x.mix*60000;
+ const hr=3600000,ball=bake-hr*(x.warm+x.cold),mix=ball-methodMinutes()*60000;
  const events=[];
  if(recipe.starter){
   const fl=r.pool.map((v,i)=>v>0?(v*r.flour).toFixed(1)+' g '+flourNames[i].toLowerCase():'').filter(Boolean).join(', ');
@@ -762,7 +768,7 @@ function schedule(x,r){
    [mix-x.feed*hr,'Prepare the sourdough starter','Feed your starter with equal weights of flour and water to maintain 100% hydration. Let it rise until bubbly and at its peak.']);
  }
  const how=mixerMode?' with a stand mixer':' by hand';
- events.push([mix,'Mix the dough','Mix'+how+' as shown in Method. Allow '+x.mix+' minutes for mixing, '+(style==='grandma'?'folds, ':'')+'rests and balling.'],
+ events.push([mix,'Mix the dough','Mix'+how+' as shown in Method. '+methodDuration()],
  [ball,'Start the cold proof','Refrigerate '+x.n+' × '+Math.round(r.ball)+' g for '+x.cold+' hours.'],
  [bake-x.warm*hr,'Take the dough out','Let the dough relax at room temperature for '+x.warm+' hour'+(x.warm===1?'':'s')+'.'],
  [bake-hr,recipe.depth?'Preheat the oven':'Preheat the steel',preheat()],
