@@ -1367,9 +1367,9 @@ function measureHero(){
  const finish=Math.max(1,start+rect.height-mini.offsetHeight-(mobile?32:12));
  arcWidth=arc.parentNode.getComputedTextLength();
  dot.setAttribute('x',200+arcWidth/2);
- // Only dock when there is room to complete the transition and use the summary.
+ // Dock whenever the full transition fits; short pages must never stop mid-morph.
  const maxScroll=Math.max(0,document.documentElement.scrollHeight-document.documentElement.clientHeight);
- const morphEnabled=maxScroll>=finish+Math.max(120,mini.offsetHeight);
+ const morphEnabled=maxScroll>=finish;
  return {rect,dock,target,titleBaseline,start,baseline,trim,photoCenter,finish,mobile,morphEnabled};
 }
 function updateHero(){
