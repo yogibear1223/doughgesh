@@ -1367,16 +1367,19 @@ function measureHero(){
  const finish=Math.max(1,start+rect.height-mini.offsetHeight-(mobile?32:12));
  arcWidth=arc.parentNode.getComputedTextLength();
  dot.setAttribute('x',200+arcWidth/2);
- return {rect,dock,target,titleBaseline,start,baseline,trim,photoCenter,finish,mobile};
+ // Only dock when there is room to complete the transition and use the summary.
+ const maxScroll=Math.max(0,document.documentElement.scrollHeight-document.documentElement.clientHeight);
+ const morphEnabled=maxScroll>=finish+Math.max(120,mini.offsetHeight);
+ return {rect,dock,target,titleBaseline,start,baseline,trim,photoCenter,finish,mobile,morphEnabled};
 }
 function updateHero(){
  pending=false;
- const {rect,dock,target,titleBaseline,start,baseline,trim,photoCenter,finish,mobile}=geometry??=measureHero();
+ const {rect,dock,target,titleBaseline,start,baseline,trim,photoCenter,finish,mobile,morphEnabled}=geometry??=measureHero();
  const scroll=Math.max(0,window.scrollY);
- const y=Math.min(finish,scroll);
+ const y=morphEnabled?Math.min(finish,scroll):scroll;
  if(lastY===y)return;
  lastY=y;
- const p=y/finish;
+ const p=morphEnabled?y/finish:0;
  const reduced=motion.matches;
  // Follow the first swipe immediately, then glide to a stop at the dock.
  const t=reduced?Number(p>=1):mobile?ease(p)+.68*p*(1-p)**2:ease(p);
@@ -1385,7 +1388,7 @@ function updateHero(){
  const size=mix(rect.width,dock.width/.75,t);
  const x=mix(rect.left+rect.width/2,dock.left+dock.width/2,reduced?t:ease(clamp(p/(mobile ? .96 : .84))));
  const clearance=reduced?0:mobile?rect.width*.085*Math.sin(Math.PI*p)**2:Math.min(44,rect.width*.115)*ease(clamp(p/.46))*(1-ease(clamp((p-.69)/.31)));
- const centerY=reduced&&t===0?start-y+photoCenter:mix(start+photoCenter,dock.top+dock.height/2,t)+clearance;
+ const centerY=(!morphEnabled||reduced&&t===0)?start-y+photoCenter:mix(start+photoCenter,dock.top+dock.height/2,t)+clearance;
  art.style.transform='translate3d('+(x-size/2)+'px,'+(centerY-size/2)+'px,0) scale('+(size/400)+')';
  // Gradually unbend an arc of constant length around its midpoint.
  const flatten=reduced?t:ease(clamp(p/.66));
@@ -1407,7 +1410,7 @@ function updateHero(){
  const base=titleBaseline;
  // Match the baseline to the visible top crust of each cutout.
  const offset=rect.width*baseline-trim;
- const ty=reduced&&t===0?start-y+offset:mix(start+offset,base,settle);
+ const ty=(!morphEnabled||reduced&&t===0)?start-y+offset:mix(start+offset,base,settle);
  title.style.transform='translate3d('+(tx-200*widthScale)+'px,'+(ty-42*fontScale)+'px,0) scale('+widthScale+','+fontScale+')';
  dot.style.transitionDuration=settle===1&&!reduced?'140ms':'0ms';
  dot.style.opacity=settle===1?'1':'0';
@@ -1437,7 +1440,8 @@ document.fonts?.ready.then(refreshHero);
 if('ResizeObserver' in window){
  const watch=new ResizeObserver(refreshHero);
  for(const el of [document.body,document.querySelector('header'),$('calc'),mini,$('hero'),titleDock])watch.observe(el);
-}else window.addEventListener('resize',refreshHero);
+}
+window.addEventListener('resize',refreshHero);
 motion.addEventListener?.('change',refreshHero);
 $('backToBatch').onclick=()=>{
  $('preset').focus({preventScroll:true});
