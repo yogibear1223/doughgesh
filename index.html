@@ -578,6 +578,11 @@ h2{letter-spacing:-.022em}
 @media print{#cutFace{display:none!important}}
 #workOptions{margin-top:8px}
 #workOptions label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+#exceptions{border-block:1px solid var(--line);padding:8px 0}
+#exceptions input,#exceptions select{background:#323232;border-radius:9px;padding:5px;min-width:0;height:42px;color:inherit;font:inherit}
+#exceptions input{flex:1;width:0}
+#exceptions button{color:var(--accent);padding:0 4px}
+#exceptions .row{margin:4px 0}
 #copyRow{justify-content:flex-start;flex-wrap:wrap;margin:6px 0;border-top:1px solid var(--line);padding-top:6px}
 #copyDay{font:inherit;background:#323232;color:inherit;border:none;border-radius:10px;padding:0 8px;height:44px}
 #copyRow button,#workEdit{color:var(--accent);font-size:.9375rem}
@@ -643,8 +648,15 @@ h2{letter-spacing:-.022em}
 <span id="copyResult" role="status"></span>
 <button type="button" id="undoHours" hidden>Undo</button>
 </div>
+<div id="exceptions">
+<strong>One-time changes</strong>
+<div class="row"><input type="date" id="exceptionDate" aria-label="Date"><select id="exceptionKind" aria-label="Availability"><option value="off">Day off</option><option value="busy">Busy</option></select><button type="button" id="addDate">Add</button></div>
+<div class="row" id="busyTime" hidden><input type="time" aria-label="Busy from" id="busyFrom" value="18:00"> to <input type="time" aria-label="Busy until" id="busyTo" value="21:00"></div>
+<div id="dateList"></div></div>
 <label><input type="checkbox" id="flexProof">Allow a 42–48 h cold proof if needed</label>
-<p class="scheduleHint">Rest and fermentation can continue during work. If a step overlaps, the whole plan moves together.</p>
+<label><input type="checkbox" id="flexWarm">Shorten warm-up to as little as 1 h</label>
+<label id="holdOption"><input type="checkbox" id="flexStarter">Allow chilling ripe starter up to 24 h</label>
+<p class="scheduleHint">We try your bake time first. Add days off for holidays or block time for other plans.</p>
 </div></div>
 <div id="warning" role="status"></div><button id="moveBake" class="action" hidden></button>
 <div class="controls" id="timings"></div>
@@ -1227,8 +1239,33 @@ updateCopy();
 const avoidWork=$('avoidWork');
 $('flexProof').checked=saved.work?.flex??true;
 avoidWork.checked=!!saved.work?.enabled;
+$('flexWarm').checked=saved.work?.warm??true;
+$('flexStarter').checked=saved.work?.chill??true;
+const exceptions=saved.work?.exceptions||[];
+function displayDates(){
+ $('dateList').replaceChildren();
+ exceptions.forEach(({date,from,to},i)=>{
+  const row=document.createElement('div'),remove=document.createElement('button');
+  row.className='row';
+  row.textContent=new Date(date+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})+(from?' · '+from+'–'+to:' · Off');
+  remove.type='button';remove.textContent='Remove';
+  remove.onclick=()=>{exceptions.splice(i,1);displayDates();render()};
+  row.append(remove);$('dateList').append(row)
+ })
+}
+displayDates();
+$('exceptionKind').onchange=()=>{$('busyTime').hidden=$('exceptionKind').value==='off'};
+$('addDate').onclick=()=>{
+ const date=$('exceptionDate').value,busy=!$('busyTime').hidden;
+ const from=busy?$('busyFrom').value:'',to=busy?$('busyTo').value:'';
+ if(!date||busy&&(!from||!to||from===to)){
+  $('warning').textContent='Choose a date and valid times.';return
+ }
+ if(!exceptions.some(e=>e.date===date&&e.from===from&&e.to===to))exceptions.push({date,from,to});
+ displayDates();render()
+};
 function workSettings(){
- return {enabled:avoidWork.checked,flex:$('flexProof').checked,days:shifts.map(({check,from,to})=>[check.checked,from.value,to.value])}
+ return {enabled:avoidWork.checked,exceptions,warm:$('flexWarm').checked,chill:$('flexStarter').checked,flex:$('flexProof').checked,days:shifts.map(({check,from,to})=>[check.checked,from.value,to.value])}
 }
 function showWork(open){
  if(!open&&beforeCopy)updateCopy();
@@ -1241,106 +1278,180 @@ showWork(false);
 avoidWork.oninput=()=>showWork(avoidWork.checked);
 $('workEdit').onclick=()=>showWork($('workPanel').hidden);
 
-// Translate each hands-on interval into the bake times it rules out.
-// Build shifts from local calendar dates so DST changes don't move work hours.
-function fitWork(target,lead,prep,warm){
- const minute=60000,hour=60*minute;
- const tasks=[[-lead,methodMinutes()+5],[-warm*hour,5],[-hour,5],[-10*minute,style==='detroit'?30:20]];
- if(recipe.starter){
-  tasks.push([-lead-24*hour,15]);
-  for(const step of prep.steps){
-   for(let i=0;i<(step.repeat||1);i++)tasks.push([-lead+(step.offset+12*i)*hour,10])
+// Work follows the local calendar. Fermentation uses elapsed time, including across DST.
+function fitWork(target,x,prep,now){
+ const min=60000,h=60*min,blocked=[],costs=new Map();
+ const starter=prep?.steps.flatMap(e=>Array.from({length:e.repeat||1},(_,i)=>(e.offset+i*12)*h))||[];
+ const day=new Date(target+Math.min(0,...starter)-96*h);
+ day.setHours(12,0,0,0);
+ function block(from,to){
+  const start=new Date(day),end=new Date(day);
+  if(to<from)end.setDate(end.getDate()+1);
+  start.setHours(...from.split(':').map(Number),0,0);
+  end.setHours(...to.split(':').map(Number),0,0);
+  blocked.push([+start,+end])
+ }
+ for(;+day<target+10*24*h;day.setDate(day.getDate()+1)){
+  const date=localInput(day).slice(0,10),changes=exceptions.filter(e=>e.date===date);
+  const {check,from,to}=shifts[day.getDay()];
+  if(check.checked&&!changes.some(e=>!e.from))block(from.value,to.value);
+  for(const e of changes)if(e.from)block(e.from,e.to)
+ }
+ function cost(t,len){
+  if(t<now||blocked.some(([a,b])=>t<b&&t+len*min>a))return Infinity;
+  const hour=new Date(t).getHours();
+  return hour<5?100:hour<6||hour>=23?12:0
+ }
+ // Only move the starter as a group. Keep feeding intervals and the 24 h poolish intact.
+ const dryStart=prep&&starterMode==='dry'?starter.splice(0,2):[];
+ function starterCost(peak){
+  if(!costs.has(peak)){
+   let score=0;
+   for(const offset of starter){
+    score+=cost(peak+offset,10);
+    if(!Number.isFinite(score))break
+   }
+   let extra=0;
+   if(dryStart.length&&Number.isFinite(score)){
+    // The first refresh waits for bubbles, usually 24 hours or longer.
+    let best=Infinity;
+    for(let gap=0;gap<=12;gap+=.5){
+     const penalty=gap/4+cost(peak+dryStart[0]-gap*h,10)+cost(peak+dryStart[1]-gap*h,10);
+     if(penalty<best){best=penalty;extra=gap}
+     if(!best)break
+    }
+    score+=best
+   }
+   costs.set(peak,{score,extra})
+  }
+  return costs.get(peak)
+ }
+ const coldOptions=new Set([x.cold]),warmOptions=new Set([x.warm]);
+ if($('flexProof').checked)for(let c=48;c>=42;c-=.5)coldOptions.add(c);
+ if($('flexWarm').checked)for(let w=x.warm-.5;w>=1;w-=.5)warmOptions.add(w);
+ const maxHold=prep&&starterMode!=='active'&&$('flexStarter').checked?24:0;
+ function at(bake){
+  const finish=cost(bake-h,5)+cost(bake-10*min,style==='detroit'?30:20);
+  if(!Number.isFinite(finish))return;
+  let best;
+  for(const warm of warmOptions){
+   const out=bake-warm*h;
+   const penalty=cost(out,5)+4*(x.warm-warm);
+   if(!Number.isFinite(penalty))continue;
+   for(const cold of coldOptions){
+    const mix=out-cold*h-methodMinutes()*min;
+    const score=penalty+Math.abs(x.cold-cold)+cost(mix,methodMinutes()+5)+(prep?cost(mix-24*h,15):0);
+    if(!Number.isFinite(score))continue;
+    for(let hold=0;hold<=maxHold;hold+=.25){
+     const base=score+(hold?4+hold/6:0);
+     if(best&&base>=best.score)break;
+     const start=starterCost(mix-hold*h),total=base+start.score;
+     if(Number.isFinite(total)&&(!best||total<best.score))best={bake,cold,warm,hold,extra:start.extra,score:total}
+    }
+   }
+  }
+  return best
+ }
+ for(let d=0;d<=7;d++){
+  const date=new Date(target);
+  date.setDate(date.getDate()+d);
+  const preferred=+date;
+  const exact=at(preferred);
+  if(exact)return exact;
+  const early=new Date(date).setHours(8,0,0,0),late=new Date(date).setHours(22,0,0,0);
+  for(let delta=15*min;delta<=25*h;delta+=15*min){
+   for(const t of [preferred+delta,preferred-delta]){
+    if(t<early||t>late)continue;
+    const plan=at(t);
+    if(plan)return plan
+   }
   }
  }
- const blocked=[];
- for(const [offset,duration] of tasks){
-  const day=new Date(target+offset);
-  day.setHours(12,0,0,0);
-  day.setDate(day.getDate()-1);
-  for(let i=0;i<11;i++,day.setDate(day.getDate()+1)){
-   const {check,from,to}=shifts[day.getDay()];
-   if(!check.checked)continue;
-   const start=new Date(day),end=new Date(day);
-   if(to.value<from.value)end.setDate(end.getDate()+1);
-   start.setHours(...from.value.split(':').map(Number),0,0);
-   end.setHours(...to.value.split(':').map(Number),0,0);
-   blocked.push([+start-offset-duration*minute,+end-offset])
-  }
- }
- blocked.sort((a,b)=>a[0]-b[0]);
- function firstFree(t){
-  for(const [start,end] of blocked){
-   if(t<=start)break;
-   if(t<end)t=end
-  }
-  return t
- }
- // Prefer the requested time or later, then try earlier daytime slots.
- for(const fallback of [false,true]){
-  for(let d=0;d<=7;d++){
-   const date=new Date(target);
-   date.setDate(date.getDate()+d);
-   const limit=new Date(date);
-   limit.setHours(22,0,0,0);
-   if(fallback)date.setHours(8,0,0,0);
-   const t=firstFree(Math.max(target,+date));
-   if(t<=Math.max(+date,+limit))return t
-  }
- }
- return null
 }
-let plannedBake,plannedCold;
-$('bakeReset').onclick=$('moveBake').onclick=()=>{autoBake=true;render()};
+function durationText(hours){
+ const minutes=Math.round(hours*60);
+ return [minutes>=60?Math.floor(minutes/60)+' h':'',minutes%60?minutes%60+' min':''].filter(Boolean).join(' ')
+}
+function chillStarter(prep,hold){
+ if(!hold)return;
+ const last=prep.steps.at(-2);
+ for(const step of prep.steps)step.offset-=hold;
+ last.brief='Feed, then chill at peak rise.';
+ last.desc=last.desc.replace('Use at peak rise.','Refrigerate at peak rise.');
+ const note='At peak rise, cover and refrigerate for about '+durationText(hold)+'. If the starter is slow, wait for it to peak and reassess the timing.';
+ prep.steps.push({key:'chill',title:'Refrigerate the ripe starter',offset:-hold,brief:note,desc:note,amounts:[]},
+ {key:'retrieve',title:'Take the starter out',offset:0,brief:'Use the reserved ripe starter in the dough.',desc:'Mix the reserved starter into the dough. Cold starter may slow fermentation.',amounts:[]})
+}
+let plannedBake,plannedCold,plannedWarm,plannedHold,plannedExtra;
+$('bakeReset').onclick=()=>{autoBake=true;render()};
 function schedule(x,r,prep,weights){
- plannedBake='';
- plannedCold=x.cold;
+ plannedBake='';plannedCold=x.cold;plannedWarm=x.warm;plannedHold=0;plannedExtra=0;
+ $('coldBox').querySelector('label').textContent=avoidWork.checked?'Target cold proof (h)':'Cold proof (h)';
+ $('warmBox').querySelector('label').textContent=avoidWork.checked?'Target warm-up (h)':'Warm up (h)';
+ $('holdOption').hidden=!prep||starterMode==='active';
  const plan=chooseBake(x,prep);
- const actual={...x,cold:plannedCold};
+ const actual={...x,cold:plannedCold,warm:plannedWarm};
+ if(plannedExtra){
+  for(const step of prep.steps.slice(0,2))step.offset-=plannedExtra;
+  const feed=prep.steps[1];
+  feed.desc=feed.brief='Stir in the flour. Allow about '+(24+plannedExtra)+' hours for bubbles. Check activity before refreshing.';
+ }
+ chillStarter(prep,plannedHold);
  const parts=method(actual,r,weights,prep);
  if(plan)drawSchedule(actual,prep,parts,plan)
 }
 function chooseBake(x,prep){
  $('bake').labels[0].textContent=avoidWork.checked?'Preferred first bake':'First pizza in the oven';
  const now=Date.now(),hr=3600000;
- const mixLead=hr*(x.warm+x.cold)+methodMinutes()*60000;
- // Poolish and starter can be prepared in parallel before mixing.
- const prepHours=recipe.starter?Math.max(24,...prep.steps.map(e=>-e.offset)):0;
- const earliest=earliestDinner(now+mixLead+prepHours*hr);
+ const sharedHold=shared&&prep&&starterMode!=='active'&&!avoidWork.checked&&query.get('bake')===$('bake').value?Number(query.get('chill')):0;
+ if(sharedHold>0&&sharedHold<=24)plannedHold=sharedHold;
+ const lead=hr*(x.warm+x.cold)+methodMinutes()*60000;
+ if(shared&&prep&&starterMode==='dry'&&!avoidWork.checked&&query.get('bake')===$('bake').value){
+  const extra=Number(query.get('rise'));
+  if(extra>0&&extra<=12)plannedExtra=extra
+ }
+ const prepHours=prep?Math.max(24,...prep.steps.map(e=>plannedHold-e.offset))+plannedExtra:0;
+ const earliest=earliestDinner(now+lead+prepHours*hr);
  if(autoBake)$('bake').value=localInput(earliest);
  let bake=+new Date($('bake').value);
  if(!Number.isFinite(bake)){$('warning').textContent='Choose a bake time.';return}
+ if(!$('exceptionDate').value)$('exceptionDate').value=$('bake').value.slice(0,10);
+ function offer(t){
+  $('moveBake').hidden=false;
+  $('moveBake').textContent='Use '+new Date(t).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  $('moveBake').onclick=()=>{autoBake=false;$('bake').value=localInput(new Date(t));render()}
+ }
  if(avoidWork.checked){
   const invalid=shifts.findIndex(({check,from,to})=>check.checked&&(!from.value||!to.value||from.value===to.value));
   if(invalid>=0){
    $('warning').textContent='Choose different start and end times for '+workDays[invalid]+'.';
    showWork(true);return
   }
-  const target=bake<now+mixLead+prepHours*hr?+earliest:bake;
-  let next=fitWork(target,mixLead,prep,x.warm);
-  if(next===null&&$('flexProof').checked){
-   const [, ,min,max]=fields.cold;
-   const options=Array.from({length:max-min+1},(_,i)=>min+i)
-    .sort((a,b)=>Math.abs(a-x.cold)-Math.abs(b-x.cold));
-   for(const cold of options){
-    if(cold===x.cold)continue;
-    const lead=mixLead+(cold-x.cold)*hr;
-    next=fitWork(Math.max(target,Math.ceil((now+lead+prepHours*hr)/60000)*60000),lead,prep,x.warm);
-    if(next!==null){plannedCold=cold;break}
-   }
-  }
-  if(next===null){
-   $('warning').textContent='No bake fits within a week of your preferred time. Try another time or adjust the proof length.';
+  const result=fitWork(bake,x,prep,now);
+  if(!result){
+   $('warning').textContent='No plan fits this week. Check days off, work hours and timing options.';
+   if(bake<+earliest)offer(earliest);
    return
   }
-  if(next!==bake||plannedCold!==x.cold){
-   $('warning').textContent='Adjusted first bake · '+new Date(next).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+(plannedCold===x.cold?'. Recipe intervals unchanged.':' · Cold proof adjusted to '+plannedCold+' hours.');
+  if(!autoBake&&localInput(new Date(result.bake)).slice(0,10)!==$('bake').value.slice(0,10)){
+   $('warning').textContent='No plan fits this date. Add a day off or choose another bake.';
+   offer(result.bake);return
   }
-  bake=next
- }
+  plannedCold=result.cold;plannedWarm=result.warm;plannedHold=result.hold;plannedExtra=result.extra;
+  const changes=[];
+  if(result.bake!==bake)changes.push('First bake '+new Date(result.bake).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}));
+  if(plannedCold!==x.cold)changes.push(plannedCold+' h cold proof');
+  if(plannedWarm!==x.warm)changes.push(plannedWarm+' h warm-up');
+  if(plannedExtra)changes.push((24+plannedExtra)+' h first starter rise');
+  if(plannedHold)changes.push('Chill ripe starter for '+durationText(plannedHold));
+  if(changes.length&&result.bake===bake)changes.unshift('Bake time kept');
+  $('warning').textContent=changes.join(' · ');
+  bake=result.bake
+ }else if(bake<now+lead+prepHours*hr)offer(earliest);
  plannedBake=localInput(new Date(bake));
- return {bake,now,earliest,mixLead:mixLead+(plannedCold-x.cold)*hr}
+ return {bake,now,earliest,mixLead:(plannedWarm+plannedCold)*hr+methodMinutes()*60000}
 }
-function drawSchedule(x,prep,parts,{bake,now,earliest,mixLead}){
+function drawSchedule(x,prep,parts,{bake,now,mixLead}){
  const hr=3600000;
  const ball=bake-hr*(x.warm+x.cold),mix=bake-mixLead;
  const events=[];
@@ -1372,8 +1483,7 @@ function drawSchedule(x,prep,parts,{bake,now,earliest,mixLead}){
  events.sort((a,b)=>a[0]-b[0]);
  if(events[0][0]<now){
   $('warning').textContent='This plan starts in the past. If you’re starting today, choose a later bake.';
-  $('moveBake').textContent='Move first bake to '+earliest.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-  $('moveBake').hidden=false;
+
  }
  let lastDay='';
  $('events').innerHTML=events.map(([ms,title,desc,key,more=""])=>{
@@ -1398,8 +1508,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
  const el=e.target,i=el.dataset.check;
- if(el.id==='shareTime')return;
- if(el.id==='bake')autoBake=false;
+ if(el.id==='shareTime'||el.closest('#exceptions'))return;
+ if(el.id==='bake'){autoBake=false;$('exceptionDate').value=el.value.slice(0,10)}
  if(el.dataset.flour){
    const k=el.dataset.flour;
    if(el.checked)$(k).value=previousShare[k]||fields[k][1];
@@ -1457,10 +1567,10 @@ document.addEventListener('keydown',e=>{
 $('printRecipe').onclick=()=>{shareOpen(false);$('share').focus({preventScroll:true});window.print()};
 $('sendRecipe').onclick=async()=>{
  shareOpen(false);$('share').focus({preventScroll:true});
- const url=new URL(location.href);url.search=new URLSearchParams({...state(),cold:plannedCold});
+ const url=new URL(location.href);url.search=new URLSearchParams({...state(),cold:plannedCold,warm:plannedWarm});
  if(recipe.starter)url.searchParams.set('starter',starterMode);
  url.searchParams.set('mode',mixingMethod());
- url.hash='';if(plannedBake&&$('shareTime').checked)url.searchParams.set('bake',plannedBake)
+ url.hash='';if(plannedBake&&$('shareTime').checked){url.searchParams.set('bake',plannedBake);if(plannedHold)url.searchParams.set('chill',plannedHold);if(plannedExtra)url.searchParams.set('rise',plannedExtra)}
  if(navigator.share)try{await navigator.share({title:'Doughgesh · '+recipe.title,url:url.href});return}catch(e){if(e.name==='AbortError')return}
  copyText(url.href)
 };
