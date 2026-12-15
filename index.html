@@ -576,6 +576,16 @@ h2{letter-spacing:-.022em}
  #calc>.hero[data-shape=pan]{width:min(100%,400px)}
 }
 @media print{#cutFace{display:none!important}}
+#workOptions{margin-top:8px}
+#workOptions label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+#workEdit{color:var(--accent);font-size:.9375rem}
+#workPanel{border-block:1px solid var(--line);padding:6px 0 10px}
+.workRow{display:grid;grid-template-columns:1fr 1.45fr 1.45fr;align-items:center;gap:6px;margin-top:4px}
+.workRow small{text-align:center;color:var(--muted)}
+.workRow input[type=time]{background:#323232;border-radius:10px;width:100%;height:42px;text-align:center;font-size:1rem;appearance:none}
+.workRow input:disabled{opacity:.4}
+@media(max-width:390px){.workRow input::-webkit-calendar-picker-indicator{margin:0;padding:0}}
+@media print{#workOptions{display:none}}
 </style></head><body>
 <header><div class="logoWrap"><a class="brand" href="#" aria-label="Doughgesh home">dough<span class="gesh">gesh</span><i>.</i></a><button class="dotDoor" type="button" aria-label="Pizza experiments"></button></div><button type="button" id="seasonInvite" hidden></button><div class="stylePicker"><select id="preset" aria-label="Dough style">
 <option value="artisan">Artisan</option><option value="basic">Basic</option><option value="tavern">Tavern</option><option value="detroit">Detroit</option><option value="grandma">Grandma</option>
@@ -619,6 +629,15 @@ h2{letter-spacing:-.022em}
 <div id="ingredients"></div><button class="action" id="clear">Clear checkmarks</button></article></section><section id="plan" role="tabpanel" aria-labelledby="planTab" tabindex="0" hidden class="grid"><article><h2>timeline<i aria-hidden="true">.</i></h2><p class="note">Choose when the first pizza goes into the oven. All times are local.</p>
 <div class="batchHeading"><label class="field" for="bake">First pizza in the oven</label><button type="button" class="action" id="bakeReset" aria-label="Reset bake date to earliest available 6 PM" title="Use the earliest available 6 PM">Reset</button></div>
 <input type="datetime-local" id="bake" aria-describedby="warning">
+<div id="workOptions">
+<div class="row"><label><input id="avoidWork" type="checkbox" aria-controls="workPanel">Avoid work hours</label><button type="button" id="workEdit" aria-controls="workPanel" hidden>Edit</button></div>
+<div id="workPanel" hidden>
+<p class="scheduleHint">Select workdays and local hours. Include your commute if needed. An earlier end time means an overnight shift.</p>
+<div class="workRow"><small>Day</small><small>Start</small><small>End</small></div>
+<div id="workDays"></div>
+<label><input type="checkbox" id="flexProof">Allow a 42–48 h cold proof if needed</label>
+<p class="scheduleHint">Rest and fermentation can continue during work. If a step overlaps, the whole plan moves together.</p>
+</div></div>
 <div id="warning" role="status"></div><button id="moveBake" class="action" hidden></button>
 <div class="controls" id="timings"></div>
 </article>
@@ -899,7 +918,7 @@ function state(){
 }
 function save(){
  if(!valid)return;
- try{localStorage.setItem('doughgesh',JSON.stringify({...state(),recipeRevision:2,mixingMethod:mixingMethod(),starterMode,parts:Object.fromEntries(flours.map(k=>[k,$(k).valueAsNumber])),autoBake,bake:$('bake').value,percent:$('percent').checked,checks:[...checks]}))}catch{}
+ try{localStorage.setItem('doughgesh',JSON.stringify({...state(),work:workSettings(),recipeRevision:2,mixingMethod:mixingMethod(),starterMode,parts:Object.fromEntries(flours.map(k=>[k,$(k).valueAsNumber])),autoBake,bake:$('bake').value,percent:$('percent').checked,checks:[...checks]}))}catch{}
 }
 function syncSliders(){
  for(const k of ['d','n']){
@@ -1017,7 +1036,7 @@ function render(){
    $(id).hidden=!open;btn.setAttribute('aria-expanded',String(open))
   };
  }
- const parts=method(x,r,weights,prep);schedule(x,r,prep,parts);save()
+ schedule(x,r,prep,weights);save()
 }
 for(const button of [$('hand'),$('mixer')]){
  button.onpointerenter=button.onpointermove=e=>{if(e.pointerType!=='touch')button.setAttribute('data-over','')};
@@ -1140,16 +1159,137 @@ function starterPlan(x,r){
  const note=(fresh?'Allow at least two weeks. ':dry?'Start with 2 g of dried flakes. ':'Start with 5 g of refrigerated starter. ')+'The final feed makes '+3*seed+' g. Use '+need+' g for the dough and dry about '+extra+' g for next time.';
  return {steps,supplies,note};
 }
+const workDays=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const shifts=workDays.map((day,i)=>{
+ const [on,start,end]=saved.work?.days?.[i]??[i>0&&i<6,'08:00','17:00'];
+ const row=document.createElement('div');
+ row.className='workRow';
+ row.innerHTML='<label><input type="checkbox">'+day+'</label><input type="time" aria-label="'+day+' start"><input type="time" aria-label="'+day+' end">';
+ $('workDays').append(row);
+ const [check,from,to]=row.querySelectorAll('input');
+ check.checked=on;from.value=start;to.value=end;
+ from.disabled=to.disabled=!on;
+ check.oninput=()=>{from.disabled=to.disabled=!check.checked};
+ return {check,from,to}
+});
+$('workDays').append(shifts[0].check.closest('.workRow'));
+const avoidWork=$('avoidWork');
+$('flexProof').checked=saved.work?.flex??true;
+avoidWork.checked=!!saved.work?.enabled;
+function workSettings(){
+ return {enabled:avoidWork.checked,flex:$('flexProof').checked,days:shifts.map(({check,from,to})=>[check.checked,from.value,to.value])}
+}
+function showWork(open){
+ $('workEdit').hidden=!avoidWork.checked;
+ $('workEdit').textContent=open?'Done':'Edit';
+ $('workEdit').setAttribute('aria-expanded',String(open));
+ $('workPanel').hidden=!open
+}
+showWork(false);
+avoidWork.oninput=()=>showWork(avoidWork.checked);
+$('workEdit').onclick=()=>showWork($('workPanel').hidden);
+
+// Translate each hands-on interval into the bake times it rules out.
+// Build shifts from local calendar dates so DST changes don't move work hours.
+function fitWork(target,lead,prep,warm){
+ const minute=60000,hour=60*minute;
+ const tasks=[[-lead,methodMinutes()+5],[-warm*hour,5],[-hour,5],[-10*minute,style==='detroit'?30:20]];
+ if(recipe.starter){
+  tasks.push([-lead-24*hour,15]);
+  for(const step of prep.steps){
+   for(let i=0;i<(step.repeat||1);i++)tasks.push([-lead+(step.offset+12*i)*hour,10])
+  }
+ }
+ const blocked=[];
+ for(const [offset,duration] of tasks){
+  const day=new Date(target+offset);
+  day.setHours(12,0,0,0);
+  day.setDate(day.getDate()-1);
+  for(let i=0;i<11;i++,day.setDate(day.getDate()+1)){
+   const {check,from,to}=shifts[day.getDay()];
+   if(!check.checked)continue;
+   const start=new Date(day),end=new Date(day);
+   if(to.value<from.value)end.setDate(end.getDate()+1);
+   start.setHours(...from.value.split(':').map(Number),0,0);
+   end.setHours(...to.value.split(':').map(Number),0,0);
+   blocked.push([+start-offset-duration*minute,+end-offset])
+  }
+ }
+ blocked.sort((a,b)=>a[0]-b[0]);
+ function firstFree(t){
+  for(const [start,end] of blocked){
+   if(t<=start)break;
+   if(t<end)t=end
+  }
+  return t
+ }
+ // Prefer the requested time or later, then try earlier daytime slots.
+ for(const fallback of [false,true]){
+  for(let d=0;d<=7;d++){
+   const date=new Date(target);
+   date.setDate(date.getDate()+d);
+   const limit=new Date(date);
+   limit.setHours(22,0,0,0);
+   if(fallback)date.setHours(8,0,0,0);
+   const t=firstFree(Math.max(target,+date));
+   if(t<=Math.max(+date,+limit))return t
+  }
+ }
+ return null
+}
+let plannedBake,plannedCold;
 $('bakeReset').onclick=$('moveBake').onclick=()=>{autoBake=true;render()};
-function schedule(x,r,prep,parts){
+function schedule(x,r,prep,weights){
+ plannedBake='';
+ plannedCold=x.cold;
+ const plan=chooseBake(x,prep);
+ const actual={...x,cold:plannedCold};
+ const parts=method(actual,r,weights,prep);
+ if(plan)drawSchedule(actual,prep,parts,plan)
+}
+function chooseBake(x,prep){
+ $('bake').labels[0].textContent=avoidWork.checked?'Preferred first bake':'First pizza in the oven';
  const now=Date.now(),hr=3600000;
  const mixLead=hr*(x.warm+x.cold)+methodMinutes()*60000;
  // Poolish and starter can be prepared in parallel before mixing.
  const prepHours=recipe.starter?Math.max(24,...prep.steps.map(e=>-e.offset)):0;
  const earliest=earliestDinner(now+mixLead+prepHours*hr);
  if(autoBake)$('bake').value=localInput(earliest);
- const bake=+new Date($('bake').value);
+ let bake=+new Date($('bake').value);
  if(!Number.isFinite(bake)){$('warning').textContent='Choose a bake time.';return}
+ if(avoidWork.checked){
+  const invalid=shifts.findIndex(({check,from,to})=>check.checked&&(!from.value||!to.value||from.value===to.value));
+  if(invalid>=0){
+   $('warning').textContent='Choose different start and end times for '+workDays[invalid]+'.';
+   showWork(true);return
+  }
+  const target=bake<now+mixLead+prepHours*hr?+earliest:bake;
+  let next=fitWork(target,mixLead,prep,x.warm);
+  if(next===null&&$('flexProof').checked){
+   const [, ,min,max]=fields.cold;
+   const options=Array.from({length:max-min+1},(_,i)=>min+i)
+    .sort((a,b)=>Math.abs(a-x.cold)-Math.abs(b-x.cold));
+   for(const cold of options){
+    if(cold===x.cold)continue;
+    const lead=mixLead+(cold-x.cold)*hr;
+    next=fitWork(Math.max(target,Math.ceil((now+lead+prepHours*hr)/60000)*60000),lead,prep,x.warm);
+    if(next!==null){plannedCold=cold;break}
+   }
+  }
+  if(next===null){
+   $('warning').textContent='No bake fits within a week of your preferred time. Try another time or adjust the proof length.';
+   return
+  }
+  if(next!==bake||plannedCold!==x.cold){
+   $('warning').textContent='Adjusted first bake · '+new Date(next).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+(plannedCold===x.cold?'. Recipe intervals unchanged.':' · Cold proof adjusted to '+plannedCold+' hours.');
+  }
+  bake=next
+ }
+ plannedBake=localInput(new Date(bake));
+ return {bake,now,earliest,mixLead:mixLead+(plannedCold-x.cold)*hr}
+}
+function drawSchedule(x,prep,parts,{bake,now,earliest,mixLead}){
+ const hr=3600000;
  const ball=bake-hr*(x.warm+x.cold),mix=bake-mixLead;
  const events=[];
  if(recipe.starter){
@@ -1265,10 +1405,10 @@ document.addEventListener('keydown',e=>{
 $('printRecipe').onclick=()=>{shareOpen(false);$('share').focus({preventScroll:true});window.print()};
 $('sendRecipe').onclick=async()=>{
  shareOpen(false);$('share').focus({preventScroll:true});
- const url=new URL(location.href);url.search=new URLSearchParams(state());
+ const url=new URL(location.href);url.search=new URLSearchParams({...state(),cold:plannedCold});
  if(recipe.starter)url.searchParams.set('starter',starterMode);
  url.searchParams.set('mode',mixingMethod());
- url.hash='';if($('bake').value&&$('shareTime').checked)url.searchParams.set('bake',$('bake').value)
+ url.hash='';if(plannedBake&&$('shareTime').checked)url.searchParams.set('bake',plannedBake)
  if(navigator.share)try{await navigator.share({title:'Doughgesh · '+recipe.title,url:url.href});return}catch(e){if(e.name==='AbortError')return}
  copyText(url.href)
 };
