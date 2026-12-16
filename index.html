@@ -583,6 +583,8 @@ h2{letter-spacing:-.022em}
 #exceptions input{flex:1;width:0}
 #exceptions button{color:var(--accent);padding:0 4px}
 #exceptions .row{margin:4px 0}
+#tempLine{justify-content:space-between}
+#kitchenTemp{color:inherit;font:inherit;border:none;background:#323232;border-radius:10px;height:42px;padding:0 8px}
 #copyRow{justify-content:flex-start;flex-wrap:wrap;margin:6px 0;border-top:1px solid var(--line);padding-top:6px}
 #copyDay{font:inherit;background:#323232;color:inherit;border:none;border-radius:10px;padding:0 8px;height:44px}
 #copyRow button,#workEdit{color:var(--accent);font-size:.9375rem}
@@ -655,6 +657,12 @@ h2{letter-spacing:-.022em}
 <div id="dateList"></div></div>
 <label><input type="checkbox" id="flexProof">Allow a 42–48 h cold proof if needed</label>
 <label><input type="checkbox" id="flexWarm">Shorten warm-up to as little as 1 h</label>
+<div id="ratioOptions">
+<label><input type="checkbox" id="autoRatio">Fit final feeding ratio to work hours</label>
+<label id="tempLine">Kitchen temperature
+<select id="kitchenTemp" aria-label="Kitchen temperature"></select></label>
+<p class="scheduleHint">Ratios are starter, flour and water by weight. Peak times are estimates. Adjust your usual 1:1:1 peak time at 75°F in the dough settings. Check the rise before mixing.</p>
+</div>
 <label id="holdOption"><input type="checkbox" id="flexStarter">Allow chilling ripe starter up to 24 h</label>
 <p class="scheduleHint">We try your bake time first. Add days off for holidays or block time for other plans.</p>
 </div></div>
@@ -792,7 +800,7 @@ let style='artisan',recipe=recipes.artisan;
 const fields={
  d:['Diameter (in)',14,6,30,.5],n:['Pizzas',2,1,100,1],h:['Hydration (%)',63.5,45,95,.5],p:['Protein (%)',13,10,18,.1],
  b:['Bread (%)',83,0,100,1],a:['All-purpose (%)',3,0,100,1],z:['00 flour (%)',9,0,100,1],s:['Semolina (%)',5,0,100,1],
- cold:['Cold proof (h)',48,42,48,1],feed:['Starter feed to peak (h)',6,1,24,.5],warm:['Warm up (h)',2,1,5,.5],length:['Length (in)',8,4,36,.5],width:['Width (in)',10,4,36,.5]
+ cold:['Cold proof (h)',48,42,48,1],feed:['1:1:1 peak at 75°F (h)',6,1,24,.5],warm:['Warm up (h)',2,1,5,.5],length:['Length (in)',8,4,36,.5],width:['Width (in)',10,4,36,.5]
 };
 const keys=Object.keys(fields);
 const flours=['b','a','z','s'], flourNames=['Bread Flour','All-Purpose Flour',"'00' Flour",'Semolina Flour' ];
@@ -1018,7 +1026,7 @@ function render(){
  return v>0?row(i,names[i],v.toFixed(i===2||i===5||v<1?2:1),pct?Number((ratios[i]*100).toFixed(3))+'%':''):''
  }).join('')
  }
- const prep=recipe.starter?starterPlan(x,r):null;
+ const {prep,plan}=planBatch(x,r);
  function group(id,label,line,inside){
   const open=expandedPrep.has(id);
   if(id==='starterSupplies'){
@@ -1056,7 +1064,10 @@ function render(){
    $(id).hidden=!open;btn.setAttribute('aria-expanded',String(open))
   };
  }
- schedule(x,r,prep,weights);save()
+ const actual={...x,cold:plannedCold,warm:plannedWarm};
+ const parts=method(actual,r,weights,prep);
+ if(plan)drawSchedule(actual,prep,parts,plan);
+ save()
 }
 for(const button of [$('hand'),$('mixer')]){
  button.onpointerenter=button.onpointermove=e=>{if(e.pointerType!=='touch')button.setAttribute('data-over','')};
@@ -1130,7 +1141,9 @@ function preheat(){
  if(style==='detroit')return 'Preheat to 450°F with the rack in the middle. Preheat a steel if you want a crisper finish.';
  return recipe.depth?'Prepare the oven for pan baking. Follow the temperature limits for your pan.':'Preheat the pizza steel at 550°F for one hour.';
 }
-function starterPlan(x,r){
+// Use tenths of a gram for exact ratios and equal flour/water, even in small builds.
+const grams1=g=>Math.round(g*10)/10;
+function starterPlan(x,r,ratio=1){
  const need=Number(r.grams[3].toFixed(1)),steps=[],supplies=[];
  const add=(offset,title,brief,desc,amounts=[],repeat=0)=>steps.push({key:'starter-'+steps.length,offset,title,brief,desc,amounts,repeat});
  if(starterMode==='active'){
@@ -1138,45 +1151,56 @@ function starterPlan(x,r){
   add(0,'Check your starter','Use your starter at peak rise.','Use a 100% hydration starter at peak rise when you mix.',[need+' g Active Sourdough Starter']);
   return {steps,supplies,note};
  }
- const flour=flourNames[r.starter],seed=Math.ceil((need+10)/3),extra=Number((3*seed-need).toFixed(1));
+ const flour=flourNames[r.starter],factor=1+2*ratio;
+ const seed=ratio===1?Math.ceil((need+10)/3):Math.ceil((Math.round(need*10)+100)/factor)/10;
+ const yieldGrams=grams1(seed*factor),extra=grams1(yieldGrams-need);
  const fresh=starterMode==='new',dry=starterMode==='dry';
  const sizes=[seed];
  while(sizes[0]>(fresh?6:dry?16:15))sizes.unshift(Math.ceil(sizes[0]/3));
+ // Confirm revival with a normal feed before a larger final ratio.
+ if(ratio>1&&sizes.length===1&&!fresh)sizes.unshift(Math.max(3,Math.ceil(seed/3)));
  const build=-x.feed-12*(sizes.length-1);
  const check=Math.min(build,-24);
  const cycles=fresh?Math.ceil((build-check)/12):0;
  const first=build-12*cycles;
  const safe=' Use a clean jar, cover loosely and mark the level after each feed. Discard the entire starter if you see mold or pink or orange streaks.';
- const ready='Look for a bubbly starter that reliably doubles in 6–8 hours after feeding. If it’s slow, keep feeding every 12 hours and postpone the bake until it’s ready.';
- const feeds=sizes.reduce((n,g)=>n+g,0);
+ const ready='Proceed only once the starter rises reliably and is bubbly. If sluggish, repeat equal-weight feeds until it recovers. Extra feeds need additional flour and water.';
+ const feeds=grams1(sizes.reduce((n,g)=>n+g,0)+seed*(ratio-1));
  let water=feeds,finalFlour=feeds;
  if(fresh){
   const start=first-336,count=24+cycles;
   supplies.push(['Whole Wheat Flour',2],['Unbleached All-Purpose Flour',2*(count+1)]);
   water+=4+2*count;
   add(start,'Start a small sourdough starter','Mix and leave at room temperature for 24 hours.','Use a scale accurate to 0.1 g. Stir together and leave at room temperature for 24 hours.'+safe,['2 g Whole Wheat Flour','2 g Water']);
-  add(start+24,'First feeding','Keep 2 g of starter, feed it and wait 24 hours.','Keep 2 g of starter and discard the rest. Mix in the flour and water. Wait 24 hours.',['2 g Starter','2 g Unbleached All-Purpose Flour','2 g Water']);
-  add(start+48,'Feed every 12 hours','Keep 2 g at each feeding until the starter doubles reliably.','At each feed, keep the listed amount of starter, discard the rest and stir in the flour and water. Repeat until the scheduled build.',['2 g Starter','2 g Unbleached All-Purpose Flour','2 g Water'],count);
-  add(check,'Check the rise before continuing','Continue only if the starter consistently doubles in 6–8 hours.','An early burst of bubbles can be misleading. '+ready);
+  add(start+24,'First feeding','Keep 2 g, discard about 2 g and feed. Wait about 24 hours.','Keep 2 g of starter and discard the rest. Mix in the flour and water. Wait 24 hours.',['2 g Starter','2 g Unbleached All-Purpose Flour','2 g Water']);
+  add(start+48,'Feed every 12 hours','Keep 2 g and discard about 4 g at each feeding. Continue until it doubles reliably.','At each feed, keep the listed amount of starter, discard the rest and stir in the flour and water. Repeat until the scheduled build.',['2 g Starter','2 g Unbleached All-Purpose Flour','2 g Water'],count);
+  add(check,'Check the rise before continuing','Check for activity. If sluggish, repeat equal feeds until it doubles reliably.','An early burst of bubbles can be misleading. '+ready);
  }else if(dry){
   supplies.push(['Dried Starter',2]);water+=8;finalFlour+=6;
-  add(first-51,'Soften the dried starter','Soak the flakes in lukewarm water for about 3 hours.','Soak the flakes in lukewarm water for about 3 hours. Stir occasionally until soft.'+safe,['2 g Dried Starter','4 g Water']);
+  add(first-51,'Soften the dried starter','Soak in lukewarm water for about 3 hours, until soft.','Soak the flakes in lukewarm water for about 3 hours. Stir occasionally until soft.'+safe,['2 g Dried Starter','4 g Water']);
   add(first-48,'Feed the softened starter','Stir in the flour and wait for bubbles, usually 24 hours or longer.','Stir in the flour. Keep warm and loosely covered until bubbles appear, about 24 hours or longer.',['2 g '+flour]);
-  for(const offset of [first-24,first-12])add(offset,'Refresh the starter','Once bubbly, feed without discarding and wait about 12 hours.','Once bubbly, stir in the flour and water without discarding. Allow about 12 hours for activity to return.',['2 g '+flour,'2 g Water']);
+  for(const offset of [first-24,first-12])add(offset,'Refresh the starter','Once bubbly, feed without discarding. Check for renewed activity in about 12 hours.','Once bubbly, stir in the flour and water without discarding. Allow about 12 hours for activity to return.',['2 g '+flour,'2 g Water']);
  }else{
   supplies.push(['Refrigerated Starter',5]);water+=5;finalFlour+=5;
   add(first-12,'Refresh the refrigerated starter','Feed and leave at room temperature for about 12 hours.','Mix the cold starter with flour and water. Leave at room temperature for about 12 hours.'+safe,['5 g Refrigerated Starter','5 g '+flour,'5 g Water']);
  }
- if(!fresh)add(first,'Check the rise','Continue only if the starter consistently doubles in 6–8 hours.',ready);
+ if(!fresh)add(first,'Check the rise','Check for activity. If sluggish, repeat equal feeds until it doubles reliably.',ready);
  const existing=supplies.find(([name])=>name===flour);
  if(existing)existing[1]+=finalFlour;else supplies.push([flour,finalFlour]);
  supplies.push(['Water',water]);
+ for(const item of supplies)item[1]=grams1(item[1]);
  sizes.forEach((g,i)=>{
   const last=i===sizes.length-1;
-  add(build+i*12,last?'Prepare the sourdough starter':'Build up the starter',(last?'Feed about '+x.feed+' hours before mixing and use at peak rise.':'Feed and let rise for about 12 hours.'),'Mix the measured starter with the flour and water to make '+3*g+' g. '+(last?'Allow about '+x.feed+' hours. Use at peak rise.':'Wait until risen before feeding again.'),[g+' g Starter',g+' g '+flour,g+' g Water']);
+  const available=i?sizes[i-1]*3:fresh?6:dry?16:15;
+  const discard=grams1(available-g),part=grams1(g*(last?ratio:1)),total=grams1(g+2*part);
+  const label='1:'+ (last?ratio:1)+':'+(last?ratio:1);
+  const keep='Keep '+g+' g'+(discard?' and discard about '+discard+' g.':' (all of it).');
+  const timing=last?'Estimated peak in '+durationText(x.feed)+'. Wait for a bubbly, doubled starter. Use at peak rise.':'Allow about 12 hours. Check for a strong rise before feeding again.';
+  const title=(last?'Final starter feed':'Build up the starter')+' · '+label;
+  add(build+i*12,title,keep+' '+timing,keep+' Mix in '+part+' g each of flour and water for about '+total+' g. '+timing+(last?' Look for a bubbly starter that has at least doubled and is just starting to flatten. If slow, wait.':''),[g+' g Starter',part+' g '+flour,part+' g Water']);
  });
- add(0,'Save some for next time','Reserve '+need+' g for the dough and dry the remaining '+extra+' g.','Set aside <b>'+need+' g</b> of ripe starter for the dough. Spread the remaining <b>about '+extra+' g</b> paper-thin on parchment. Air-dry at room temperature until completely brittle. Break into flakes and store airtight in a dated jar in a cool, dark place.');
- const note=(fresh?'Allow at least two weeks. ':dry?'Start with 2 g of dried flakes. ':'Start with 5 g of refrigerated starter. ')+'The final feed makes '+3*seed+' g. Use '+need+' g for the dough and dry about '+extra+' g for next time.';
+ add(0,'Save some for next time','Weigh '+need+' g for the dough first. Dry the rest (about '+extra+' g before drying).','Reserve <b>'+need+' g</b> for the dough. Spread the remaining ripe starter thinly on parchment. Air-dry until brittle and store airtight in a dated jar.');
+ const note=(fresh?'Allow at least two weeks. ':dry?'Start with 2 g of dried flakes. ':'Start with 5 g of refrigerated starter. ')+'The final 1:'+ratio+':'+ratio+' feed makes about '+yieldGrams+' g. Use '+need+' g for the dough and dry the rest. Totals include planned feeds only.';
  return {steps,supplies,note};
 }
 const workDays=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -1264,8 +1288,12 @@ $('addDate').onclick=()=>{
  if(!exceptions.some(e=>e.date===date&&e.from===from&&e.to===to))exceptions.push({date,from,to});
  displayDates();render()
 };
+$('autoRatio').checked=saved.work?.ratio??true;
+for(let f=60;f<=90;f++)$('kitchenTemp').add(new Option(f+'°F',f));
+$('kitchenTemp').value=saved.work?.temp||75;
+$('kitchenTemp').onchange=()=>render();
 function workSettings(){
- return {enabled:avoidWork.checked,exceptions,warm:$('flexWarm').checked,chill:$('flexStarter').checked,flex:$('flexProof').checked,days:shifts.map(({check,from,to})=>[check.checked,from.value,to.value])}
+ return {enabled:avoidWork.checked,ratio:$('autoRatio').checked,temp:Number($('kitchenTemp').value),exceptions,warm:$('flexWarm').checked,chill:$('flexStarter').checked,flex:$('flexProof').checked,days:shifts.map(({check,from,to})=>[check.checked,from.value,to.value])}
 }
 function showWork(open){
  if(!open&&beforeCopy)updateCopy();
@@ -1279,7 +1307,7 @@ avoidWork.oninput=()=>showWork(avoidWork.checked);
 $('workEdit').onclick=()=>showWork($('workPanel').hidden);
 
 // Work follows the local calendar. Fermentation uses elapsed time, including across DST.
-function fitWork(target,x,prep,now){
+function fitWork(target,x,prep,now,exactOnly){
  const min=60000,h=60*min,blocked=[],costs=new Map();
  const starter=prep?.steps.flatMap(e=>Array.from({length:e.repeat||1},(_,i)=>(e.offset+i*12)*h))||[];
  const day=new Date(target+Math.min(0,...starter)-96*h);
@@ -1343,7 +1371,7 @@ function fitWork(target,x,prep,now){
     const score=penalty+Math.abs(x.cold-cold)+cost(mix,methodMinutes()+5)+(prep?cost(mix-24*h,15):0);
     if(!Number.isFinite(score))continue;
     for(let hold=0;hold<=maxHold;hold+=.25){
-     const base=score+(hold?4+hold/6:0);
+     const base=score+(hold?20+hold/6:0);
      if(best&&base>=best.score)break;
      const start=starterCost(mix-hold*h),total=base+start.score;
      if(Number.isFinite(total)&&(!best||total<best.score))best={bake,cold,warm,hold,extra:start.extra,score:total}
@@ -1352,6 +1380,7 @@ function fitWork(target,x,prep,now){
   }
   return best
  }
+ if(exactOnly)return at(target);
  for(let d=0;d<=7;d++){
   const date=new Date(target);
   date.setDate(date.getDate()+d);
@@ -1376,31 +1405,48 @@ function chillStarter(prep,hold){
  if(!hold)return;
  const last=prep.steps.at(-2);
  for(const step of prep.steps)step.offset-=hold;
- last.brief='Feed, then chill at peak rise.';
+ last.brief=last.brief.replace('Use at peak rise.','Refrigerate at peak rise.');
  last.desc=last.desc.replace('Use at peak rise.','Refrigerate at peak rise.');
  const note='At peak rise, cover and refrigerate for about '+durationText(hold)+'. If the starter is slow, wait for it to peak and reassess the timing.';
  prep.steps.push({key:'chill',title:'Refrigerate the ripe starter',offset:-hold,brief:note,desc:note,amounts:[]},
- {key:'retrieve',title:'Take the starter out',offset:0,brief:'Use the reserved ripe starter in the dough.',desc:'Mix the reserved starter into the dough. Cold starter may slow fermentation.',amounts:[]})
+ {key:'retrieve',title:'Take the starter out',offset:0,brief:'Use the reserved ripe starter in the dough.',desc:'Mix the reserved starter into the dough. Chilling can slow fermentation. If the starter has collapsed or looks weak, refresh it and wait for peak rise before mixing.',amounts:[]})
 }
 let plannedBake,plannedCold,plannedWarm,plannedHold,plannedExtra;
 $('bakeReset').onclick=()=>{autoBake=true;render()};
-function schedule(x,r,prep,weights){
+let plannedRatio,plannedPeak;
+// Relative estimates anchored to the baker's usual peak. These are planning heuristics.
+function planBatch(x,r){
+ const canFeed=recipe.starter&&starterMode!=='active';
+ const adapt=canFeed&&avoidWork.checked&&$('autoRatio').checked;
+ const sharedRatio=Number(query.get('ratio')),sharedPeak=Number(query.get('peak'));
+ const replay=canFeed&&shared&&!avoidWork.checked&&[1,2,3,5].includes(sharedRatio)&&sharedPeak>=1&&sharedPeak<=48;
+ const ratios=adapt?[1,2,3,5]:[replay?sharedRatio:1];
+ const temperature=Number($('kitchenTemp').value);
+ const variants=ratios.map(ratio=>{
+  const hours=x.feed*({1:6,2:8,3:9,5:11}[ratio]/6)*2**((75-temperature)/15);
+  const peak=adapt?Math.min(48,Math.max(1,Math.round(hours*4)/4)):replay?sharedPeak:x.feed;
+  return {ratio,peak,prep:recipe.starter?starterPlan({...x,feed:peak},r,ratio):null}
+ });
+ let {prep,ratio,peak}=variants[0];
+ plannedRatio=ratio;plannedPeak=peak;
+ $('ratioOptions').hidden=!canFeed;
+ $('tempLine').hidden=!adapt;
+ $('feedBox').querySelector('label').textContent=adapt?'1:1:1 peak at 75°F (h)':'Starter feed to peak (h)';
  plannedBake='';plannedCold=x.cold;plannedWarm=x.warm;plannedHold=0;plannedExtra=0;
  $('coldBox').querySelector('label').textContent=avoidWork.checked?'Target cold proof (h)':'Cold proof (h)';
  $('warmBox').querySelector('label').textContent=avoidWork.checked?'Target warm-up (h)':'Warm up (h)';
  $('holdOption').hidden=!prep||starterMode==='active';
- const plan=chooseBake(x,prep);
- const actual={...x,cold:plannedCold,warm:plannedWarm};
+ const plan=chooseBake(x,prep,variants);
+ prep=variants.find(v=>v.ratio===plannedRatio).prep;
  if(plannedExtra){
   for(const step of prep.steps.slice(0,2))step.offset-=plannedExtra;
   const feed=prep.steps[1];
   feed.desc=feed.brief='Stir in the flour. Allow about '+(24+plannedExtra)+' hours for bubbles. Check activity before refreshing.';
  }
  chillStarter(prep,plannedHold);
- const parts=method(actual,r,weights,prep);
- if(plan)drawSchedule(actual,prep,parts,plan)
+ return {prep,plan}
 }
-function chooseBake(x,prep){
+function chooseBake(x,prep,variants){
  $('bake').labels[0].textContent=avoidWork.checked?'Preferred first bake':'First pizza in the oven';
  const now=Date.now(),hr=3600000;
  const sharedHold=shared&&prep&&starterMode!=='active'&&!avoidWork.checked&&query.get('bake')===$('bake').value?Number(query.get('chill')):0;
@@ -1427,7 +1473,20 @@ function chooseBake(x,prep){
    $('warning').textContent='Choose different start and end times for '+workDays[invalid]+'.';
    showWork(true);return
   }
-  const result=fitWork(bake,x,prep,now);
+  // Prefer the requested day and time, then a fresh peak and ordinary waking hours.
+  const choices=[];
+  for(const exactOnly of [true,false]){
+   for(const v of variants){
+   const fit=fitWork(bake,x,v.prep,now,exactOnly);
+   if(!fit)continue;
+   const distance=Math.abs(fit.bake-bake)/60000;
+   const laterDay=localInput(new Date(fit.bake)).slice(0,10)!==$('bake').value.slice(0,10);
+   const rank=(laterDay?1e6:0)+distance*1000+fit.score+(v.ratio-1)*.25;
+   choices.push({...fit,rank,variant:v})
+   }
+   if(choices.length)break
+  }
+  const result=choices.sort((a,b)=>a.rank-b.rank)[0];
   if(!result){
    $('warning').textContent='No plan fits this week. Check days off, work hours and timing options.';
    if(bake<+earliest)offer(earliest);
@@ -1437,11 +1496,13 @@ function chooseBake(x,prep){
    $('warning').textContent='No plan fits this date. Add a day off or choose another bake.';
    offer(result.bake);return
   }
+  plannedRatio=result.variant.ratio;plannedPeak=result.variant.peak;
   plannedCold=result.cold;plannedWarm=result.warm;plannedHold=result.hold;plannedExtra=result.extra;
   const changes=[];
   if(result.bake!==bake)changes.push('First bake '+new Date(result.bake).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}));
   if(plannedCold!==x.cold)changes.push(plannedCold+' h cold proof');
   if(plannedWarm!==x.warm)changes.push(plannedWarm+' h warm-up');
+  if(variants.length>1)changes.push('Final feed 1:'+plannedRatio+':'+plannedRatio+' (about '+durationText(plannedPeak)+' to peak)');
   if(plannedExtra)changes.push((24+plannedExtra)+' h first starter rise');
   if(plannedHold)changes.push('Chill ripe starter for '+durationText(plannedHold));
   if(changes.length&&result.bake===bake)changes.unshift('Bake time kept');
@@ -1508,7 +1569,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
  const el=e.target,i=el.dataset.check;
- if(el.id==='shareTime'||el.closest('#exceptions'))return;
+ if(el.id==='shareTime'||el.id==='kitchenTemp'||el.closest('#exceptions'))return;
  if(el.id==='bake'){autoBake=false;$('exceptionDate').value=el.value.slice(0,10)}
  if(el.dataset.flour){
    const k=el.dataset.flour;
@@ -1568,7 +1629,13 @@ $('printRecipe').onclick=()=>{shareOpen(false);$('share').focus({preventScroll:t
 $('sendRecipe').onclick=async()=>{
  shareOpen(false);$('share').focus({preventScroll:true});
  const url=new URL(location.href);url.search=new URLSearchParams({...state(),cold:plannedCold,warm:plannedWarm});
- if(recipe.starter)url.searchParams.set('starter',starterMode);
+ if(recipe.starter){
+  url.searchParams.set('starter',starterMode);
+  if(starterMode!=='active'){
+   url.searchParams.set('ratio',plannedRatio);
+   url.searchParams.set('peak',plannedPeak)
+  }
+ }
  url.searchParams.set('mode',mixingMethod());
  url.hash='';if(plannedBake&&$('shareTime').checked){url.searchParams.set('bake',plannedBake);if(plannedHold)url.searchParams.set('chill',plannedHold);if(plannedExtra)url.searchParams.set('rise',plannedExtra)}
  if(navigator.share)try{await navigator.share({title:'Doughgesh · '+recipe.title,url:url.href});return}catch(e){if(e.name==='AbortError')return}
